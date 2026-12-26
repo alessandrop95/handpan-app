@@ -1,14 +1,11 @@
 {
- "code": 7,
- "name": "1.4",
+ "code": 8,
+ "name": "1.5",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "7349c0c8e4a924a23f18b78d31bcd92cb5ea08c56fa92dec954eb4442c92ff76",
+ "sha256": "415bea4bf5da9fe4bd3ed653cbdecb77efb5579bce4ec96253e325a0e8a9554a",
  "notes": [
-  "Handpan ridisegnato in acciaio, con luci, conche e i colori del metallo temprato",
-  "Le note si illuminano davvero e fanno vibrare quelle in armonia con loro",
-  "Ogni brano ha una copertina unica, un fiore nato dalla sua melodia",
-  "Il lettore reagisce alla musica e le note scattano quando le suoni",
-  "Scene animate in Allenati e Crea, nuova apertura e nuovi passaggi tra le schermate",
-  "Ripristino più sicuro quando riapri l'app"
+  "Trascina la striscia delle note per andare avanti o indietro nel brano",
+  "Un lancio veloce porta più lontano; mentre scorri vedi il minuto e la parte del brano",
+  "Se il brano stava suonando riparte da solo dal punto scelto, anche in \"Tocca a me\""
  ]
 }

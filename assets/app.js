@@ -166,7 +166,7 @@ const pl=$('player');let ox=0,oy=0;
 function openPlayer(id,o={}){const l=byId(id);if(!l)return;const sp=P.sp[id]||[];S.ver=l.y?o.v||sp[0]||1:1;S.speed=o.s||sp[1]||(l.jam?100:60);S.seq=o.seq||0;S.loop=l.jam?1:0;if(o.seq)S.mode='a';if(!P.sp[id])P.sp[id]=[S.ver,S.speed];task=o.task||null;unmute();
  pl.hidden=false;pl.dataset.l=l.jam?[5,1,4][['jcalma','jluce','jnotte'].indexOf(id)]:l.l||2;body.classList.add('open');if(!PP)PP=new Pan($('ppan'),{tap:x=>input(x),press:()=>true});else{PP.draw();PANS.add(PP)}build(id);UI.say(L.jam?'':L.t);refresh();save();UI.state();
  if(o.x!=null){ox=o.x;oy=o.y}if(!still()&&!o.flat){pl.animate([{clipPath:`circle(0px at ${ox}px ${oy}px)`},{clipPath:`circle(150% at ${ox}px ${oy}px)`}],{duration:460,easing:'cubic-bezier(.35,0,.15,1)'});$('deck').animate([{transform:'translate3d(0,60%,0)'},{transform:'none'}],{duration:620,easing:'cubic-bezier(.2,.9,.25,1)'});$('stage').animate([{transform:'scale(.72) rotate(-14deg)'},{transform:'none'}],{duration:760,easing:'cubic-bezier(.2,1.2,.35,1)'})}
- bars();if(o.go)setTimeout(start,still()?60:620)}
+ bars();if(o.go)setTimeout(()=>start(),still()?60:620);if(!S.scr&&!L.jam&&S.seen){S.scr=1;save();UI.say('Trascina le note qui sotto per andare avanti o indietro nel brano');if(!still())$('track').animate([{translate:'0'},{translate:'-46px'},{translate:'26px'},{translate:'0'}],{duration:1300,delay:800,easing:'ease-in-out'})}}
 function closePlayer(){stop();micOff();S.usemic=0;unmute();const f=()=>{pl.hidden=true;body.classList.remove('open','jam');render()};S.seq=0;save();if(still()){f();return}
  const a=pl.animate([{clipPath:`circle(150% at ${ox}px ${oy}px)`},{clipPath:`circle(0px at ${ox}px ${oy}px)`}],{duration:340,easing:'cubic-bezier(.5,0,.6,1)',fill:'forwards'});body.classList.remove('open','jam');render();a.onfinish=()=>{pl.hidden=true;a.cancel()}}
 function refresh(){$('pname').textContent=L.n;$('psub').textContent=L.jam?'Improvvisazione libera':LV[lvl(L,S.ver)]+', '+mmss(secs(L));$('pfav').innerHTML='<i></i>'+ic('heart');$('pfav').querySelector('svg').style.fill=P.fav[L.i]?'currentColor':'none';$('pfav').setAttribute('aria-pressed',!!P.fav[L.i]);body.classList.toggle('jam',!!L.jam);
@@ -204,7 +204,7 @@ const ACT={
  opent:d=>{const t=+d.t;sheet(`<h2>${PATH[t].n}</h2><p class="sub">${PATH[t].d}</p><ul class="rows" style="margin-top:6px">${PATH[t].t.map((_,i)=>taskRow(t,i)).join('')}</ul>`)},
  open:(d,e)=>openPlayer(d.id,xy(e)),cin:(d,e,b)=>{cin=d.v;query='';$('q').value='';$('sb').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$('songs').innerHTML=songList();spin()},flt:(d,e,b)=>{flt=d.v;query='';$('q').value='';const on=flt==='t';$('fold').classList.toggle('on',on);$('fold').inert=!on;if(on&&cin!=='*'){cin='*';$('sb').innerHTML=subs()}view.querySelectorAll('#chips .chip').forEach(x=>x.setAttribute('aria-pressed',x===b));$('songs').innerHTML=songList();spin()},
  seq:(d,e)=>{seqL=listOf().map(l=>l.i);if(!seqL.length)return toast('La lista è vuota');openPlayer(seqL[0],{seq:1,go:1,...xy(e)})},
- play:()=>{playing||waiting?stop():start()},prev:()=>step(-1),next:()=>step(1),
+ play:()=>{if(scrub){const w=scrub.was;stop();if(w)return}playing||waiting?stop():start()},prev:()=>step(-1),next:()=>step(1),
  mode:(d,e,b)=>{stop();S.mode=d.v;segSet(b);save();micOff();micUI();UI.say(d.v==='w'?'Il brano avanza quando tocchi la nota giusta':'')},
  loop:()=>{setLoop(S.loop?0:1);refresh();toast(S.loop?'Ripete da capo':'Suona una volta')},
  slower:()=>{setSpeed(S.speed-5);save()},faster:()=>{setSpeed(S.speed+5);save()},speed:()=>sheet(`<h2>Velocità</h2><div class="step"><button data-act="slower" aria-label="Più lento">−</button><b id="spv">${S.speed}%</b><button data-act="faster" aria-label="Più veloce">+</button></div>${[50,60,70,80,90,100].map(v=>`<button class="opt" data-act="setspeed" data-v="${v}" aria-pressed="${S.speed===v}"><span><b>${v}%</b><small>${{50:'Per imparare le note',60:'Per unire le mani',70:'Per prendere confidenza',80:'Quasi pronto',90:'Ultimo passo',100:'Come va suonato'}[v]}</small></span>${ic('ok')}</button>`).join('')}`),setspeed:d=>{setSpeed(+d.v);save();closeSheet()},
@@ -234,6 +234,12 @@ const ACT={
  obnext:()=>{obi++;if(obi>2){S.seen=1;save();const i=$('intro');delete i.dataset.ob;render();out1(i)}else ob()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){if(b.closest('#sheet')&&/^(task|open)$/.test(b.dataset.act))closeSheet();f(b.dataset,e,b)}});
 $('track').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.e)});
+// un tocco sceglie la nota, un trascinamento sfoglia il brano
+{const s=$('strip');let id=null,x0=0,y0=0;
+ s.addEventListener('pointerdown',e=>{if(id!==null||e.button>0)return;id=e.pointerId;x0=e.clientX;y0=e.clientY;if(scrub){s.setPointerCapture(id);scrubOn(x0)}});
+ s.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!scrub||!scrub.down){const dx=Math.abs(e.clientX-x0);if(dx<7||dx<Math.abs(e.clientY-y0))return;s.setPointerCapture(id);scrubOn(e.clientX)}scrubMove(e.clientX)});
+ const end=e=>{if(e.pointerId!==id)return;id=null;scrubOff()};s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end)}
+UI.seek=(p,n)=>{const w=$('when');if(p===null){w.classList.remove('on');return}w.innerHTML=`<b>${mmss(p/L.q*60)}</b> di ${mmss(secs(L))}<span>${esc(n)}</span>`;w.classList.add('on')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)return wake();stop();micOff();if(free.on)ACT.metro();const o=body.classList.contains('open');if(o)micUI();const qui={t:Date.now(),st:stack,id:o?L.i:'',v:S.ver,s:S.speed};put('hp-r',qui);if(N&&N.remember)N.remember(JSON.stringify(qui));sleep()});
 // il guscio Android chiede "ci sei?": si risponde solo dopo aver disegnato due fotogrammi
 window.awake=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(N&&N.awake)N.awake()}));

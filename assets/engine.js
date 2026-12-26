@@ -13,7 +13,7 @@ const TAG={t:'Cinema e TV',h:'Per handpan',r:'Rilassanti',k:'Classica',w:'Dal mo
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
-const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:60,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,bpm:80,cal:null};
+const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:60,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bpm:80,cal:null};
 const P={fav:{},done:{},path:{},log:{},songs:{},sp:{}};
 let draft={n:[],bar:4,id:'',name:''};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -117,17 +117,18 @@ const own=()=>Object.entries(P.songs).map(([i,s])=>({i,...s,own:1})),every=()=>[
 
 // ---- lettore
 let ev=[],parts=[],part=-1,L=LES[0],px=60,A=0,B=1,pos=0,playing=false,waiting=false,t0=0,b0=0,nx=0,ck=0,lap=0,cur=-1,from=0,queue=[],wi=0,need=new Set,good=0,bad=0,wt=0;
-const UI={say(){},state(){},lap(){},end(){},speed(){},minute(){},heard(){},tuned(){},jam(){}};// riempito da app.js
+const UI={say(){},state(){},lap(){},end(){},speed(){},minute(){},heard(){},tuned(){},jam(){},seek(){}};// riempito da app.js
 let PP=null;// handpan del lettore
 const total=()=>secs(L)*L.q/60,rate=()=>L.q/60*S.speed/100,lb=x=>{let l=0,h=ev.length;while(l<h){const m=l+h>>1;ev[m].t<x-1e-6?l=m+1:h=m}return l};
-function build(id,k){stop();L=byId(id)||LES.find(l=>l.i==='ode');S.id=L.i;const x=arrange(expand(L),L,L.y?S.ver:1);ev=hands(x.ev,L);parts=x.parts;sPi=0;let m=9;for(let i=1;i<ev.length;i++)m=Math.min(m,ev[i].t-ev[i-1].t||9);px=Math.min(200,Math.max(46/Math.max(m,.2),L.b>5?46:62));setPart(k?part:-1)}
+function build(id,k){stop();L=byId(id)||LES.find(l=>l.i==='ode');S.id=L.i;const x=arrange(expand(L),L,L.y?S.ver:1);ev=hands(x.ev,L);parts=x.parts;sPi=0;{const c=sects(L);let t=0;SM=[...L.f].map(k=>{const q=c[k.charCodeAt(0)-65],r=[t,q[0]];t+=parse(q[1]).reduce((a,z)=>a+z.d,0);return r})}let m=9;for(let i=1;i<ev.length;i++)m=Math.min(m,ev[i].t-ev[i-1].t||9);px=Math.min(200,Math.max(46/Math.max(m,.2),L.b>5?46:62));setPart(k?part:-1)}
 const missing=()=>[...new Set(ev.map(e=>e.sub).filter(Boolean))];
 function setPart(i){stop();part=i<parts.length?i:-1;[A,B]=part<0?[0,total()]:parts[part].slice(1);pos=A;cur=-1;wipe();sLo=1;sHi=0}
 function wipe(){PP&&PP.clear();queue=[]}
 const waitOn=()=>S.mode==='w'&&!L.jam;
-function start(){audio();wipe();UI.say('');if(pos>=B-1e-6)pos=A;good=bad=0;if(waitOn()){waiting=true;wi=lb(pos);UI.state();ask();return}
- playing=true;lap=0;cur=-1;const n=L.b/L.k,cnt=L.k===3?L.b:n<3?L.b*2:L.b;b0=pos-cnt;t0=ac.currentTime+.12;nx=lb(pos);ck=b0;from=pos;UI.state();tick()}
-function stop(){const was=playing||waiting;if(playing){playing=false;pos=Math.min(B,Math.max(A,now()));if(pos>=B-1e-6)pos=A}if(waiting){waiting=false;wipe()}clearTimeout(wt);if(was){flush();UI.state()}}
+// quick: riparte subito, senza i battiti di attesa
+function start(quick){scrub=null;UI.seek(null);audio();wipe();UI.say('');if(pos>=B-1e-6)pos=A;good=bad=0;if(waitOn()){waiting=true;wi=lb(pos);UI.state();ask();return}
+ playing=true;lap=0;cur=-1;const n=L.b/L.k,cnt=L.k===3?L.b:n<3?L.b*2:L.b;b0=quick?pos:pos-cnt;t0=ac.currentTime+.12;nx=lb(pos);ck=quick?Math.ceil(pos/L.k-1e-6)*L.k:b0;from=pos;UI.state();tick()}
+function stop(){if(scrub){scrub=null;pos=Math.min(B,Math.max(A,pos));UI.seek(null);UI.state()}const was=playing||waiting;if(playing){playing=false;pos=Math.min(B,Math.max(A,now()));if(pos>=B-1e-6)pos=A}if(waiting){waiting=false;wipe()}clearTimeout(wt);if(was){flush();UI.state()}}
 // posizione lineare: cresce anche oltre B; ogni giro vale B-A
 const lin=()=>b0+(ac.currentTime-t0)*rate(),wrap=u=>u<B?u:S.loop?A+(u-A)%(B-A):B,now=()=>wrap(lin()),at=u=>t0+(u-b0)/rate();
 let lt=0,ss=0;
@@ -157,16 +158,17 @@ function show(i){stop();audio();wipe();const e=ev[i];cur=i;pos=e.t;e.o.forEach(q
 function step(d){stop();const lo=lb(A),hi=lb(B);if(hi<=lo)return;let k=cur;if(k<lo||k>=hi)k=Math.min(hi-1,lb(pos))-(d<0?1:0);else k+=d;show(k<lo?hi-1:k>=hi?lo:k)}
 
 // ---- striscia e fotogrammi
-let sLo=1,sHi=0,sPi=0,sP=0;
+let sLo=1,sHi=0,sPi=0;
 function struck(i,pop){$('track').querySelectorAll(`[data-e="${i}"]`).forEach(b=>{b.classList.add('p');if(pop)b.animate([{transform:'scale(1.32)',opacity:1},{transform:'scale(1)',opacity:.34}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})})}
-function strip(p){const box=$('strip'),W=box.clientWidth;if(!W)return;const w=W/px;if(p<sP-.01)sLo=1,sHi=0;sP=p;if(p-w*.3<sLo&&sLo>0||p+w>sHi&&sHi<total()+1||sHi<=sLo){sLo=Math.max(0,p-w);sHi=p+w*2.5;let h='';
+function strip(p){const box=$('strip'),W=box.clientWidth;if(!W)return;const w=W/px;if(p-w*.3<sLo&&sLo>0||p+w>sHi&&sHi<total()+1||sHi<=sLo){sLo=Math.max(0,p-w);sHi=p+w*2.5;let h='';
   for(let b=Math.ceil(sLo/L.b)*L.b;b<=sHi&&b<=total()+.01;b+=L.b)h+=`<i style="left:${(b-sLo)*px-25}px"></i>`;
   for(let i=lb(sLo);i<ev.length&&ev[i].t<=sHi;i++)for(const q of ev[i].o)h+=`<button class="${q.h}${q.n==='x'?' x':(q.v||1)<=.5?' q':''}${ev[i].t<p-.02?' p':''}" data-e="${i}" style="left:${(ev[i].t-sLo)*px}px" tabindex="-1">${lab(q.n)}${q.n==='x'?'':`<small>${q.n==='D3'?'ding':num(q.n)}</small>`}</button>`;
   $('track').innerHTML=h;sPi=lb(p-.02)}
- while(sPi<ev.length&&ev[sPi].t<p-.02)struck(sPi++,playing&&!still());
+ while(sPi>0&&ev[sPi-1].t>=p-.02)$('track').querySelectorAll(`[data-e="${--sPi}"]`).forEach(b=>b.classList.remove('p'));
+ for(let n=0;sPi<ev.length&&ev[sPi].t<p-.02;n++)struck(sPi++,n<2&&(playing||scrub)&&!still());
  $('track').style.transform=`translate3d(${(W*.25-(p-sLo)*px).toFixed(1)}px,0,0)`}
 let onFrame=null,E0=-1;
-function frame(){const T=performance.now();
+function frame(){const T=performance.now();scrubFrame(T);
  if(PP){const p=playing?(lin()<from?lin():now()):pos;
   if(document.body.classList.contains('open')){strip(p);UI.progress&&UI.progress(Math.max(0,Math.min(1,(p-A)/(B-A))),playing&&lin()<from?Math.ceil((from-lin())/L.k):0)}
   const lat=ac?ac.currentTime-(ac.outputLatency||0):0;while(queue.length&&queue[0].t<=lat){const{e}=queue.shift();if(playing)e.o.forEach(q=>PP.hit(q.n==='x'?'x'+q.h:q.n,q.h,(q.v||1)<=.5))}
@@ -176,6 +178,24 @@ function frame(){const T=performance.now();
   if(L.jam){const c=playing&&p>=A?L.jam[Math.floor(p/L.b)%L.jam.length]:'';PP.lit(c?[...CH[c].t].map(x=>avail(TOK[x])).concat(c==='Dm'?['D3']:[]):null);UI.jam(c,p%L.b/L.b)}}
  for(const q of PANS){if(!q.svg.isConnected){PANS.delete(q);continue}q.frame(T,q.nxt)}
  if(mic&&UI.level)UI.level();onFrame&&onFrame(T);requestAnimationFrame(frame)}
+
+// ---- trascinamento della striscia: avanti e indietro nel brano, con inerzia. was: cosa faceva il lettore prima ('p' suona, 'w' aspetta te)
+let scrub=null,SM=[];
+const lastT=()=>{const i=lb(B)-1;return i>=0?Math.max(A,ev[i].t):A};
+function scrubOn(x){const o=scrub;let was=o?o.was:'';if(playing){pos=Math.min(B,Math.max(A,now()));playing=false;was='p'}if(waiting){waiting=false;clearTimeout(wt);was='w'}
+ audio();wipe();cur=-1;scrub={was,down:1,x0:x,p0:pos,v:0,v0:o&&!o.down?o.v:0,log:[[performance.now(),x]],T:0,snd:0,sec:-1}}
+function scrubTo(p){const a=pos,hi=lastT(),q=scrub;pos=p<A?A-Math.min(1.2,(A-p)*.25):p>hi?hi+Math.min(1.2,(p-hi)*.25):p;
+ const lo=Math.min(a,pos),up=Math.max(a,pos),T=performance.now();if(up-lo>1e-6&&T-q.snd>55){let i=lb(lo+1e-6);const n=lb(up+1e-6);if(i<n){i=pos>a?n-1:i;q.snd=T;const e=ev[i];e.o.forEach(o=>{if(!S.mute&&!mic)hit(o.n,ac.currentTime+.004,(o.v||1)*.5);PP.hit(o.n==='x'?'x'+o.h:o.n,o.h,1)})}}
+ let k=0;while(k<SM.length-1&&SM[k+1][0]<=pos+1e-6)k++;if(q.sec>=0&&q.sec!==k&&S.hap&&N)N.haptic();q.sec=k;UI.seek(Math.max(0,Math.min(total(),pos)),SM[k]?SM[k][1]:'')}
+function scrubMove(x){const q=scrub,T=performance.now();if(!q||!q.down)return;q.log.push([T,x]);while(q.log.length>2&&T-q.log[0][0]>90)q.log.shift();scrubTo(q.p0-(x-q.x0)/px)}
+function scrubOff(){const q=scrub;if(!q||!q.down)return;q.down=0;const T=performance.now(),[a,b]=[q.log[0],q.log[q.log.length-1]];q.v=T-b[0]<70&&b[0]>a[0]?-(b[1]-a[1])/(b[0]-a[0])*1000/px:0;if(q.v*q.v0>0)q.v+=q.v0;const m=5200/px;q.v=Math.max(-m,Math.min(m,q.v));q.T=T}
+function scrubFrame(T){const q=scrub;if(!q||q.down)return;const dt=Math.min(.05,(T-q.T)/1000);q.T=T;const hi=lastT();
+ if(q.to===undefined){if(Math.abs(q.v)*px>40&&pos>=A&&pos<=hi){scrubTo(pos+q.v*dt);q.v*=Math.exp(-dt*2.1);return}
+  // fermo: si aggancia alla nota più vicina
+  const n=lb(B),i=Math.max(lb(A),Math.min(n-1,lb(pos))),j=i>lb(A)&&pos-ev[i-1].t<Math.abs(ev[i].t-pos)?i-1:i;q.i=j;q.to=n>lb(A)?ev[j].t:A}
+ const d=q.to-pos;if(Math.abs(d)*px>1&&!still()){pos+=d*(1-Math.exp(-dt*16));return}
+ pos=q.to;scrub=null;UI.seek(null);
+ if(q.was==='p')start(1);else if(q.was==='w'){waiting=true;wi=q.i;UI.state();ask()}else if(ev[q.i]){cur=q.i;ev[q.i].o.forEach(o=>PP.hold(o.n==='x'?'x'+o.h:o.n,o.h))}}
 
 // ---- metronomo libero
 const free={on:0,t:0,k:0};
