@@ -9,6 +9,10 @@
 <linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc45c"/><stop offset=".28" stop-color="#c97a3e"/><stop offset=".55" stop-color="#7d3f73"/><stop offset=".8" stop-color="#2f5f9e"/><stop offset="1" stop-color="#88b6c9"/></linearGradient>
 <linearGradient id="gPad" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#222a2e"/><stop offset="1" stop-color="#5a666c"/></linearGradient>
 <radialGradient id="gDing" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b4bfc1"/><stop offset="1" stop-color="#343d42"/></radialGradient>
+<radialGradient id="hL"><stop offset="0" stop-color="#4cc3ff" stop-opacity=".5"/><stop offset=".55" stop-color="#4cc3ff" stop-opacity=".78"/><stop offset="1" stop-color="#4cc3ff"/></radialGradient><radialGradient id="bL"><stop offset=".5" stop-color="#4cc3ff" stop-opacity=".85"/><stop offset=".72" stop-color="#4cc3ff" stop-opacity=".28"/><stop offset="1" stop-color="#4cc3ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="hR"><stop offset="0" stop-color="#ff7352" stop-opacity=".5"/><stop offset=".55" stop-color="#ff7352" stop-opacity=".78"/><stop offset="1" stop-color="#ff7352"/></radialGradient><radialGradient id="bR"><stop offset=".5" stop-color="#ff7352" stop-opacity=".85"/><stop offset=".72" stop-color="#ff7352" stop-opacity=".28"/><stop offset="1" stop-color="#ff7352" stop-opacity="0"/></radialGradient>
+<radialGradient id="hN"><stop offset="0" stop-color="#ffd977" stop-opacity=".5"/><stop offset=".55" stop-color="#ffd977" stop-opacity=".78"/><stop offset="1" stop-color="#ffd977"/></radialGradient><radialGradient id="bN"><stop offset=".5" stop-color="#ffd977" stop-opacity=".85"/><stop offset=".72" stop-color="#ffd977" stop-opacity=".28"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient>
+<radialGradient id="gSh"><stop offset=".84" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
 </defs></svg>
 
 <main id="view"></main>
@@ -17,7 +21,7 @@
 <section id="player" aria-label="Lettore" hidden>
  <header class="ptop"><button class="ib" data-act="pback" aria-label="Chiudi"></button><div><h1 id="pname"></h1><p id="psub"></p></div><button class="ib" id="pfav" data-act="fav" aria-label="Preferito"></button></header>
  <div class="seg" id="mode" role="group" aria-label="Modalità"><span class="thumb"></span><button data-act="mode" data-v="a">Ascolta</button><button data-act="mode" data-v="w">Tocca a me</button></div>
- <div id="stage"><svg id="ppan" role="group" aria-label="Handpan"></svg><div id="count" aria-hidden="true"></div><button id="pmic" data-act="usemic" aria-label="Rispondi con il tuo handpan" aria-pressed="false"><i></i><span></span></button><button id="pmute" data-act="unmute" hidden>Note silenziate. Riattiva</button></div>
+ <div id="stage"><i id="aura" aria-hidden="true"></i><svg id="ppan" role="group" aria-label="Handpan"></svg><div id="count" aria-hidden="true"></div><button id="pmic" data-act="usemic" aria-label="Rispondi con il tuo handpan" aria-pressed="false"><i></i><span></span></button><button id="pmute" data-act="unmute" hidden>Note silenziate. Riattiva</button></div>
  <p id="msg" role="status"></p>
  <div id="deck">
   <div id="strip"><div id="track"></div><div id="head"></div></div>

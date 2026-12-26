@@ -18,3 +18,4 @@ Apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si inst
 
 La chiave di firma non è nel repository. Senza la stessa chiave Android rifiuta l'aggiornamento.
 - `java/.../Risveglio.java` e `Schermo.java` controllano che la pagina si veda quando l'app torna in primo piano; `stub/` serve solo a compilare
+- `acciaio.py` calcola le immagini dell'handpan (`assets/pan-8.webp` e `pan-9.webp`, il numero è quello delle note nel cerchio)

@@ -1,11 +1,14 @@
 {
- "code": 6,
- "name": "1.3.2",
+ "code": 7,
+ "name": "1.4",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "9171ee58d1b519aba376fba7f758414280437a7615644fd5efdc1baf8997cb00",
+ "sha256": "7349c0c8e4a924a23f18b78d31bcd92cb5ea08c56fa92dec954eb4442c92ff76",
  "notes": [
-  "Schermo nero al ritorno dallo sfondo: ora l'app se ne accorge e si ripristina da sola",
-  "Dopo un ripristino torni alla schermata o al brano che avevi aperto",
-  "In secondo piano l'app si ferma del tutto e consuma meno batteria"
+  "Handpan ridisegnato in acciaio, con luci, conche e i colori del metallo temprato",
+  "Le note si illuminano davvero e fanno vibrare quelle in armonia con loro",
+  "Ogni brano ha una copertina unica, un fiore nato dalla sua melodia",
+  "Il lettore reagisce alla musica e le note scattano quando le suoni",
+  "Scene animate in Allenati e Crea, nuova apertura e nuovi passaggi tra le schermate",
+  "Ripristino più sicuro quando riapri l'app"
  ]
 }

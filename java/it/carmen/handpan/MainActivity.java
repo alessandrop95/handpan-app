@@ -205,7 +205,7 @@ public class MainActivity extends Activity {
             String p = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
             if (p.isEmpty()) p = "index.html";
             try {
-                return new WebResourceResponse(mime(p), p.endsWith(".woff2") ? null : "utf-8", getAssets().open(p));
+                return new WebResourceResponse(mime(p), p.endsWith(".woff2") || p.endsWith(".webp") ? null : "utf-8", getAssets().open(p));
             } catch (IOException e) {
                 WebResourceResponse no = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
                 no.setStatusCodeAndReasonPhrase(404, "Not Found");
@@ -226,6 +226,7 @@ public class MainActivity extends Activity {
             if (p.endsWith(".js")) return "text/javascript";
             if (p.endsWith(".css")) return "text/css";
             if (p.endsWith(".woff2")) return "font/woff2";
+            if (p.endsWith(".webp")) return "image/webp";
             return "text/plain";
         }
     }
@@ -270,7 +271,13 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
             return "{\"code\":" + code + ",\"name\":" + JSONObject.quote(name) + ",\"sdk\":" + Build.VERSION.SDK_INT
                     + ",\"dark\":" + dark(getResources().getConfiguration())
-                    + ",\"diario\":" + JSONObject.quote(getSharedPreferences("app", 0).getString("diario", "")) + "}";
+                    + ",\"diario\":" + JSONObject.quote(getSharedPreferences("app", 0).getString("diario", ""))
+                    + ",\"qui\":" + JSONObject.quote(getSharedPreferences("app", 0).getString("qui", "")) + "}";
+        }
+
+        /** Dov'era l'utente quando ha lasciato l'app: salvato qui perché la memoria della pagina può arrivare su disco in ritardo. */
+        @JavascriptInterface public void remember(String qui) {
+            getSharedPreferences("app", 0).edit().putString("qui", qui).apply();
         }
 
         @JavascriptInterface public void awake() {
