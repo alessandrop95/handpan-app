@@ -1,12 +1,12 @@
 {
- "code": 2,
- "name": "1.1",
+ "code": 3,
+ "name": "1.2",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "8b4fa2cc0b9492ea69861853a0511500fe82ee23097652e087f9135c7b52fa63",
+ "sha256": "5d1c5878cb13da3837a1a27a013573f24f0e5100e39e62bfce595fe2c6ce5500",
  "notes": [
-  "Il microfono riconosce molto meglio le note, anche quelle suonate piano",
-  "Taratura guidata: nove colpi e l'app impara il suono del tuo handpan",
-  "In \"Tocca a me\" basta un tocco per rispondere con lo strumento vero",
-  "L'accordatore misura l'intonazione con più precisione"
+  "24 brani nuovi, dai più semplici ai più impegnativi",
+  "Nuova raccolta Cinema e TV: classici famosi per film, serie e cartoni",
+  "Cinque brani originali in stile western, spionaggio, pirati, fantasy e anime",
+  "Puoi cercare un brano anche dal titolo del film"
  ]
 }

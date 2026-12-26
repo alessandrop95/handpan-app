@@ -9,7 +9,7 @@ const SCN={k9:['Kurd, 9 note','Re, La Si♭ Do Re Mi Fa Sol La'],k10:['Kurd, 10 
 const FB={B3:'D3',C5:'A4'};// note mancanti: sostituzioni. B = si bemolle
 const semi={C:0,D:2,E:4,F:5,G:7,A:9,B:10},hz=n=>440*2**((semi[n[0]]+12*(n[1]-4)-9)/12);
 const LV=['','Molto facile','Facile','Medio','Difficile','Molto difficile'],LVT=['','Per cominciare','Facili','Medi','Difficili','Molto difficili'];
-const TAG={r:'Rilassanti',k:'Classica',w:'Dal mondo',n:'Natale',o:'Originali',e:'Esercizi',j:'Basi'};
+const TAG={t:'Cinema e TV',r:'Rilassanti',k:'Classica',w:'Dal mondo',n:'Natale',o:'Originali',e:'Esercizi',j:'Basi'};
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
@@ -111,7 +111,7 @@ let ev=[],parts=[],part=-1,L=LES[0],px=60,A=0,B=1,pos=0,playing=false,waiting=fa
 const UI={say(){},state(){},lap(){},end(){},speed(){},minute(){},heard(){},tuned(){},jam(){}};// riempito da app.js
 let PP=null;// handpan del lettore
 const total=()=>secs(L)*L.q/60,rate=()=>L.q/60*S.speed/100,lb=x=>{let l=0,h=ev.length;while(l<h){const m=l+h>>1;ev[m].t<x-1e-6?l=m+1:h=m}return l};
-function build(id,k){stop();L=byId(id)||LES[9];S.id=L.i;const x=arrange(expand(L),L,L.y?S.ver:1);ev=hands(x.ev,L);parts=x.parts;let m=9;for(let i=1;i<ev.length;i++)m=Math.min(m,ev[i].t-ev[i-1].t||9);px=Math.min(200,Math.max(46/Math.max(m,.2),L.b>5?46:62));setPart(k?part:-1)}
+function build(id,k){stop();L=byId(id)||LES.find(l=>l.i==='ode');S.id=L.i;const x=arrange(expand(L),L,L.y?S.ver:1);ev=hands(x.ev,L);parts=x.parts;let m=9;for(let i=1;i<ev.length;i++)m=Math.min(m,ev[i].t-ev[i-1].t||9);px=Math.min(200,Math.max(46/Math.max(m,.2),L.b>5?46:62));setPart(k?part:-1)}
 const missing=()=>[...new Set(ev.map(e=>e.sub).filter(Boolean))];
 function setPart(i){stop();part=i<parts.length?i:-1;[A,B]=part<0?[0,total()]:parts[part].slice(1);pos=A;cur=-1;wipe();sLo=1;sHi=0}
 function wipe(){PP&&PP.clear();queue=[]}
