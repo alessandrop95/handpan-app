@@ -1,0 +1,4 @@
+*.jks
+password.txt
+build/
+*.idsig

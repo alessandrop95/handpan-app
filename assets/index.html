@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Handpan</title>
+<link rel="stylesheet" href="style.css">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gSteel" cx=".36" cy=".26" r=".88"><stop offset="0" stop-color="#8d999e"/><stop offset=".42" stop-color="#4a555b"/><stop offset=".78" stop-color="#2a3237"/><stop offset="1" stop-color="#1b2125"/></radialGradient>
+<linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc45c"/><stop offset=".28" stop-color="#c97a3e"/><stop offset=".55" stop-color="#7d3f73"/><stop offset=".8" stop-color="#2f5f9e"/><stop offset="1" stop-color="#88b6c9"/></linearGradient>
+<linearGradient id="gPad" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#222a2e"/><stop offset="1" stop-color="#5a666c"/></linearGradient>
+<radialGradient id="gDing" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b4bfc1"/><stop offset="1" stop-color="#343d42"/></radialGradient>
+</defs></svg>
+
+<main id="view"></main>
+<nav id="nav" aria-label="Sezioni"><span id="pill"></span></nav>
+
+<section id="player" aria-label="Lettore" hidden>
+ <header class="ptop"><button class="ib" data-act="pback" aria-label="Chiudi"></button><div><h1 id="pname"></h1><p id="psub"></p></div><button class="ib" id="pfav" data-act="fav" aria-label="Preferito"></button></header>
+ <div class="seg" id="mode" role="group" aria-label="Modalità"><span class="thumb"></span><button data-act="mode" data-v="a">Ascolta</button><button data-act="mode" data-v="w">Tocca a me</button></div>
+ <div id="stage"><svg id="ppan" role="group" aria-label="Handpan"></svg><div id="count" aria-hidden="true"></div></div>
+ <p id="msg" role="status"></p>
+ <div id="deck">
+  <div id="strip"><div id="track"></div><div id="head"></div></div>
+  <div class="picks"><button data-act="vers" id="bver"></button><button data-act="part" id="bpart"></button><button data-act="speed" id="bspeed" aria-label="Velocità"></button></div>
+  <div class="trans">
+   <button class="ib" id="bloop" data-act="loop" aria-label="Ripeti"></button>
+   <button class="ib" data-act="prev" aria-label="Nota precedente"></button>
+   <button id="play" data-act="play" aria-label="Play"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39" class="ring0"/><circle cx="42" cy="42" r="39" class="ring" id="ring"/><path class="bar b1"/><path class="bar b2"/></svg></button>
+   <button class="ib" data-act="next" aria-label="Nota successiva"></button>
+   <button class="ib" data-act="tools" aria-label="Strumenti"></button>
+  </div>
+ </div>
+</section>
+
+<div id="scrim" data-act="closesheet"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="grab"></div><div id="sbody"></div></div>
+<div id="toast" role="status"></div>
+<div id="intro"></div>
+<script src="songs.js"></script><script src="engine.js"></script><script src="app.js"></script>
+</body></html>
