@@ -1,9 +1,12 @@
 {
- "code": 1,
- "name": "1.0",
+ "code": 2,
+ "name": "1.1",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "25082aca0cce2f4f10814b4d73b0c7fa81365d5e7626b0f1754375071fb16068",
+ "sha256": "8b4fa2cc0b9492ea69861853a0511500fe82ee23097652e087f9135c7b52fa63",
  "notes": [
-  "Prima versione"
+  "Il microfono riconosce molto meglio le note, anche quelle suonate piano",
+  "Taratura guidata: nove colpi e l'app impara il suono del tuo handpan",
+  "In \"Tocca a me\" basta un tocco per rispondere con lo strumento vero",
+  "L'accordatore misura l'intonazione con più precisione"
  ]
 }

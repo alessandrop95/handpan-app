@@ -13,11 +13,11 @@ const TAG={r:'Rilassanti',k:'Classica',w:'Dal mondo',n:'Natale',o:'Originali',e:
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
-const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:60,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,bpm:80};
+const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:60,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,bpm:80,cal:null};
 const P={fav:{},done:{},path:{},log:{},songs:{},sp:{}};
 let draft={n:[],bar:4,id:'',name:''};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-function restore(s,p){for(const k in S)if(s&&typeof s[k]===typeof S[k])S[k]=s[k];for(const k in P)if(p&&p[k]&&typeof p[k]==='object')P[k]=p[k];if(!SC[S.scale])S.scale='k9'}
+function restore(s,p){for(const k in S)if(s&&s[k]!==undefined&&typeof s[k]===typeof S[k])S[k]=s[k];for(const k in P)if(p&&p[k]&&typeof p[k]==='object')P[k]=p[k];if(!SC[S.scale])S.scale='k9'}
 restore(read('hp-s',{}),read('hp-p',{}));{const d=read('hp-d',null);if(d&&Array.isArray(d.n))draft=d}
 const save=()=>put('hp-s',S),keep=()=>put('hp-p',P);
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -108,7 +108,7 @@ const own=()=>Object.entries(P.songs).map(([i,s])=>({i,...s,own:1})),every=()=>[
 
 // ---- lettore
 let ev=[],parts=[],part=-1,L=LES[0],px=60,A=0,B=1,pos=0,playing=false,waiting=false,t0=0,b0=0,nx=0,ck=0,lap=0,cur=-1,from=0,queue=[],wi=0,need=new Set,good=0,bad=0,wt=0;
-const UI={say(){},state(){},lap(){},end(){},speed(){},minute(){},heard(){},jam(){}};// riempito da app.js
+const UI={say(){},state(){},lap(){},end(){},speed(){},minute(){},heard(){},tuned(){},jam(){}};// riempito da app.js
 let PP=null;// handpan del lettore
 const total=()=>secs(L)*L.q/60,rate=()=>L.q/60*S.speed/100,lb=x=>{let l=0,h=ev.length;while(l<h){const m=l+h>>1;ev[m].t<x-1e-6?l=m+1:h=m}return l};
 function build(id,k){stop();L=byId(id)||LES[9];S.id=L.i;const x=arrange(expand(L),L,L.y?S.ver:1);ev=hands(x.ev,L);parts=x.parts;let m=9;for(let i=1;i<ev.length;i++)m=Math.min(m,ev[i].t-ev[i-1].t||9);px=Math.min(200,Math.max(46/Math.max(m,.2),L.b>5?46:62));setPart(k?part:-1)}
@@ -140,8 +140,8 @@ function ask(){if(!waiting)return;if(wi>=ev.length||ev[wi].t>=B-1e-6){if(S.loop)
  const e=ev[wi];for(const k in PP.F)PP.F[k].hold=0;pos=e.t;cur=wi;need=new Set(e.o.map(q=>q.n));
  e.o.forEach(q=>{if(!S.blind)PP.hold(q.n==='x'?'x'+q.h:q.n,q.h)});
  if(need.has('x')){wt=setTimeout(()=>{sound('x');need.delete('x');if(!need.size){wi++;ask()}},240)}}
-function input(id){if(!waiting)return;tally(.8);if(need.has(id)){need.delete(id);good++;if(PP.F[id])PP.F[id].hold=0;UI.say('');if(S.hap&&N)N.haptic();if(!need.size){wi++;clearTimeout(wt);wt=setTimeout(ask,70)}}
- else if(id!=='x'){bad++;const n=[...need].filter(x=>x!=='x').map(x=>lab(x)+(num(x)?' '+num(x):', il ding')).join(' e ');if(n)UI.say('Quasi: serve '+n)}}
+function input(id,ear){if(!waiting)return;tally(.8);if(need.has(id)){need.delete(id);good++;if(PP.F[id])PP.F[id].hold=0;UI.say('');if(S.hap&&N)N.haptic();if(!need.size){wi++;clearTimeout(wt);wt=setTimeout(ask,70)}}
+ else if(id!=='x'){bad++;const n=[...need].filter(x=>x!=='x').map(x=>lab(x)+(num(x)?' '+num(x):', il ding')).join(' e ');if(n)UI.say(ear?`Ho sentito ${lab(id)}${num(id)?' '+num(id):', il ding'}. Serve ${n}`:'Quasi: serve '+n)}}
 function show(i){stop();audio();wipe();const e=ev[i];cur=i;pos=e.t;e.o.forEach(q=>{hit(q.n,ac.currentTime+.01,q.v||1);const k=q.n==='x'?'x'+q.h:q.n;PP.hit(k,q.h);PP.hold(k,q.h)})}
 function step(d){stop();const lo=lb(A),hi=lb(B);if(hi<=lo)return;let k=cur;if(k<lo||k>=hi)k=Math.min(hi-1,lb(pos))-(d<0?1:0);else k+=d;show(k<lo?hi-1:k>=hi?lo:k)}
 
@@ -161,29 +161,28 @@ function frame(){const T=performance.now();
    add(lb(Math.max(p,A)),0,Math.min(B-1e-6,p+lead));if(S.loop&&p+lead>B)add(lb(A),B-A,A+p+lead-B)}
   if(L.jam){const c=playing&&p>=A?L.jam[Math.floor(p/L.b)%L.jam.length]:'';PP.lit(c?[...CH[c].t].map(x=>avail(TOK[x])).concat(c==='Dm'?['D3']:[]):null);UI.jam(c,p%L.b/L.b)}}
  for(const q of PANS){if(!q.svg.isConnected){PANS.delete(q);continue}q.frame(T,q.nxt)}
- onFrame&&onFrame(T);requestAnimationFrame(frame)}
+ if(mic&&UI.level)UI.level();onFrame&&onFrame(T);requestAnimationFrame(frame)}
 
 // ---- metronomo libero
 const free={on:0,t:0,k:0};
 function beat(){while(free.t<ac.currentTime+.14){click(free.t,free.k%4===0);free.k++;free.t+=60/S.bpm}}
 
-// ---- microfono
-let mic=null;
+// ---- microfono. L'orecchio (ear.js) usa le frequenze misurate con la taratura, altrimenti quelle teoriche
+const CAL0={scale:'k9',d:'',f:{D3:149.9,A3:224.2,B3:236.6,C4:265,D4:296,E4:332.3,F4:352.5,G4:394.2,A4:442},T:{"A3":[0.095,1,0.693,0.044,0.065,0.013,0.026,0.046,0.299,0.054,0.091,0.005,0.008,0.002,0.001,0.007,0.001,0.001,0.001,0.002],"B3":[0.05,0,1,0.015,0.033,0.008,0.016,0.008,0,0,0.087,0.035,0.006,0.002,0,0,0,0.001,0,0],"C4":[0.064,0.004,0,1,0.07,0.178,0.047,0.008,0.021,0,0,0,0.304,0.018,0.012,0,0.004,0.001,0,0],"D4":[0.02,0.023,0,0,1,0.01,0.106,0.008,0,0,0,0.002,0,0.001,0.049,0.063,0,0.001,0.001,0],"E4":[0.058,0.055,0,0.091,0.417,1,0.071,0.154,0.029,0.088,0,0,0,0.002,0,0,0.044,0.002,0.002,0.002],"F4":[0.045,0.029,0.095,0.025,0,0.107,1,0.014,0.021,0.002,0.009,0.182,0.006,0.001,0.003,0.001,0.001,0.005,0.001,0.001],"G4":[0.048,0.002,0,0.017,0.009,0.023,0,1,0.079,0.004,0.003,0,0.002,0.009,0,0,0,0,0.018,0.002],"A4":[0.068,0.005,0.042,0.029,0.081,0.067,0.01,0,1,0.002,0.035,0,0.004,0,0.002,0.342,0,0,0.002,0.2],"D3":[1,0.006,0.039,0.013,0.41,0.014,0.027,0.026,0.085,0.003,0.01,0,0.003,0.001,0.006,0,0.002,0.001,0.001,0]}};
+const calOf=()=>S.cal&&S.cal.scale===S.scale?S.cal:S.scale==='k9'?CAL0:{f:Object.fromEntries(['D3',...SC[S.scale]].map(n=>[n,hz(n)])),T:null};
+let mic=null,onEar=null,okAt=0;
+const PUMP='registerProcessor("pump",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const x=i[0][0];if(x){this.b.set(x,this.n);this.n+=x.length;if(this.n>=1024){this.port.postMessage(this.b.slice());this.n=0}}return true}})';
 async function micOn(){if(mic)return true;try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});audio();
-  const s=ac.createMediaStreamSource(st),an=ac.createAnalyser(),en=ac.createAnalyser();an.fftSize=8192;an.smoothingTimeConstant=0;en.fftSize=1024;s.connect(an);s.connect(en);const n=an.frequencyBinCount;
-  mic={st,an,en,s,w:new Float32Array(1024),now:new Float32Array(n),old:new Float32Array(n),slow:.01,last:0,due:0,lv:0};mic.iv=setInterval(hear,30);return true}catch{return false}}
-function micOff(){if(!mic)return;clearInterval(mic.iv);mic.st.getTracks().forEach(t=>t.stop());mic.s.disconnect();mic=null}
-const amp=(a,f)=>{const z=ac.sampleRate/8192,lo=Math.floor(f*.975/z),hi=Math.ceil(f*1.025/z);let m=0,i=lo;for(let k=lo;k<=hi;k++){const v=10**(a[k]/20);if(v>m){m=v;i=k}}return[m,i]};
-function hear(){const m=mic;if(!m)return;m.en.getFloatTimeDomainData(m.w);let r=0;for(const x of m.w)r+=x*x;r=Math.sqrt(r/1024);m.lv=r;const T=performance.now();
- if(m.due){if(T>=m.due){m.due=0;m.an.getFloatFrequencyData(m.now);judge(m)}}
- else if(r>.008&&r>m.slow*1.7&&T-m.last>130){m.last=T;m.due=T+120}
- else if(T-(m.snap||0)>60){m.snap=T;m.an.getFloatFrequencyData(m.old)}
- m.slow=m.slow*.9+r*.1}
-function judge(m){const ids=['D3',...SC[S.scale]],E={};let best='',mx=0;for(const n of ids){const a=amp(m.now,hz(n))[0],b=amp(m.old,hz(n))[0];E[n]=Math.max(0,a-b*.85);if(E[n]>mx){mx=E[n];best=n}}
- if(mx<.0004)return;for(const[hi,lo]of[['D4','D3'],['A4','A3'],['A4','D3']])if(best===hi&&E[lo]>.3*mx){best=lo;break}
- const z=ac.sampleRate/8192,[,i]=amp(m.now,hz(best)),a=m.now[i-1],b=m.now[i],c=m.now[i+1],f=(i+(a-c)/(2*(a-2*b+c)||1))*z,ct=Math.round(1200*Math.log2(f/hz(best)));
- UI.heard(best,ct);
- if(waiting){for(const n of need)if(E[n]>.45*mx&&n!==best&&!(n==='D4'&&best==='D3')&&!(n==='A4'&&(best==='A3'||best==='D3'))){PP.hit(n,'');input(n);return}PP.hit(best,'');input(best)}}
+  const src=ac.createMediaStreamSource(st),c=calOf(),m={st,src,lv:0,ear:new Ear(ac.sampleRate,c.f,c.T)};
+  try{const u=URL.createObjectURL(new Blob([PUMP],{type:'text/javascript'}));await ac.audioWorklet.addModule(u);URL.revokeObjectURL(u);m.node=new AudioWorkletNode(ac,'pump',{numberOfOutputs:0});m.node.port.onmessage=e=>feed(e.data);src.connect(m.node)}
+  catch{m.node=ac.createScriptProcessor(1024,1,1);m.node.onaudioprocess=e=>feed(new Float32Array(e.inputBuffer.getChannelData(0)));src.connect(m.node);m.node.connect(ac.destination)}
+  mic=m;if(N)N.keepOn(true);return true}catch{return false}}
+function micOff(){if(!mic)return;mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.node.disconnect()}catch{}mic=null;if(N&&!playing&&!waiting)N.keepOn(false)}
+function feed(x){const m=mic;if(!m)return;let r=0;for(const v of x)r+=v*v;r=Math.sqrt(r/x.length);m.lv=Math.max(r,m.lv*.86);
+ for(const e of m.ear.push(x)){m.tune=e;if(onEar){onEar(e);continue}heard(e)}
+ // l'intonazione si misura con calma, quando la nota ha suonato per quasi mezzo secondo
+ const e=m.tune;if(e&&m.ear.nl/m.ear.ds>=e.lt+.46){m.tune=null;const n=e.notes[0],[f]=m.ear.freq(m.ear.f0[n],e.lt+.03,e.lt+.45);UI.tuned(n,Math.round(1200*Math.log2(f/hz(n))))}}
+function heard(e){const n=e.notes[0];UI.heard(n);if(!waiting)return;const good=e.notes.filter(k=>need.has(k));if(good.length){okAt=performance.now();good.forEach(k=>{PP.hit(k,'');input(k)})}else if(performance.now()-okAt>240){PP.hit(n,'');input(n,1)}}
 
 // ---- audio da salvare
 async function wav(){const sr=22050,rt=rate(),n=Math.ceil((total()/rt+3)*sr),oc=new OfflineAudioContext(1,n,sr),sa=ac,so=out;ac=oc;out=chain(oc);try{for(const e of ev)for(const q of e.o)hit(q.n,.1+e.t/rt,q.v||1)}finally{ac=sa;out=so}

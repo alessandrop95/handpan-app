@@ -6,7 +6,7 @@ App Android per imparare a suonare l'handpan in Re minore: percorso a tappe, 41 
 Apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si installano dall'app: Profilo, Aggiornamenti.
 
 ## Come è fatta
-- `assets/` schermate e motore musicale (`songs.js` brani e percorso, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
+- `assets/` schermate e motore musicale (`songs.js` brani e percorso, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
 - `java/` parte Android: microfono, tasto indietro, salvataggio file, aggiornamenti
 - `res/`, `AndroidManifest.xml` icona, tema, permessi
 - `icona.py` ridisegna l'icona, `compila.sh` crea l'APK firmato
