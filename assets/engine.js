@@ -9,7 +9,7 @@ const SCN={k9:['Kurd, 9 note','Re, La Si♭ Do Re Mi Fa Sol La'],k10:['Kurd, 10 
 const FB={B3:'D3',C5:'A4'};// note mancanti: sostituzioni. B = si bemolle
 const semi={C:0,D:2,E:4,F:5,G:7,A:9,B:10},hz=n=>440*2**((semi[n[0]]+12*(n[1]-4)-9)/12);
 const LV=['','Molto facile','Facile','Medio','Difficile','Molto difficile'],LVT=['','Per cominciare','Facili','Medi','Difficili','Molto difficili'];
-const TAG={t:'Cinema e TV',r:'Rilassanti',k:'Classica',w:'Dal mondo',n:'Natale',o:'Originali',e:'Esercizi',j:'Basi'};
+const TAG={t:'Cinema e TV',h:'Per handpan',r:'Rilassanti',k:'Classica',w:'Dal mondo',n:'Natale',o:'Originali',e:'Esercizi',j:'Basi'};
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato

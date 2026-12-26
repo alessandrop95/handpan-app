@@ -1,6 +1,6 @@
 # Handpan
 
-App Android per imparare a suonare l'handpan in Re minore: percorso a tappe, 65 brani ed esercizi, accordi, improvvisazione, composizione, accordatore.
+App Android per imparare a suonare l'handpan in Re minore: percorso a tappe, 90 brani ed esercizi, accordi, improvvisazione, composizione, accordatore.
 
 ## Installare
 Apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si installano dall'app: Profilo, Aggiornamenti.

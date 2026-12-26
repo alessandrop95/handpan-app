@@ -1,12 +1,13 @@
 {
- "code": 3,
- "name": "1.2",
+ "code": 4,
+ "name": "1.3",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "5d1c5878cb13da3837a1a27a013573f24f0e5100e39e62bfce595fe2c6ce5500",
+ "sha256": "dfc57885f188a7173532fe8a6d691e8828daeccfc096346f1a48ad8672645e23",
  "notes": [
-  "24 brani nuovi, dai più semplici ai più impegnativi",
-  "Nuova raccolta Cinema e TV: classici famosi per film, serie e cartoni",
-  "Cinque brani originali in stile western, spionaggio, pirati, fantasy e anime",
-  "Puoi cercare un brano anche dal titolo del film"
+  "Cinema e TV ora è divisa in film, serie, cartoni, programmi TV e videogiochi, con il filtro Solo sigle",
+  "Nuova raccolta Per handpan: 21 brani originali, su tutti e cinque i livelli",
+  "Orbita, un viaggio nello spazio di tre minuti in quattro versioni",
+  "Quattro classici in più, tra cui le sigle di Outlander e Superquark",
+  "Una tredicesima tappa nel percorso"
  ]
 }
