@@ -10,12 +10,15 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.util.Base64;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.PermissionRequest;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -23,6 +26,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -34,7 +38,10 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.security.MessageDigest;
+import java.text.DateFormat;
+import java.util.Date;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import org.json.JSONObject;
 
@@ -49,8 +56,45 @@ public class MainActivity extends Activity {
     private PermissionRequest micRequest;
     private volatile boolean busy;
 
+    private FrameLayout casa;
+    private boolean visibile, spenta, fermata;
+    private final Handler dopo = new Handler(Looper.getMainLooper());
+    private final Risveglio risveglio = new Risveglio(new Risveglio.Casa() {
+        @Override public void chiama() { if (web != null) web.evaluateJavascript("window.awake&&awake()", null); }
+        @Override public void guarda(Risveglio.Occhio o) {
+            if (Build.VERSION.SDK_INT >= 26) Schermo.guarda(MainActivity.this, o); else o.visto(false);
+        }
+        @Override public void ridisegna() {
+            if (web == null) return;
+            casa.removeView(web);
+            casa.addView(web, pieno());
+            web.requestFocus();
+            web.invalidate();
+        }
+        @Override public void ricrea(String motivo) { apri(motivo); }
+        @Override public void fra(long ms, Runnable r) { dopo.postDelayed(r, ms); }
+    });
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        casa = new FrameLayout(this);
+        casa.setBackgroundColor(Color.rgb(20, 25, 28));
+        setContentView(casa);
+        apri(state != null ? "" : null);
+    }
+
+    static FrameLayout.LayoutParams pieno() {
+        return new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT);
+    }
+
+    /** Crea la pagina. Con un motivo (anche vuoto) riparte da dove l'utente era rimasto. */
+    void apri(String motivo) {
+        if (motivo != null && motivo.length() > 0) {
+            getSharedPreferences("app", 0).edit().putString("diario", DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.ITALY).format(new Date()) + ", " + motivo).apply();
+        }
+        chiudi();
+        micRequest = null;
+        spenta = false;
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(20, 25, 28));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -59,7 +103,7 @@ public class MainActivity extends Activity {
         web.setLongClickable(true);
         web.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) {
-                WebView.HitTestResult h = web.getHitTestResult();
+                WebView.HitTestResult h = ((WebView) v).getHitTestResult();
                 return h == null || h.getType() != WebView.HitTestResult.EDIT_TEXT_TYPE;
             }
         });
@@ -73,11 +117,21 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Native");
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
-        setContentView(web);
-        web.loadUrl(HOME + "index.html");
+        casa.addView(web, pieno());
+        web.requestFocus();
+        web.loadUrl(HOME + "index.html" + (motivo != null ? "#ritorno" : ""));
+    }
+
+    void chiudi() {
+        if (web == null) return;
+        WebView v = web;
+        web = null;
+        casa.removeView(v);
+        try { v.destroy(); } catch (RuntimeException ignored) { }
     }
 
     @Override public void onBackPressed() {
+        if (web == null) { moveTaskToBack(true); return; }
         web.evaluateJavascript("window.onBack?onBack():false", new ValueCallback<String>() {
             @Override public void onReceiveValue(String v) {
                 if (!"true".equals(v)) moveTaskToBack(true);
@@ -85,12 +139,26 @@ public class MainActivity extends Activity {
         });
     }
 
-    // Non in onPause: la richiesta del microfono mette in pausa l'attività ma la pagina deve restare viva.
-    @Override protected void onStop() { super.onStop(); web.onPause(); }
-    @Override protected void onStart() { super.onStart(); web.onResume(); }
+    // La pagina si addormenta da sola quando non si vede (visibilitychange in app.js): qui si controlla solo il risveglio.
+    @Override protected void onStop() {
+        super.onStop();
+        visibile = false;
+        fermata = true;
+        risveglio.ferma();
+    }
+
+    @Override protected void onStart() {
+        super.onStart();
+        visibile = true;
+        if (spenta || web == null) apri("motore chiuso da Android");
+        else if (fermata) risveglio.parti();
+        fermata = false;
+    }
 
     @Override protected void onDestroy() {
-        web.destroy();
+        risveglio.ferma();
+        dopo.removeCallbacksAndMessages(null);
+        chiudi();
         super.onDestroy();
     }
 
@@ -107,7 +175,7 @@ public class MainActivity extends Activity {
     void send(final String kind, final String json) {
         runOnUiThread(new Runnable() {
             @Override public void run() {
-                if (!isDestroyed()) web.evaluateJavascript("window.onNative&&onNative(" + JSONObject.quote(kind) + "," + json + ")", null);
+                if (!isDestroyed() && web != null) web.evaluateJavascript("window.onNative&&onNative(" + JSONObject.quote(kind) + "," + json + ")", null);
             }
         });
     }
@@ -118,6 +186,19 @@ public class MainActivity extends Activity {
 
     // ---- schermate servite dagli assets, su un indirizzo https interno (serve per usare il microfono)
     class Client extends WebViewClient {
+        /** Android ha chiuso il motore della pagina (poca memoria o errore): senza questo resta lo schermo nero. Chiamato da Android 8. */
+        public boolean onRenderProcessGone(WebView v, RenderProcessGoneDetail d) {
+            if (v != web) return true;
+            if (visibile) {
+                dopo.post(new Runnable() {
+                    @Override public void run() { if (!isDestroyed()) apri("motore chiuso"); }
+                });
+            } else {
+                spenta = true;
+            }
+            return true;
+        }
+
         @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
             Uri u = r.getUrl();
             if (!"appassets.androidplatform.net".equals(u.getHost())) return null;
@@ -188,7 +269,14 @@ public class MainActivity extends Activity {
                 name = p.versionName;
             } catch (Exception ignored) { }
             return "{\"code\":" + code + ",\"name\":" + JSONObject.quote(name) + ",\"sdk\":" + Build.VERSION.SDK_INT
-                    + ",\"dark\":" + dark(getResources().getConfiguration()) + "}";
+                    + ",\"dark\":" + dark(getResources().getConfiguration())
+                    + ",\"diario\":" + JSONObject.quote(getSharedPreferences("app", 0).getString("diario", "")) + "}";
+        }
+
+        @JavascriptInterface public void awake() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { risveglio.viva(); }
+            });
         }
 
         @JavascriptInterface public void keepOn(final boolean on) {
@@ -202,7 +290,7 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void haptic() {
             runOnUiThread(new Runnable() {
-                @Override public void run() { web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
+                @Override public void run() { if (web != null) web.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP); }
             });
         }
 

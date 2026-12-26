@@ -1,10 +1,11 @@
 {
- "code": 5,
- "name": "1.3.1",
+ "code": 6,
+ "name": "1.3.2",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "ad396d49c7659234c1f781d2bf99dcf9e2f44580a1fbf26041c999b0af5e3327",
+ "sha256": "9171ee58d1b519aba376fba7f758414280437a7615644fd5efdc1baf8997cb00",
  "notes": [
-  "Corretto: in tutti i brani si sentiva solo il metronomo se era rimasta accesa l'opzione \"Senza suono guida\"",
-  "L'opzione ora si chiama \"Silenzia le note\", vale solo per il brano aperto e un avviso ti ricorda che è attiva"
+  "Schermo nero al ritorno dallo sfondo: ora l'app se ne accorge e si ripristina da sola",
+  "Dopo un ripristino torni alla schermata o al brano che avevi aperto",
+  "In secondo piano l'app si ferma del tutto e consuma meno batteria"
  ]
 }

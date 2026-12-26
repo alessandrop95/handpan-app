@@ -122,7 +122,7 @@ const pickScale=()=>Object.keys(SC).map(k=>`<button class="choice" data-act="sca
 const pickSide=()=>[['r','In basso a destra'],['l','In basso a sinistra']].map(([k,n])=>`<button class="choice" data-act="mirror" data-v="${k}" aria-pressed="${S.mirror===k}">${miniPan([SC[S.scale][0]],{mirror:k})}<b>${n}</b></button>`).join('');
 R.strumento=()=>`<div class="w">${top1('Il mio handpan')}<h2 style="margin-top:8px">Quali note ha</h2>${pickScale()}<h2>Dove si trova la nota 1</h2><p class="sub" style="margin-bottom:10px">È la più grave del cerchio, la più grande.</p>${pickSide()}<h2>Microfono</h2><ul class="rows"><li><button class="row" style="grid-template-columns:1fr auto" data-act="goto" data-n="taratura"><span><b>Taratura</b><small>${calTxt()}</small></span><span class="go2">${ic('next')}</span></button></li></ul><h2>Nomi delle note</h2>${seg('names',[['it','Do Re Mi'],['en','C D E']],S.names)}</div>`;
 R.aspetto=()=>`<div class="w">${top1('Aspetto e animazioni')}<div class="set"><p>Tema</p>${seg('theme',[['auto','Automatico'],['light','Chiaro'],['dark','Scuro']],S.theme)}</div><div style="margin-top:18px">${sw('motion','Animazioni','Onde, transizioni e movimenti')}${sw('hap','Vibrazione','Un tocco leggero quando prendi la nota giusta')}</div></div>`;
-R.aggiornamenti=()=>`<div class="w">${top1('Aggiornamenti')}<p class="sub">Versione installata</p><p class="ver">${esc(INFO.name)}</p><div id="ubox"></div><div style="margin-top:18px">${sw('auto','Cerca da sola','Quando apri l\'app, una volta al giorno')}</div></div>`;
+R.aggiornamenti=()=>`<div class="w">${top1('Aggiornamenti')}<p class="sub">Versione installata</p><p class="ver">${esc(INFO.name)}</p>${INFO.diario?`<p class="sub sm" style="margin-top:6px">Ultimo ripristino: ${esc(INFO.diario)}</p>`:''}<div id="ubox"></div><div style="margin-top:18px">${sw('auto','Cerca da sola','Quando apri l\'app, una volta al giorno')}</div></div>`;
 AFTER.aggiornamenti=()=>ubox();
 R.copia=()=>`<div class="w">${top1('Copia di sicurezza')}<p class="sub">Un solo file con i brani che hai creato, i progressi e le impostazioni. Conservalo dove preferisci, per esempio su Drive, e aprilo sul telefono nuovo.</p><div class="acts"><button class="btn" data-act="export">Salva una copia</button><button class="btn alt" data-act="import">Ripristina da un file</button></div></div>`;
 const sw=(k,b,s)=>`<button class="opt sw" data-act="sw" data-v="${k}" aria-pressed="${!!S[k]}"><span><b>${b}</b><small>${s}</small></span><em></em></button>`;
@@ -217,7 +217,9 @@ const ACT={
  obnext:()=>{obi++;if(obi>2){S.seen=1;save();const i=$('intro');delete i.dataset.ob;render();out1(i)}else ob()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){if(b.closest('#sheet')&&/^(task|open)$/.test(b.dataset.act))closeSheet();f(b.dataset,e,b)}});
 $('track').addEventListener('click',e=>{const b=e.target.closest('button');if(b)show(+b.dataset.e)});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stop();micOff();if(free.on)ACT.metro()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return wake();stop();micOff();if(free.on)ACT.metro();const o=body.classList.contains('open');if(o)micUI();put('hp-r',{t:Date.now(),st:stack,id:o?L.i:''});sleep()});
+// il guscio Android chiede "ci sei?": si risponde solo dopo aver disegnato due fotogrammi
+window.awake=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(N&&N.awake)N.awake()}));
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>theme());
 
 // ---- apertura e primi passi
@@ -230,5 +232,7 @@ function ob(){const i=$('intro');i.dataset.ob=1;const same=i.querySelector('.ob'
 $('nav').insertAdjacentHTML('beforeend',TABS.map(([k,n])=>`<button data-act="tab" data-n="${k}">${ic(k)}<span>${n}</span></button>`).join(''));
 document.querySelector('[data-act=pback]').innerHTML=ic('down');document.querySelector('[data-act=prev]').innerHTML=ic('back');document.querySelector('[data-act=next]').innerHTML=ic('next');document.querySelector('[data-act=tools]').innerHTML=ic('tools');$('bloop').innerHTML=ic('loop');$('pmic').insertAdjacentHTML('afterbegin',ic('mic'));
 theme();render();requestAnimationFrame(frame);
-{const i=$('intro');i.classList.add('on');i.innerHTML=logo();setTimeout(()=>{if(S.seen)out1(i);else ob()},still()?250:1500)}
+// dopo un ripristino si torna alla schermata di prima, senza il logo
+function again(){const r=location.hash==='#ritorno'&&S.seen?read('hp-r',null):null;if(!r||!(Date.now()-r.t<36e5))return false;try{const st=r.st.filter(x=>R[x[0]]&&x[0]!=='taratura');if(st.length){stack=st;render()}if(r.id&&byId(r.id))openPlayer(r.id,{flat:1})}catch{stack=[['oggi']];render()}return true}
+if(!again()){const i=$('intro');i.classList.add('on');i.innerHTML=logo();setTimeout(()=>{if(S.seen)out1(i);else ob()},still()?250:1500)}
 if(N&&S.auto&&Date.now()-(read('hp-u',0)||0)>72e6)setTimeout(()=>ucheck(1),2500);

@@ -17,3 +17,4 @@ Apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si inst
 3. Carica `handpan.apk` e `aggiornamento.json` sul ramo `main`
 
 La chiave di firma non è nel repository. Senza la stessa chiave Android rifiuta l'aggiornamento.
+- `java/.../Risveglio.java` e `Schermo.java` controllano che la pagina si veda quando l'app torna in primo piano; `stub/` serve solo a compilare

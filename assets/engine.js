@@ -131,7 +131,9 @@ function tick(){if(free.on)beat();if(!playing)return;const T=performance.now();i
   if(!S.mute)e.o.forEach(q=>hit(q.n,t,(q.v||1)*(q.n==='D3'&&e.o.length>1?.8:1)));queue.push({t,e});nx++}
  while(ck<=lim){const u=ck,pre=u<from-1e-6;if((pre||S.met)&&(S.loop||u<B-1e-6))click(Math.max(ac.currentTime,at(u)),!pre&&Math.abs(wrap(u)%L.b)<1e-6);ck+=L.k}
  if(!S.loop&&lin()>=B+.4*rate()){const g=good,b=bad;stop();pos=A;wipe();UI.end(part<0,g,b)}}
-setInterval(tick,25);
+let tk=setInterval(tick,25);
+// in secondo piano tutto si ferma; al ritorno riparte
+const sleep=()=>{clearInterval(tk);tk=0;if(ac)ac.suspend()},wake=()=>{if(!tk)tk=setInterval(tick,25);if(ac)ac.resume()};
 function tally(s){if(s>1.5)return;ss+=s;if(ss>5)flush(1)}
 function flush(k){if(!k)lt=0;if(ss<1)return;const d=day(),was=mins();P.log[d]=Math.round((P.log[d]||0)+ss);ss=0;keep();if(mins()!==was)UI.minute(was)}
 function setSpeed(v){v=Math.max(30,Math.min(120,v));if(playing){const u=lin();S.speed=v;b0=u;t0=ac.currentTime}else S.speed=v;UI.speed()}
