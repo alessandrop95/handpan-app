@@ -17,9 +17,11 @@ const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id
 const P={fav:{},done:{},path:{},log:{},songs:{},sp:{}};
 let draft={n:[],bar:4,id:'',name:''};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-function restore(s,p){for(const k in S)if(s&&s[k]!==undefined&&typeof s[k]===typeof S[k])S[k]=s[k];for(const k in P)if(p&&p[k]&&typeof p[k]==='object')P[k]=p[k];if(!SC[S.scale])S.scale='k9'}
+function restore(s,p){for(const k in S)if(s&&s[k]!==undefined&&typeof s[k]===typeof S[k])S[k]=s[k];for(const k in P)if(p&&p[k]&&typeof p[k]==='object')P[k]=p[k];if(!SC[S.scale])S.scale='k9';if(S.mute)S.mute=S.met=0}
 restore(read('hp-s',{}),read('hp-p',{}));{const d=read('hp-d',null);if(d&&Array.isArray(d.n))draft=d}
-const save=()=>put('hp-s',S),keep=()=>put('hp-p',P);
+// "Silenzia le note" vale solo per il brano aperto: non si salva, né si salva il metronomo che accende da sola
+let autoMet=0;const unmute=()=>{if(autoMet)S.met=0;S.mute=autoMet=0};
+const save=()=>put('hp-s',{...S,mute:0,met:autoMet?0:S.met}),keep=()=>put('hp-p',P);
 const day=(o=0)=>{const d=new Date();d.setDate(d.getDate()-o);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const mins=(o=0)=>Math.floor((P.log[day(o)]||0)/60);
 const still=()=>!S.motion||matchMedia('(prefers-reduced-motion:reduce)').matches;

@@ -117,6 +117,7 @@ h2{font-size:22px;margin:30px 0 10px}
 body.jam #bpart,body.jam #mode{display:none}body.jam #strip{display:none}
 #jam{display:none}body.jam #msg{height:34px;font:700 25px/1.2 Urbanist}
 
+#pmute{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);height:46px;padding:0 20px;border-radius:23px;background:#fff;color:#14191c;font-size:15.5px;z-index:1;white-space:nowrap}#pmute:active{transform:translateX(-50%) scale(.96)}
 #pmic{position:absolute;left:50%;bottom:2px;transform:translateX(-50%);display:none;align-items:center;gap:8px;height:46px;padding:0 18px 0 14px;border-radius:23px;background:#fff;color:#14191c;font-size:15.5px;z-index:1}#pmic:active{transform:translateX(-50%) scale(.96)}#pmic svg{width:20px;height:20px}#pmic i{position:absolute;inset:0;border-radius:23px;background:#14191c;opacity:0;z-index:-1}#pmic[aria-pressed=true]{background:#14191c;color:#fff}#pmic[aria-pressed=true] i{opacity:.22}body.wait #pmic{display:flex}body.wait #stage{padding-bottom:54px}
 .dots{display:flex;gap:7px;justify-content:center;margin-top:6px}.dots i{width:11px;height:11px;border-radius:6px;background:var(--ln);transition:width .4s var(--spring),background .3s}.dots i.now{width:30px;background:#ecc45c}.dots i.ok{background:var(--ink)}
 

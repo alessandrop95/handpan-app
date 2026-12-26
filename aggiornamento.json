@@ -1,13 +1,10 @@
 {
- "code": 4,
- "name": "1.3",
+ "code": 5,
+ "name": "1.3.1",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "dfc57885f188a7173532fe8a6d691e8828daeccfc096346f1a48ad8672645e23",
+ "sha256": "ad396d49c7659234c1f781d2bf99dcf9e2f44580a1fbf26041c999b0af5e3327",
  "notes": [
-  "Cinema e TV ora è divisa in film, serie, cartoni, programmi TV e videogiochi, con il filtro Solo sigle",
-  "Nuova raccolta Per handpan: 21 brani originali, su tutti e cinque i livelli",
-  "Orbita, un viaggio nello spazio di tre minuti in quattro versioni",
-  "Quattro classici in più, tra cui le sigle di Outlander e Superquark",
-  "Una tredicesima tappa nel percorso"
+  "Corretto: in tutti i brani si sentiva solo il metronomo se era rimasta accesa l'opzione \"Senza suono guida\"",
+  "L'opzione ora si chiama \"Silenzia le note\", vale solo per il brano aperto e un avviso ti ricorda che è attiva"
  ]
 }
