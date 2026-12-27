@@ -91,9 +91,9 @@ function miniPan(ids,o={}){const L=layout(o.scale,o.mirror);return `<svg viewBox
 // ---- notazione, armonia, versioni
 const other=h=>h==='L'?'R':'L';
 function parse(str){let def=1;const o=[];for(const k of str.split(/[\s|]+/)){if(!k)continue;if(k[0]==='%'){def=+k.slice(1);continue}
- const m=k.match(/^(\[\w+\]|[A-Za-z])([<>]?)([\d.]*)$/);if(!m)continue;o.push({n:[...m[1].replace(/[[\]]/g,'')].map(c=>TOK[c]),h:m[2]==='<'?'L':m[2]==='>'?'R':0,d:m[3]?+m[3]:def})}return o}
+ const m=k.match(/^(\[\w+\]|[A-Za-z])([<>]?)('?)([\d.]*)$/);if(!m)continue;o.push({n:[...m[1].replace(/[[\]]/g,'')].map(c=>TOK[c]),h:m[2]==='<'?'L':m[2]==='>'?'R':0,d:m[4]?+m[4]:def,...(m[3]&&{v:.5})})}return o}
 function sects(L){if(L.i!=='scala')return L.s;const up=['D3',...SC[S.scale]].map(n=>INV[n]),r=4-up.length%4,p=r<4?' r'+r:' r4';return[['Salita',up.join(' ')+p],['Discesa',[...up].reverse().join(' ')+p]]}
-function expand(L){const ev=[],parts=[],seen={},sc=sects(L);let t=0;for(const c of L.f){const i=c.charCodeAt(0)-65,s=t;for(const k of parse(sc[i][1])){if(k.n[0]!=='r')ev.push({t,d:k.d,o:k.n.map(n=>({n})),h:k.h});t+=k.d}if(!seen[i]){seen[i]=1;parts.push([sc[i][0],s,t])}}return{ev,parts,len:t}}
+function expand(L){const ev=[],parts=[],seen={},sc=sects(L);let t=0;for(const c of L.f){const i=c.charCodeAt(0)-65,s=t;for(const k of parse(sc[i][1])){if(k.n[0]!=='r')ev.push({t,d:k.d,o:k.n.map(n=>k.v?{n,v:k.v}:{n}),h:k.h});t+=k.d}if(!seen[i]){seen[i]=1;parts.push([sc[i][0],s,t])}}return{ev,parts,len:t}}
 const PRI={D:{Dm:.7,C:.2,Bb:.3,Am:.15,F:.2,Gm:.15},C:{C:.7,F:.35,Am:.25,Dm:.2,Gs:.15},F:{F:.7,C:.35,Bb:.3,Dm:.25,Gm:.15}};
 function harmony(inb,b,y,last){const root={D:'Dm',C:'C',F:'F'}[y];let best=root,bs=-9;for(const k in PRI[y]){let s=PRI[y][k]*(last&&k===root?5:1);for(const e of inb){const on=e.o.some(q=>q.n==='D3'?CH[k].t.includes('d'):[...CH[k].t].some(c=>TOK[c][0]===q.n[0]));const w=e.d*(e.t===b?1.6:1);s+=on?w:-w*.7}if(s>bs){bs=s;best=k}}return CH[best]}
 function arrange({ev,parts,len},L,v){if(v<2||!L.y)return{ev,parts,len};const o=[],bar=L.b,g=[.25,.5,1,2].find(g=>g*60/L.q>=.21&&(L.q>150||g>=.5)&&(L.k!==3||g===1));let i=0,cy=0;

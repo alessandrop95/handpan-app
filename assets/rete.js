@@ -35,7 +35,7 @@ const rphC={};// le frasi della stanza, uguali per tutti: nascono dalla parte pr
 function rph(base){if(rphC[base])return rphC[base];const p=virt(base+':'+partsOf(base)[0]);if(!p)return[];const n=Math.ceil(secs(p)*p.q/60/p.b-1e-6)*p.b,c=[...new Set([0,...phrases(p).o.map(f=>Math.round(f.k/p.b)*p.b)])].filter(x=>x<n).sort((a,b)=>a-b);// in gruppo servono tratti più lunghi: almeno 9 secondi, al massimo sedici in tutto
  const min=Math.max(9*p.q/60,n/16);for(let i=1;i<c.length;)if(c[i]-c[i-1]<min-1e-6)c.splice(i,1);else i++;if(c.length>1&&n-c[c.length-1]<min*.6)c.pop();return rphC[base]=c.map((a,i)=>[a,i<c.length-1?c[i+1]:n])}
 const partsOf=base=>{const[a,k]=base.split(':');if(a==='z'){const x=insOf(k);return x?['H',...sortP(x[1])]:[]}const t=tkOf(k);return t?[...t.p]:[]};
-const baseN=base=>{const[a,k]=base.split(':');return a==='z'?(LES.find(l=>l.i===k)||{}).n||'':(tkOf(k)||{}).n||''};
+const baseN=base=>{const[a,k]=base.split(':');return a==='z'?(songOf(k)||{}).n||'':(tkOf(k)||{}).n||''};
 const okBase=b=>typeof b==='string'&&/^[kz]:\w+$/.test(b)&&partsOf(b).length>1;
 
 let RM=null;

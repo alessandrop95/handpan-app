@@ -1,14 +1,14 @@
 {
- "code": 15,
- "name": "2.1",
+ "code": 16,
+ "name": "2.2",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "183bd048ee14094c5c1c97f87bfd54dbf34338a1c570681ecc8371aba1883b5f",
+ "sha256": "deb5c522c5eda991f3e98929fb1af6d3067244d42328d89521678c9f135b5f57",
  "notes": [
-  "Tamburi con il loro vero suono: colpi registrati da taiko veri, al centro e sul bordo, forti e leggeri",
-  "Ogni tamburo ha più varianti dello stesso colpo: due uguali di fila non capitano mai",
-  "Il suono si regola da solo per l'altoparlante del telefono o per le cuffie",
-  "In Tamburi puoi toccarli per sentirli: al centro il don, sul bordo il ka",
-  "In Profilo, Crediti trovi chi ha registrato i tamburi",
-  "Se arrivi dalla 1.8: tre aree Handpan, Taiko e Insieme, la stanza per suonare con più telefoni e Registra, che scrive quello che suoni"
+  "16 concerti nuovi, scritti per i tuoi strumenti: lunghi e movimentati, con dialoghi, assoli e gran finale",
+  "In Taiko, Brani, Concerti: sei brani di soli tamburi, quattro allegri e due in stile giapponese",
+  "In Insieme, Brani, Concerti: quattro duetti per handpan e odaiko, tre danze allegre e tre brani in stile giapponese",
+  "Con Ascolta tutto il brano lo senti intero e a velocità piena, prima di scegliere la tua parte",
+  "Le note dell'handpan solo contornate si suonano piano",
+  "Per suonare i concerti nella stanza serve la 2.2 su tutti i telefoni"
  ]
 }

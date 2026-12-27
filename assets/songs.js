@@ -1,5 +1,6 @@
 // Brani. i id, n nome, c etichette (e esercizi, r rilassanti, k classica, w dal mondo, n natale, o originali, j basi)
 // l livello, b unità per battuta, k pulsazione, q unità al minuto, y tonalità (abilita le 4 versioni), s sezioni, f forma
+// un apostrofo dopo la nota la rende leggera (a'.5)
 // note: D ding, a b c d e f g A = note 1-8 (b = si bemolle), C do acuto, x tak, r pausa, [..] insieme, > destra < sinistra, %.5 durata predefinita
 const LES=[
 {i:'scala',n:'Prima scala',c:'e',l:1,b:4,k:1,q:80,t:'Sali e scendi per tutte le note. Ascolta che ognuna risuoni libera.',f:'AB'},
