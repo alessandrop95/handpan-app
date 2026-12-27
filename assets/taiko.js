@@ -4,8 +4,10 @@
 // ---- suono. Colpi di taiko registrati dal vero (autori in licenza-suoni.txt): colpi.js dice dove sta ognuno nel file del suo tamburo.
 // Ogni file si legge la prima volta che serve; TB tiene i suoni pronti, TW quelli in arrivo, TNO quelli che non si sono aperti.
 let TB={},TW={},TNO={};
-function tamLoad(ps){return Promise.all([...new Set([...ps].map(dk))].filter(p=>TS[p]&&!TB[p]&&!TNO[p]).map(p=>TW[p]||(TW[p]=new Promise((ok,no)=>{const x=new XMLHttpRequest;x.open('GET',TS[p].f+'.ogg');x.responseType='arraybuffer';x.onerror=no;
- x.onload=()=>{if(!x.response||x.status>=400)return no();(ac||new OfflineAudioContext(1,1,48000)).decodeAudioData(x.response,ok,no)};x.send()}).then(b=>{if(TW[p])TB[p]=b},()=>{if(!Object.keys(TNO).length)toast('I suoni registrati non si aprono: uso quelli di riserva');TNO[p]=1}).then(()=>{delete TW[p]}))))}
+// l'app usa ogg; nel browser web/ponte.js mette davanti il formato che quel telefono sa aprire
+const FORM=window.SUONI||['ogg'],apri=(f,k=0)=>new Promise((ok,no)=>{const x=new XMLHttpRequest;x.open('GET',f+'.'+FORM[k]);x.responseType='arraybuffer';x.onerror=no;
+ x.onload=()=>{if(!x.response||x.status>=400)return no();(ac||new OfflineAudioContext(1,1,48000)).decodeAudioData(x.response,ok,no)};x.send()}).catch(e=>{if(k+1<FORM.length)return apri(f,k+1);throw e});
+function tamLoad(ps){return Promise.all([...new Set([...ps].map(dk))].filter(p=>TS[p]&&!TB[p]&&!TNO[p]).map(p=>TW[p]||(TW[p]=apri(TS[p].f).then(b=>{if(TW[p])TB[p]=b},()=>{if(!Object.keys(TNO).length)toast('I suoni registrati non si aprono: uso quelli di riserva');TNO[p]=1}).then(()=>{delete TW[p]}))))}
 // i suoni di un brano: niente se sono già pronti, altrimenti una promessa che si chiude quando arrivano (o dopo un secondo e mezzo)
 const drOf=l=>[...new Set([...(l.dr||''),...(l.acc||[]).map(a=>a.p)].map(dk))].filter(p=>TS[p]);
 const prime=l=>{const p=drOf(l).filter(p=>!TB[p]&&!TNO[p]);return p.length?Promise.race([tamLoad(p),new Promise(r=>setTimeout(r,1500))]):null};

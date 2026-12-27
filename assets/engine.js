@@ -65,6 +65,8 @@ const glo=h=>h==='L'||h==='R'?h:'N';
 // risonanza: colpendo una nota vibrano un po' anche quelle a distanza di ottava o dodicesima, come nello strumento vero
 const kin=(a,b)=>{const q=hz(b)/hz(a);return[2,3,.5].some(k=>Math.abs(q/k-1)<.01)};
 let E=0;// energia: quanta luce c'è intorno all'handpan del lettore
+// nomi e numeri sono tracciati già pronti (lettere.js): il testo vero dentro un disegno animato rallenta Safari
+const scritta=(g,s,y,k,o=1)=>{const L=LETT[s];if(L)return el('path',{d:L,transform:`translate(0 ${y}) scale(${k/100})`,class:'pn',opacity:o},g);const t=el('text',{y,class:'pn','font-size':k,opacity:o},g);t.textContent=s;return t};
 class Pan{
  constructor(svg,o={}){this.svg=svg;this.o=o;this.tx=this.ty=0;this.draw();PANS.add(this)}
  draw(){const s=this.svg;s.setAttribute('viewBox','-262 -262 524 532');s.innerHTML=body0();s.classList.add('pan');this.F={};this.rip=[];
@@ -72,7 +74,7 @@ class Pan{
   for(const p of[DING,...layout()]){const d=p.id==='D3',g=el('g',{class:'pad',transform:`translate(${p.x} ${p.y})`,tabindex:0,role:'button','aria-label':d?'Ding, '+lab(p.id):`Nota ${p.num}, ${lab(p.id)}`},s),R=el('g',{transform:`rotate(${p.rot})`},g);
    el('ellipse',{rx:p.rx,ry:p.ry,fill:'#0000'},R);
    const bl=el('ellipse',{rx:p.rx*1.55,ry:p.ry*1.55,fill:'url(#bN)',opacity:0,'pointer-events':'none'},R),ol=el('ellipse',{rx:p.rx,ry:p.ry,fill:'#f3cf73',opacity:0},R),fl=el('ellipse',{rx:p.rx,ry:p.ry,opacity:0},R),rg=el('ellipse',{rx:p.rx,ry:p.ry,fill:'none','stroke-width':5,opacity:0,'pointer-events':'none'},R);
-   const t=el('text',{y:d?5:3,class:'pn','font-size':d?31:26},g);t.textContent=lab(p.id);const u=el('text',{y:d?26:23,class:'pn','font-size':16,opacity:.8},g);u.textContent=d?'ding':p.num;
+   const t=scritta(g,lab(p.id),d?5:3,d?31:26),u=scritta(g,d?'ding':p.num,d?26:23,16,.8);
    this.F[p.id]={...p,hz:hz(p.id),g,fl,rg,ol,bl,t,u,t0:-9e9,s0:-9e9,sv:0,b:0,hold:0,a:0,lit:0};
    const tap=e=>{e.preventDefault();if(this.o.press&&this.o.press(p.id,this)===false)return;sound(p.id);this.hit(p.id,p.side||'R');this.o.tap?.(p.id,this)};
    g.addEventListener('pointerdown',tap);g.addEventListener('keydown',e=>{if(e.key==='Enter')tap(e)})}

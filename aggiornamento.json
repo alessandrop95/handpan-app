@@ -1,14 +1,12 @@
 {
- "code": 17,
- "name": "3.0",
+ "code": 18,
+ "name": "3.1",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "5b53855eb4497ad6f20935da282e02cf4e3a53c98bcc17011005af6ddba8ff20",
+ "sha256": "071c4252583234af5b803475923e87ba32f351e38ad0047d144b67e017db4991",
  "notes": [
-  "L'app cambia nome e logo: ora si chiama Ensō, il cerchio che i maestri zen dipingono in un solo gesto. Detto allo stesso modo vuol dire anche suonare uno strumento",
-  "Otto brani nuovi per handpan solo, tutti sopra i quattro minuti e mezzo: quattro allegri e quattro in stile giapponese. Sono in Handpan, Brani, Concerti",
-  "Ogni concerto ha un nome giapponese e un racconto: mentre ascolti, la storia scorre insieme alla musica",
-  "Anche i 16 concerti della 2.2 hanno nome e racconto. Il significato in italiano è scritto sotto il titolo",
-  "I brani nuovi hanno piano, forte e crescendo veri, e in tutta l'app il tak si sente meglio",
-  "I tuoi progressi restano: cambiano solo nome e icona"
+  "Ensō si apre anche su iPhone, iPad e computer: basta un link, senza App Store e senza registrarsi",
+  "In Profilo c'è Condividi Ensō: il link da mandare e il codice QR da far inquadrare",
+  "Dalla stanza si manda un link: chi lo tocca entra direttamente, anche senza avere l'app",
+  "Anche chi usa solo il Taiko, riaprendo l'app, ritrova la schermata di prima"
  ]
 }

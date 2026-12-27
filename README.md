@@ -1,20 +1,24 @@
 # Ensō
 
-App Android per imparare a suonare l'handpan in Re minore e il taiko, da soli o in gruppo. *Ensō* (円相) è il cerchio che i maestri zen dipingono in un solo gesto; scritto 演奏 si pronuncia allo stesso modo e vuol dire suonare uno strumento. Fino alla 2.2 l'app si chiamava Handpan: pacchetto Android, nome dell'APK e indirizzo degli aggiornamenti sono rimasti gli stessi, così chi l'ha già installata si aggiorna senza perdere niente. Tre aree: Handpan (percorso, 90 brani ed esercizi, accordi, composizione, accordatore), Taiko (nagado, shime, okedo e odaiko: percorso, voce, esercizi, brani per uno o più tamburi, concerti), Insieme (concerti e canzoni per handpan e tamburi, anche con più telefoni nella stessa stanza).
+App per imparare a suonare l'handpan in Re minore e il taiko, da soli o in gruppo, su iPhone, Android e computer. *Ensō* (円相) è il cerchio che i maestri zen dipingono in un solo gesto; scritto 演奏 si pronuncia allo stesso modo e vuol dire suonare uno strumento. Fino alla 2.2 l'app si chiamava Handpan: pacchetto Android, nome dell'APK e indirizzo degli aggiornamenti sono rimasti gli stessi, così chi l'ha già installata si aggiorna senza perdere niente. Tre aree: Handpan (percorso, 90 brani ed esercizi, accordi, composizione, accordatore), Taiko (nagado, shime, okedo e odaiko: percorso, voce, esercizi, brani per uno o più tamburi, concerti), Insieme (concerti e canzoni per handpan e tamburi, anche con più telefoni nella stessa stanza).
 
 ## Installare
-Apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si installano dall'app: Profilo, Aggiornamenti.
+- **iPhone, iPad, Android, computer:** apri https://alessandrop95.github.io/handpan-app/ e aggiungila alla schermata Home. Funziona anche senza internet e si aggiorna da sola quando la riapri.
+- **Android con l'APK:** apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si installano dall'app: Profilo, Aggiornamenti.
 
 ## Come è fatta
 - `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
 - `java/` parte Android: microfono, tasto indietro, salvataggio file, aggiornamenti, uscita audio (altoparlante o cuffie)
 - `res/`, `AndroidManifest.xml` icona, tema, permessi
+- `web/` versione per il browser, fatta con gli stessi `assets/`: `ponte.js` prende il posto del guscio Android, `sw.js` la fa funzionare senza internet, `installa.js` spiega come metterla sulla schermata Home, `sito.py` costruisce il sito
+- `lettere.py` trasforma in tracciati i nomi delle note disegnati sull'handpan (`assets/lettere.js`)
 - `logo.py` ridisegna il logo a pennello, le icone e `assets/enso.webp`; `compila.sh` crea l'APK firmato
 
 ## Pubblicare una nuova versione
 1. `KEY=handpan.jks PASS=password.txt ./compila.sh 2 1.1` (il primo numero deve sempre crescere)
 2. In `aggiornamento.json` aggiorna `code`, `name`, `notes` e `sha256` dell'APK
 3. Carica `handpan.apk` e `aggiornamento.json` sul ramo `main`
+4. `python3 web/sito.py <cartella> 2 1.1` e carica il contenuto della cartella sul ramo `gh-pages`, con lo stesso numero dell'APK
 
 La chiave di firma non è nel repository. Senza la stessa chiave Android rifiuta l'aggiornamento.
 - `java/.../Risveglio.java` e `Schermo.java` controllano che la pagina si veda quando l'app torna in primo piano; `stub/` serve solo a compilare
