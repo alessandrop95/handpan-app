@@ -1,12 +1,9 @@
 {
- "code": 9,
- "name": "1.6",
+ "code": 10,
+ "name": "1.6.1",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "c11012841690f86aaa2ec555357cfc1c1c48b69f5be4511eec5830b1532538b1",
+ "sha256": "6e8379b0abe48ce30c55609ce77e30932c4abe36d11b18361603a46dfd8c0d62",
  "notes": [
-  "Ogni brano ora è diviso anche in frasi: tocca \"Frasi e parti\" sotto la striscia delle note",
-  "\"Una frase alla volta\" ti guida: prima da sola, poi insieme alle precedenti, fino al brano intero",
-  "Puoi scegliere più frasi o più parti e suonarle di seguito",
-  "Sulla striscia una linea dorata segna dove comincia ogni frase"
+  "Corretto: la schermata dei brani si poteva trascinare di lato e in basso, ora resta ferma"
  ]
 }

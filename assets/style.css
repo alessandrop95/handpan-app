@@ -5,7 +5,9 @@
 [data-theme=dark]{--bg:#14191c;--sf:#212a2e;--ink:#eef2f2;--mut:#a4b0b4;--ln:#eef2f21f;--deep:#0b0f11}
 [data-l="1"]{--c2:#dd9f36;--c:#ecc45c;--ci:#1d1606}[data-l="2"]{--c2:#c9713f;--c:#de9150;--ci:#1f1104}[data-l="3"]{--c2:#4f2d5c;--c:#7d3f73;--ci:#fff}[data-l="4"]{--c2:#1f4377;--c:#2f5f9e;--ci:#fff}[data-l="5"]{--c2:#679ab1;--c:#88b6c9;--ci:#0c1c25}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0;overflow:hidden}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+/* niente può uscire dallo schermo: scorrono solo le liste e i fogli, mai la pagina intera */
+body{position:fixed;inset:0;overflow:clip}#player{overflow:hidden;overflow:clip}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif;user-select:none;-webkit-user-select:none;transition:background .3s,color .3s}
 h1,h2,h3{font-family:Urbanist,Figtree,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.06;margin:0}
 p{margin:0}button,input{font:600 16px/1.2 Figtree,system-ui,sans-serif;color:inherit;border:0;background:none;padding:0;border-radius:16px}
