@@ -1,23 +1,49 @@
 'use strict';
 // Taiko: suono, mani e sillabe, tamburi disegnati, ascolto dei colpi e misura del tempo.
 
-// ---- suono. Ogni colpo è calcolato una volta sola: i modi di vibrazione di una pelle, il colpo di bacchetta, un po' di saturazione
+// ---- suono. Colpi di taiko registrati dal vero (autori in licenza-suoni.txt): colpi.js dice dove sta ognuno nel file del suo tamburo.
+// Ogni file si legge la prima volta che serve; TB tiene i suoni pronti, TW quelli in arrivo, TNO quelli che non si sono aperti.
+let TB={},TW={},TNO={};
+function tamLoad(ps){return Promise.all([...new Set([...ps].map(dk))].filter(p=>TS[p]&&!TB[p]&&!TNO[p]).map(p=>TW[p]||(TW[p]=new Promise((ok,no)=>{const x=new XMLHttpRequest;x.open('GET',TS[p].f+'.ogg');x.responseType='arraybuffer';x.onerror=no;
+ x.onload=()=>{if(!x.response||x.status>=400)return no();(ac||new OfflineAudioContext(1,1,48000)).decodeAudioData(x.response,ok,no)};x.send()}).then(b=>{if(TW[p])TB[p]=b},()=>{if(!Object.keys(TNO).length)toast('I suoni registrati non si aprono: uso quelli di riserva');TNO[p]=1}).then(()=>{delete TW[p]}))))}
+// i suoni di un brano: niente se sono già pronti, altrimenti una promessa che si chiude quando arrivano (o dopo un secondo e mezzo)
+const drOf=l=>[...new Set([...(l.dr||''),...(l.acc||[]).map(a=>a.p)].map(dk))].filter(p=>TS[p]);
+const prime=l=>{const p=drOf(l).filter(p=>!TB[p]&&!TNO[p]);return p.length?Promise.race([tamLoad(p),new Promise(r=>setTimeout(r,1500))]):null};
+const tamFree=()=>{TB={};TW={}};
+// Per ogni tamburo: forza [cuffie, altoparlante], quota di sala, posto davanti a chi ascolta, taglio dei bassi e risalto [Hz, dB] dall'altoparlante.
+// Il telefono non riproduce quello che sta sotto i 200 Hz circa: lì si toglie il peso inutile e si alza il corpo del tamburo. In cuffia, o in un file, il suono passa intero.
+const LOUD={N:[2.3,2.1],S:[1.9,1.45],O:[2.05,1.65],G:[2.9,3.3]},BORDO=[.72,.62],SALA={N:.1,S:.2,O:.16,G:.08},POSTO={S:-.42,O:.42,Q:.3,N:0,G:0},TAGLIO={N:[90,240,3],S:[160,700,0],O:[100,330,1],G:[140,320,7]};let postoOn=0;
+// la sala: primi rimbalzi radi, poi una coda che perde gli acuti, come in una palestra di legno
+function sala(c){const sr=c.sampleRate,n=sr*1.3|0,b=c.createBuffer(2,n,sr);for(let h=0;h<2;h++){const a=b.getChannelData(h);let l=0,s=0;for(let i=0;i<n;i++){const t=i/sr;l+=(1-Math.exp(-2*Math.PI*(800+5200*Math.exp(-t/.16))/sr))*(Math.random()*2-1-l);s+=.02*(l-s);a[i]=t<.02?0:(l-s)*Math.exp(-t/.17)*Math.min(1,(t-.02)/.03)}
+  for(const[t,g]of[[.0113,.9],[.0171,-.7],[.0239,.62],[.0317,-.5],[.0431,.42],[.0567,-.34]])a[(t*(h?1.07:1)*sr)|0]+=g}return b}
+// i tamburi hanno la loro via: il compressore dell'handpan toglierebbe il colpo e allungherebbe la coda
+function tamBus(c,d,sp){const i=c.createGain(),k=c.createDynamicsCompressor(),w=c.createGain(),v=c.createConvolver(),q=(p,x)=>p.value=x;v.buffer=sala(c);i.connect(k);k.connect(d);w.connect(v);v.connect(i);
+ const B={i,w,s:{},set(x){B.sp=x;q(k.threshold,x?-18:-14);q(k.knee,12);q(k.ratio,x?3:2.5);q(k.attack,.004);q(k.release,.13);for(const y in B.s)B.s[y].eq()}};B.set(sp);return B}
+// quello che esce dal telefono: INFO.fuori è vero con cuffie, Bluetooth o cavo
+const cassa=()=>!(typeof INFO!=='undefined'&&INFO.fuori);
+function tamMode(){if(out&&out.tam)out.tam.set(cassa())}
+function posti(l){postoOn=drOf(l).length+(l.z?1:0)+((l.dr||'')+(l.acc||[]).map(a=>a.p).join('')).includes('Q')>1?1:0;if(out&&out.tam)for(const k in out.tam.s)out.tam.s[k].dove()}
+function via(y){const m=out.tam||(out.tam=tamBus(ac,out.fin||out,!ac.startRendering&&cassa()));if(m.s[y])return m.s[y];const c=ac,p=dk(y),g=c.createGain(),h=c.createBiquadFilter(),b=c.createBiquadFilter(),w=c.createGain(),n=c.createStereoPanner?c.createStereoPanner():null,e=n||b,T=TAGLIO[p];
+ h.type='highpass';b.type='peaking';b.Q.value=.6;b.frequency.value=T[1];w.gain.value=SALA[p];g.connect(h);h.connect(b);if(n)b.connect(n);e.connect(m.i);e.connect(w);w.connect(m.w);
+ const o=m.s[y]={g,eq(){h.frequency.value=m.sp?T[0]:24;b.gain.value=m.sp?T[2]:0;g.gain.value=LOUD[p][m.sp?1:0]},dove(){if(n)n.pan.value=postoOn?POSTO[y]:0}};o.eq();o.dove();return o}
+const LR={};// ultimo colpo usato per ogni tipo: due uguali di fila non capitano mai
+function drumHit(n,t,v=1,who){const p=n[0],k=n[2],soft=k==='d'||k==='k',b=TB[p],z=who==='Q'?'Q':p;if(!b)return synHit(n,t,v);const a=TS[p][k],y=z+k;let i=Math.random()*a.length|0;if(i===LR[y])i=(i+1+(Math.random()*(a.length-1)|0))%a.length;LR[y]=i;
+ const s=ac.createBufferSource(),g=ac.createGain(),q=via(z);s.buffer=b;s.playbackRate.value=(z==='Q'?.945:1)*(1+(Math.random()-.5)*.006);g.gain.value=TS[p].g*v*(soft?.36:1)*(k==='K'||k==='k'?BORDO[out.tam.sp?1:0]:1)*(.95+Math.random()*.1);s.connect(g);g.connect(q.g);s.start(t,a[i][0],a[i][1])}
+// ---- suoni di riserva, calcolati: servono solo se un file non si apre
 const SY={
  N:{D:{f:88,tau:.44,ex:.62,gl:.34,m:[[1,1],[1.59,.3],[2.14,.24],[2.3,.66],[2.65,.24],[2.92,.26],[3.6,.62],[4.23,.3],[4.9,.5],[6.2,.36],[7.6,.2]],n:[760,.036,.95],c:.2,sat:2.5},K:{w:[[790,.03,1],[1240,.02,.7],[1910,.013,.45]],c:.5}},
  S:{D:{f:318,tau:.085,ex:.85,gl:.07,m:[[1,1],[1.59,.5],[2.14,.35],[2.3,.5],[2.92,.3],[3.6,.25]],n:[2100,.012,.7],c:.4,sat:1.5},K:{w:[[1480,.016,1],[2350,.011,.7],[3500,.007,.4]],c:.5}},
  O:{D:{f:122,tau:.25,ex:.7,gl:.22,m:[[1,1],[1.59,.42],[2.14,.34],[2.3,.6],[2.65,.3],[2.92,.3],[3.6,.52],[4.9,.38],[6.2,.22]],n:[1000,.03,.85],c:.26,sat:2.1},K:{w:[[930,.022,1],[1520,.015,.7],[2280,.01,.4]],c:.5}},
  G:{D:{f:56,tau:.92,ex:.6,gl:.28,m:[[1,1],[1.59,.34],[2.14,.3],[2.3,.8],[2.92,.4],[3.6,.72],[4.9,.66],[6.2,.6],[7.6,.44],[9.1,.34],[11,.22]],n:[620,.055,1],c:.13,sat:3},K:{w:[[510,.045,1],[860,.03,.7],[1330,.018,.45]],c:.45}}};
-const LOUD={N:.5,S:.5,O:.46,G:.6},DB={};
+const LSYN={N:.5,S:.5,O:.46,G:.6},DB={};
 function dbuf(p,k){const sr=ac.sampleRate,key=p+k+sr;if(DB[key])return DB[key];const y=SY[p][k],T=k==='D'?Math.min(3.2,y.tau*5.5):.3,n=sr*T|0,b=ac.createBuffer(1,n,sr),a=b.getChannelData(0),dt=1/sr;let seed=p.charCodeAt(0)*7+k.charCodeAt(0);const rnd=()=>{seed=(seed*16807)%2147483647;return seed/1073741823.5-1};
  if(k==='D'){for(const[r,g]of y.m){let ph=0;const tau=y.tau/Math.pow(r,y.ex),w=2*Math.PI*y.f*r*dt,e=Math.exp(-dt/tau),q=Math.exp(-dt/.024);let am=g,gl=y.gl;for(let i=0;i<n;i++){ph+=w*(1+gl);a[i]+=am*Math.sin(ph);am*=e;gl*=q;if(am<2e-4)break}}
   const[f,tn,gn]=y.n,al=1-Math.exp(-2*Math.PI*f*dt);let l1=0,l2=0;for(let i=0;i<n&&i*dt<tn*7;i++){const x=rnd();l1+=al*(x-l1);l2+=al*(l1-l2);a[i]+=(l1*1.6+l2)*gn*2.6*Math.exp(-i*dt/tn)}}
  else for(const[f,tau,g]of y.w){const w=2*Math.PI*f*dt;for(let i=0;i<n;i++){const am=Math.exp(-i*dt/tau);if(am<2e-4)break;a[i]+=g*am*Math.sin(w*i)}}
  let pv=0;for(let i=0;i<n&&i*dt<.03;i++){const x=rnd(),h=x-pv;pv=x;a[i]+=h*y.c*Math.exp(-i*dt/.0035)}
  let mx=0;const s=y.sat||1.2;for(let i=0;i<n;i++){a[i]=Math.tanh(a[i]*s/1.6);mx=Math.max(mx,Math.abs(a[i]))}const at=Math.round(sr*.0012),rl=Math.round(sr*.02);for(let i=0;i<n;i++)a[i]*=.92/mx*Math.min(1,(i+1)/at)*Math.min(1,(n-i)/rl);return DB[key]=b}
-function drumHit(n,t,v=1){const p=n[0],k=n[2],soft=k==='d'||k==='k',s=ac.createBufferSource(),g=ac.createGain();s.buffer=dbuf(p,k.toUpperCase());s.playbackRate.value=1+(Math.random()-.5)*.018;g.gain.value=LOUD[p]*v*(soft?.36:1)*(k==='K'||k==='k'?1.1:1);
+function synHit(n,t,v=1){const p=n[0],k=n[2],soft=k==='d'||k==='k',s=ac.createBufferSource(),g=ac.createGain();s.buffer=dbuf(p,k.toUpperCase());s.playbackRate.value=1+(Math.random()-.5)*.018;g.gain.value=LSYN[p]*v*(soft?.36:1)*(k==='K'||k==='k'?1.1:1);
  if(soft){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value={N:700,O:900,G:420,S:3200}[p]*(k==='k'?3:1);s.connect(f);f.connect(g)}else s.connect(g);g.connect(out);s.start(t)}
-// prepara i suoni prima del primo colpo, così il brano non parte a scatti
-const prime=l=>{if(!ac)return;const s=new Set((l.dr||'')+(l.acc||[]).map(a=>a.p).join(''));for(const p of s)if(p!=='H')for(const k of'DK')dbuf(dk(p),k)};
 
 // ---- mani e sillabe. La destra sta sui battiti, la sinistra in mezzo; se ci sono solo battiti, o gruppi di tre, le mani si alternano
 function dhands(ev,L){let u=9;for(let i=1;i<ev.length;i++)u=Math.min(u,ev[i].t-ev[i-1].t||9);const alt=u>=L.k-1e-6||L.k===3||L.b%2===1&&L.k===1;let h='L',pt=-9;
@@ -27,7 +53,7 @@ function dhands(ev,L){let u=9;for(let i=1;i<ev.length;i++)u=Math.min(u,ev[i].t-e
  for(const p in by)by[p].forEach(([t,q],i,a)=>{const g=(i<a.length-1?a[i+1][0]:t+4)-t,b=i?t-a[i-1][0]:9,s=g<=sh+1e-6,l=q.h==='L'&&b<=sh+1e-6,k=q.n[2];q.y=k==='D'?p==='S'?l?'ke':s?'te':'ten':l?s?'ko':'kon':s?'do':'don':k==='d'?q.h==='L'?'ku':'tsu':l?'ra':'ka'});return ev}
 const SAY=q=>q.n[2]==='D'?/^(don|ten|kon)$/.test(q.y)?q.y.toUpperCase():q.y:q.n[2]==='K'?q.y.toUpperCase():q.y;
 // le parti che suona l'app
-const mkAcc=L=>(L.acc||[]).flatMap(a=>{let e,g;if(a.p==='H'){const l=LES.find(x=>x.i===L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{e=dhands(expand({...L,s:a.s,f:a.f}).ev,L);g=(L.z?{S:.42,N:.62,O:.6,G:.72}:{S:.6,N:.85,O:.85,G:.95})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
+const mkAcc=L=>(L.acc||[]).flatMap(a=>{let e,g;if(a.p==='H'){const l=LES.find(x=>x.i===L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{e=dhands(expand({...L,s:a.s,f:a.f}).ev,L);g=(L.z?{S:.46,N:.72,O:.7,G:.88}:{S:.6,N:.85,O:.85,G:.95})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
 
 // ---- tamburi disegnati. Uno solo riempie la scena; più di uno si dispongono come davanti a chi suona
 const SPOT={1:[[0,0,240]],2:[[52,48,186],[-142,-134,106]],3:[[0,88,162],[152,-136,106],[-156,-138,94]],4:[[0,-126,130],[0,130,128],[178,2,84],[-178,2,78]]};

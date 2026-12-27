@@ -7,6 +7,9 @@ import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.media.AudioDeviceCallback;
+import android.media.AudioDeviceInfo;
+import android.media.AudioManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -75,8 +78,30 @@ public class MainActivity extends Activity {
         @Override public void fra(long ms, Runnable r) { dopo.postDelayed(r, ms); }
     });
 
+    /** Cuffie, Bluetooth o cavo: i tamburi suonano interi. Dall'altoparlante del telefono i bassi non escono e la pagina li regola da sola. */
+    private final AudioDeviceCallback uscite = new AudioDeviceCallback() {
+        @Override public void onAudioDevicesAdded(AudioDeviceInfo[] d) { send("uscita", "{\"fuori\":" + fuori() + "}"); }
+        @Override public void onAudioDevicesRemoved(AudioDeviceInfo[] d) { send("uscita", "{\"fuori\":" + fuori() + "}"); }
+    };
+
+    boolean fuori() {
+        try {
+            for (AudioDeviceInfo d : ((AudioManager) getSystemService(AUDIO_SERVICE)).getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
+                switch (d.getType()) {
+                    case 3: case 4: case 5: case 6: // cuffie e linea con filo
+                    case 8: case 26: case 27: case 30: // Bluetooth per la musica
+                    case 9: case 10: case 11: case 12: case 13: case 19: case 22: case 23: // HDMI, USB, base, apparecchi acustici
+                        return true;
+                    default:
+                }
+            }
+        } catch (RuntimeException ignored) { }
+        return false;
+    }
+
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        try { ((AudioManager) getSystemService(AUDIO_SERVICE)).registerAudioDeviceCallback(uscite, dopo); } catch (RuntimeException ignored) { }
         casa = new FrameLayout(this);
         casa.setBackgroundColor(Color.rgb(20, 25, 28));
         setContentView(casa);
@@ -157,6 +182,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onDestroy() {
         risveglio.ferma();
+        try { ((AudioManager) getSystemService(AUDIO_SERVICE)).unregisterAudioDeviceCallback(uscite); } catch (RuntimeException ignored) { }
         dopo.removeCallbacksAndMessages(null);
         chiudi();
         super.onDestroy();
@@ -205,7 +231,7 @@ public class MainActivity extends Activity {
             String p = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
             if (p.isEmpty()) p = "index.html";
             try {
-                return new WebResourceResponse(mime(p), p.endsWith(".woff2") || p.endsWith(".webp") ? null : "utf-8", getAssets().open(p));
+                return new WebResourceResponse(mime(p), p.endsWith(".woff2") || p.endsWith(".webp") || p.endsWith(".ogg") ? null : "utf-8", getAssets().open(p));
             } catch (IOException e) {
                 WebResourceResponse no = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
                 no.setStatusCodeAndReasonPhrase(404, "Not Found");
@@ -227,6 +253,7 @@ public class MainActivity extends Activity {
             if (p.endsWith(".css")) return "text/css";
             if (p.endsWith(".woff2")) return "font/woff2";
             if (p.endsWith(".webp")) return "image/webp";
+            if (p.endsWith(".ogg")) return "audio/ogg";
             return "text/plain";
         }
     }
@@ -271,6 +298,7 @@ public class MainActivity extends Activity {
             } catch (Exception ignored) { }
             return "{\"code\":" + code + ",\"name\":" + JSONObject.quote(name) + ",\"sdk\":" + Build.VERSION.SDK_INT
                     + ",\"dark\":" + dark(getResources().getConfiguration())
+                    + ",\"fuori\":" + fuori()
                     + ",\"diario\":" + JSONObject.quote(getSharedPreferences("app", 0).getString("diario", ""))
                     + ",\"qui\":" + JSONObject.quote(getSharedPreferences("app", 0).getString("qui", "")) + "}";
         }

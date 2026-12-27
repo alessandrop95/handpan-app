@@ -1,16 +1,14 @@
 {
- "code": 14,
- "name": "2.0.1",
+ "code": 15,
+ "name": "2.1",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "a77aeb3dd96750d0309f6cb8a9de19b1553b122381c49af04e0879b535ad9b0d",
+ "sha256": "183bd048ee14094c5c1c97f87bfd54dbf34338a1c570681ecc8371aba1883b5f",
  "notes": [
-  "Registra, in Crea: suoni quello che ti viene sull'handpan, l'app scrive le note e ne fa un brano",
-  "Don e ka a voce: dici le sillabe e l'app ti dice quante erano a tempo",
-  "Tre aree separate: Handpan, Taiko e Insieme. L'app riapre l'ultima che hai usato",
-  "Taiko: nagado, shime, okedo e odaiko, con percorso in 10 tappe, esercizi, sillabe a voce e 31 brani per uno o più tamburi",
-  "\"Tocca a me\" sul taiko misura il tempo di ogni mano, dallo schermo o dal microfono, e ti dice cosa allenare",
-  "Insieme: 26 brani per handpan e tamburi. Scegli la tua parte, le altre le suona l'app",
-  "Stanza: ognuno sul suo telefono con le note del suo strumento, l'host fa partire tutti insieme",
-  "Sessione su misura da 5, 12 o 25 minuti"
+  "Tamburi con il loro vero suono: colpi registrati da taiko veri, al centro e sul bordo, forti e leggeri",
+  "Ogni tamburo ha più varianti dello stesso colpo: due uguali di fila non capitano mai",
+  "Il suono si regola da solo per l'altoparlante del telefono o per le cuffie",
+  "In Tamburi puoi toccarli per sentirli: al centro il don, sul bordo il ka",
+  "In Profilo, Crediti trovi chi ha registrato i tamburi",
+  "Se arrivi dalla 1.8: tre aree Handpan, Taiko e Insieme, la stanza per suonare con più telefoni e Registra, che scrive quello che suoni"
  ]
 }

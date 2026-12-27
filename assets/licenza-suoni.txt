@@ -1,0 +1,16 @@
+I suoni dei tamburi (nagado.ogg, shime.ogg, okedo.ogg, odaiko.ogg) nascono da queste registrazioni:
+
+- "taiko1.aif" di whatsanickname4u, un nagado medio-grande in una sala
+  https://freesound.org/people/whatsanickname4u/sounds/95624/  Licenza CC BY 3.0
+- "taikoset1_ste58.wav" di whatsanickname4u, suona Dave Thayer: shime e okedo
+  https://freesound.org/people/whatsanickname4u/sounds/127337/  Licenza CC BY 3.0
+  I singoli colpi vengono dal progetto WaDAWko, https://github.com/aqilputi/wadawko
+- "SCC Taiko Drums v1.0" di S. Christian Collins, con registrazioni di Subaqueous, versione FLAC di Floe: odaiko e bordi di legno
+  https://github.com/floe-audio/Taiko-Drums  Licenza CC BY-SA 4.0
+
+Modifiche: taglio e allineamento dell'attacco, separazione dei colpi doppi, pulizia della coda, ricostruzione della coda dell'okedo dai suoi modi di vibrazione, equalizzazione, bilanciamento, piccole varianti di intonazione.
+
+I quattro file modificati sono distribuiti con licenza Creative Commons Attribuzione - Condividi allo stesso modo 4.0 Internazionale:
+https://creativecommons.org/licenses/by-sa/4.0/deed.it
+Testi delle altre licenze: https://creativecommons.org/licenses/by/3.0/deed.it
+La licenza dei suoni riguarda questi file, non il codice dell'app.
