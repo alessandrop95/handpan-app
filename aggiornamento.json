@@ -1,12 +1,15 @@
 {
- "code": 18,
- "name": "3.1",
+ "code": 19,
+ "name": "3.2",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "071c4252583234af5b803475923e87ba32f351e38ad0047d144b67e017db4991",
+ "sha256": "862b51d2b151d738398f05ee5a5f2cca7d44abb0fa20dcb4393df69831469767",
  "notes": [
-  "Ensō si apre anche su iPhone, iPad e computer: basta un link, senza App Store e senza registrarsi",
-  "In Profilo c'è Condividi Ensō: il link da mandare e il codice QR da far inquadrare",
-  "Dalla stanza si manda un link: chi lo tocca entra direttamente, anche senza avere l'app",
-  "Anche chi usa solo il Taiko, riaprendo l'app, ritrova la schermata di prima"
+  "Nuova area Allenamento: scegli gli strumenti e suoni quello che vuoi, a tutto schermo. La trovi toccando il nome in alto",
+  "Handpan e tamburi in qualsiasi combinazione, fino a sette: ognuno è il più grande possibile e puoi usare più dita insieme",
+  "Puoi mettere due o tre tamburi dello stesso tipo: il più grande è il più grave",
+  "Metronomo e dieci basi da accompagnare, con i tamburi o con l'handpan",
+  "Registri quello che suoni, lo riascolti sul palco e salvi l'audio",
+  "Ensō si apre anche su iPhone e computer: link e codice QR sono in Profilo, Condividi Ensō",
+  "In Allenati, Suona libero è diventato Metronomo"
  ]
 }

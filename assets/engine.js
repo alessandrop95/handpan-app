@@ -13,7 +13,7 @@ const TAG={t:'Cinema e TV',h:'Per handpan',r:'Rilassanti',k:'Classica',w:'Dal mo
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
-const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:60,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1};
+const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:60,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,set:'',bv:1,va:0,pal:0};
 const P={fav:{},done:{},path:{},log:{},songs:{},sp:{},imp:{},st:{}};
 let draft={n:[],bar:4,id:'',name:''};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -240,8 +240,8 @@ function scrubFrame(T){const q=scrub;if(!q||q.down)return;const dt=Math.min(.05,
  if(q.was==='p')start(1);else if(q.was==='w'){waiting=true;wi=q.i;UI.state();ask()}else if(ev[q.i]){cur=q.i;ev[q.i].o.forEach(o=>PP.hold(key(o),o.h))}}
 
 // ---- metronomo libero
-const free={on:0,t:0,k:0};
-function beat(){while(free.t<ac.currentTime+.14){click(free.t,free.k%4===0);free.k++;free.t+=60/S.bpm}}
+const free={on:0,t:0,k:0,q:[]};
+function beat(){while(free.t<ac.currentTime+.14){click(free.t,free.k%4===0);free.q.push([free.t,free.k%4===0]);free.k++;free.t+=60/S.bpm}}
 
 // ---- microfono. L'orecchio (ear.js) usa le frequenze misurate con la taratura, altrimenti quelle teoriche
 const CAL0={scale:'k9',d:'',f:{D3:149.9,A3:224.2,B3:236.6,C4:265,D4:296,E4:332.3,F4:352.5,G4:394.2,A4:442},T:{"A3":[0.095,1,0.693,0.044,0.065,0.013,0.026,0.046,0.299,0.054,0.091,0.005,0.008,0.002,0.001,0.007,0.001,0.001,0.001,0.002],"B3":[0.05,0,1,0.015,0.033,0.008,0.016,0.008,0,0,0.087,0.035,0.006,0.002,0,0,0,0.001,0,0],"C4":[0.064,0.004,0,1,0.07,0.178,0.047,0.008,0.021,0,0,0,0.304,0.018,0.012,0,0.004,0.001,0,0],"D4":[0.02,0.023,0,0,1,0.01,0.106,0.008,0,0,0,0.002,0,0.001,0.049,0.063,0,0.001,0.001,0],"E4":[0.058,0.055,0,0.091,0.417,1,0.071,0.154,0.029,0.088,0,0,0,0.002,0,0,0.044,0.002,0.002,0.002],"F4":[0.045,0.029,0.095,0.025,0,0.107,1,0.014,0.021,0.002,0.009,0.182,0.006,0.001,0.003,0.001,0.001,0.005,0.001,0.001],"G4":[0.048,0.002,0,0.017,0.009,0.023,0,1,0.079,0.004,0.003,0,0.002,0.009,0,0,0,0,0.018,0.002],"A4":[0.068,0.005,0.042,0.029,0.081,0.067,0.01,0,1,0.002,0.035,0,0.004,0,0.002,0.342,0,0,0.002,0.2],"D3":[1,0.006,0.039,0.013,0.41,0.014,0.027,0.026,0.085,0.003,0.01,0,0.003,0.001,0.006,0,0.002,0.001,0.001,0]}};
@@ -262,6 +262,8 @@ function heard(e){const n=e.notes[0];UI.heard(n);if(!waiting)return;const good=e
 
 // ---- audio da salvare
 async function wav(){await prime(L);const sr=L.dr||L.acc?44100:22050,rt=rate(),n=Math.ceil((songLen()/rt+3)*sr),oc=new OfflineAudioContext(1,n,sr),sa=ac,so=out;ac=oc;out=chain(oc);try{for(const e of all){if(e.a)dyn(e.a,.1+e.t/rt);for(const q of e.o)hit(q.n,.1+e.t/rt,q.v||1,L.dr)}for(const e of acc0)for(const q of e.o)hit(q.n,.1+e.t/rt,(q.v||1)*e.g,e.p)}finally{ac=sa;out=so}
- const d=(await oc.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
+ return wavDi((await oc.startRendering()).getChannelData(0),sr)}
+// un canale di suono in un file WAV
+function wavDi(d,sr){const n=d.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Uint8Array(v.buffer)}

@@ -25,8 +25,8 @@ testa=f'''<title>Ensō</title>
 <link rel="manifest" href="enso.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="icona-192.png"><link rel="apple-touch-icon" href="icona-apple.png">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ensō"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
 <meta property="og:title" content="Ensō"><meta property="og:description" content="Per imparare a suonare handpan e taiko, da soli o insieme."><meta property="og:type" content="website"><meta property="og:url" content="{SITO}"><meta property="og:image" content="{SITO}anteprima.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">'''
-assert s.count('<title>Ensō</title>')==1 and s.count('<script src="songs.js">')==1 and s.count('<script src="aree.js"></script>')==1
-s=s.replace('<title>Ensō</title>',testa).replace('<script src="songs.js">',f'<script>window.VERS={json.dumps({"code":CODE,"name":NAME})}</script><script src="ponte.js"></script><script src="songs.js">').replace('<script src="aree.js"></script>','<script src="aree.js"></script><script src="installa.js"></script>')
+assert s.count('<title>Ensō</title>')==1 and s.count('<script src="songs.js">')==1 and s.count('<script src="palco.js"></script>')==1
+s=s.replace('<title>Ensō</title>',testa).replace('<script src="songs.js">',f'<script>window.VERS={json.dumps({"code":CODE,"name":NAME})}</script><script src="ponte.js"></script><script src="songs.js">').replace('<script src="palco.js"></script>','<script src="palco.js"></script><script src="installa.js"></script>')
 # l'impronta accanto al nome evita di mescolare file di versioni diverse
 s=re.sub(r'(src|href)="([\w-]+\.(?:js|css|webmanifest|png))"',lambda m:f'{m[1]}="{m[2]}?{h(OUT+"/"+m[2])}"',s)
 open(OUT+'/index.html','w',encoding='utf8').write(s)

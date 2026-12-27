@@ -53,6 +53,9 @@ public class MainActivity extends Activity {
     /** Descrive l'ultima versione: {code, name, url, sha256, notes[]}. */
     static final String UPDATES = "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/aggiornamento.json";
     static final String HOME = "https://appassets.androidplatform.net/";
+    static final int IMMERSA = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
+    int barre;
+    boolean immersa;
     static final int REQ_MIC = 1, REQ_SAVE = 2, REQ_OPEN = 3, REQ_SOURCES = 4;
 
     private WebView web;
@@ -120,6 +123,7 @@ public class MainActivity extends Activity {
         chiudi();
         micRequest = null;
         spenta = false;
+        immersa = false;
         web = new WebView(this);
         web.setBackgroundColor(Color.rgb(20, 25, 28));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -178,6 +182,11 @@ public class MainActivity extends Activity {
         if (spenta || web == null) apri("motore chiuso da Android");
         else if (fermata) risveglio.parti();
         fermata = false;
+    }
+
+    @Override public void onWindowFocusChanged(boolean si) {
+        super.onWindowFocusChanged(si);
+        if (si && immersa) getWindow().getDecorView().setSystemUiVisibility(barre | IMMERSA);
     }
 
     @Override protected void onDestroy() {
@@ -339,13 +348,24 @@ public class MainActivity extends Activity {
                             getWindow().setNavigationBarColor(Color.parseColor(bottom));
                             if (bottomLight) f |= 0x10; // SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
                         }
-                        getWindow().getDecorView().setSystemUiVisibility(f);
+                        barre = f;
+                        getWindow().getDecorView().setSystemUiVisibility(f | (immersa ? IMMERSA : 0));
                     } catch (Exception ignored) { }
                 }
             });
         }
 
         // file: le schermate li mandano a pezzi, poi l'utente sceglie dove salvarli
+        /** Sul palco le barre di Android si nascondono: gli strumenti sono più grandi e un tocco vicino al bordo non esce dall'app. */
+        @JavascriptInterface public void immerse(final boolean on) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    immersa = on;
+                    getWindow().getDecorView().setSystemUiVisibility(barre | (on ? IMMERSA : 0));
+                }
+            });
+        }
+
         @JavascriptInterface public void fileBegin() { temp().delete(); }
 
         @JavascriptInterface public void fileChunk(String b64) {

@@ -1,13 +1,13 @@
 # Ensō
 
-App per imparare a suonare l'handpan in Re minore e il taiko, da soli o in gruppo, su iPhone, Android e computer. *Ensō* (円相) è il cerchio che i maestri zen dipingono in un solo gesto; scritto 演奏 si pronuncia allo stesso modo e vuol dire suonare uno strumento. Fino alla 2.2 l'app si chiamava Handpan: pacchetto Android, nome dell'APK e indirizzo degli aggiornamenti sono rimasti gli stessi, così chi l'ha già installata si aggiorna senza perdere niente. Tre aree: Handpan (percorso, 90 brani ed esercizi, accordi, composizione, accordatore), Taiko (nagado, shime, okedo e odaiko: percorso, voce, esercizi, brani per uno o più tamburi, concerti), Insieme (concerti e canzoni per handpan e tamburi, anche con più telefoni nella stessa stanza).
+App per imparare a suonare l'handpan in Re minore e il taiko, da soli o in gruppo, su iPhone, Android e computer. *Ensō* (円相) è il cerchio che i maestri zen dipingono in un solo gesto; scritto 演奏 si pronuncia allo stesso modo e vuol dire suonare uno strumento. Fino alla 2.2 l'app si chiamava Handpan: pacchetto Android, nome dell'APK e indirizzo degli aggiornamenti sono rimasti gli stessi, così chi l'ha già installata si aggiorna senza perdere niente. Quattro aree: Handpan (percorso, 90 brani ed esercizi, accordi, composizione, accordatore), Taiko (nagado, shime, okedo e odaiko: percorso, voce, esercizi, brani per uno o più tamburi, concerti), Insieme (concerti e canzoni per handpan e tamburi, anche con più telefoni nella stessa stanza), Allenamento (gli strumenti che vuoi, a tutto schermo, da suonare liberamente con metronomo, basi e registrazioni).
 
 ## Installare
 - **iPhone, iPad, Android, computer:** apri https://alessandrop95.github.io/handpan-app/ e aggiungila alla schermata Home. Funziona anche senza internet e si aggiorna da sola quando la riapri.
 - **Android con l'APK:** apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si installano dall'app: Profilo, Aggiornamenti.
 
 ## Come è fatta
-- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
+- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `palco.js` la modalità Allenamento, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
 - `java/` parte Android: microfono, tasto indietro, salvataggio file, aggiornamenti, uscita audio (altoparlante o cuffie)
 - `res/`, `AndroidManifest.xml` icona, tema, permessi
 - `web/` versione per il browser, fatta con gli stessi `assets/`: `ponte.js` prende il posto del guscio Android, `sw.js` la fa funzionare senza internet, `installa.js` spiega come metterla sulla schermata Home, `sito.py` costruisce il sito
@@ -29,6 +29,9 @@ La chiave di firma non è nel repository. Senza la stessa chiave Android rifiuta
 ## Suoni dei tamburi
 I colpi sono registrazioni di taiko veri con licenza Creative Commons: autori, modifiche e licenze sono in `assets/licenza-suoni.txt` e nell'app, in Profilo, Crediti. I quattro file audio sono CC BY-SA 4.0; questa licenza riguarda i file audio, non il codice.
 Per usare i tuoi tamburi basta sostituire i colpi in `suoni.py` e rilanciarlo.
+
+## Aggiungere una base all'Allenamento
+In `assets/palco.js`, elenco `BASI`: `q` battiti al minuto, `b` quarti per battuta, `s` passi per quarto, `ck` dove batte il metronomo, `v` volume. Ogni strumento ha una stringa con le battute separate da `|` e una lettera per passo: `D` centro, `d` centro leggero, `K` bordo, `k` bordo leggero, `-` silenzio; per l'handpan (`H`, e `L` per una seconda voce) le lettere delle note.
 
 ## Scrivere un concerto
 In `assets/concerti.js` ogni brano è una serie di sezioni (`s`) e una forma (`f`), per esempio `ABCBD`. `q` è la velocità in unità al minuto, `b` le unità per battuta, `k` quelle per battito.
