@@ -25,12 +25,13 @@ function tamBus(c,d,sp){const i=c.createGain(),k=c.createDynamicsCompressor(),w=
 const cassa=()=>!(typeof INFO!=='undefined'&&INFO.fuori);
 function tamMode(){if(out&&out.tam)out.tam.set(cassa())}
 function posti(l){postoOn=drOf(l).length+(l.z?1:0)+((l.dr||'')+(l.acc||[]).map(a=>a.p).join('')).includes('Q')>1?1:0;if(out&&out.tam)for(const k in out.tam.s)out.tam.s[k].dove()}
-function via(y){const m=out.tam||(out.tam=tamBus(ac,out.fin||out,!ac.startRendering&&cassa()));if(m.s[y])return m.s[y];const c=ac,p=dk(y),g=c.createGain(),h=c.createBiquadFilter(),b=c.createBiquadFilter(),w=c.createGain(),n=c.createStereoPanner?c.createStereoPanner():null,e=n||b,T=TAGLIO[p];
+function via(y){const m=out.tam||(out.tam=tamBus(ac,out.fin||out,!ac.startRendering&&cassa()));if(m.s[y])return m.s[y];const c=ac,p=dk(y[0]),g=c.createGain(),h=c.createBiquadFilter(),b=c.createBiquadFilter(),w=c.createGain(),n=c.createStereoPanner?c.createStereoPanner():null,e=n||b,T=TAGLIO[p];
  h.type='highpass';b.type='peaking';b.Q.value=.6;b.frequency.value=T[1];w.gain.value=SALA[p];g.connect(h);h.connect(b);if(n)b.connect(n);e.connect(m.i);e.connect(w);w.connect(m.w);
- const o=m.s[y]={g,eq(){h.frequency.value=m.sp?T[0]:24;b.gain.value=m.sp?T[2]:0;g.gain.value=LOUD[p][m.sp?1:0]},dove(){if(n)n.pan.value=postoOn?POSTO[y]:0}};o.eq();o.dove();return o}
+ const o=m.s[y]={g,eq(){h.frequency.value=m.sp?T[0]:24;b.gain.value=m.sp?T[2]:0;g.gain.value=LOUD[p][m.sp?1:0]},px:0,dove(){if(n)n.pan.value=y.length>1?o.px:postoOn?POSTO[y]:0}};o.eq();o.dove();return o}
 const LR={};// ultimo colpo usato per ogni tipo: due uguali di fila non capitano mai
-function drumHit(n,t,v=1,who){const p=n[0],k=n[2],soft=k==='d'||k==='k',b=TB[p],z=who==='Q'?'Q':p;if(!b)return synHit(n,t,v);const a=TS[p][k],y=z+k;let i=Math.random()*a.length|0;if(i===LR[y])i=(i+1+(Math.random()*(a.length-1)|0))%a.length;LR[y]=i;
- const s=ac.createBufferSource(),g=ac.createGain(),q=via(z);s.buffer=b;s.playbackRate.value=(z==='Q'?.945:1)*(1+(Math.random()-.5)*.006);g.gain.value=TS[p].g*v*(soft?.36:1)*(k==='K'||k==='k'?BORDO[out.tam.sp?1:0]:1)*(.95+Math.random()*.1);s.connect(g);g.connect(q.g);s.start(t,a[i][0],a[i][1])}
+// sp: una copia sul palco, con il suo nome b, l'intonazione rit e il posto px
+function drumHit(n,t,v=1,who,sp){const p=n[0],k=n[2],soft=k==='d'||k==='k',b=TB[p],z=sp?sp.b:who==='Q'?'Q':p;if(!b)return synHit(n,t,v);const a=TS[p][k],y=z+k;let i=Math.random()*a.length|0;if(i===LR[y])i=(i+1+(Math.random()*(a.length-1)|0))%a.length;LR[y]=i;
+ const s=ac.createBufferSource(),g=ac.createGain(),q=via(z);if(sp&&q.px!==sp.px){q.px=sp.px;q.dove()}s.buffer=b;s.playbackRate.value=(sp?sp.rit:z==='Q'?.945:1)*(1+(Math.random()-.5)*.006);g.gain.value=TS[p].g*v*(soft?.36:1)*(k==='K'||k==='k'?BORDO[out.tam.sp?1:0]:1)*(.95+Math.random()*.1);s.connect(g);g.connect(q.g);s.start(t,a[i][0],a[i][1])}
 // ---- suoni di riserva, calcolati: servono solo se un file non si apre
 const SY={
  N:{D:{f:88,tau:.44,ex:.62,gl:.34,m:[[1,1],[1.59,.3],[2.14,.24],[2.3,.66],[2.65,.24],[2.92,.26],[3.6,.62],[4.23,.3],[4.9,.5],[6.2,.36],[7.6,.2]],n:[760,.036,.95],c:.2,sat:2.5},K:{w:[[790,.03,1],[1240,.02,.7],[1910,.013,.45]],c:.5}},

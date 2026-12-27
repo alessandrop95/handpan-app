@@ -32,6 +32,8 @@ window.Native={web:1,
  async download(){try{if(!reg)return location.reload();invia('progress',{p:.15});await reg.update();const w=reg.installing||reg.waiting;if(!w)return location.reload();
    await new Promise((ok,no)=>{const v=()=>w.state==='redundant'?no():w.state!=='installing'&&ok();w.addEventListener('statechange',v);v();setTimeout(no,6e4)});invia('progress',{p:1});atteso=true;w.postMessage('subito')}
   catch{invia('fail',{msg:'Aggiornamento non riuscito: verifica la connessione e riprova.'})}},
+ // sul palco Android nel browser può nascondere le barre; su iPhone non si può
+ immerse(on){try{if(on&&DOVE.android&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})}catch{}},
  install(){}};
 
 buio.addEventListener('change',()=>invia('theme',{dark:buio.matches}));
