@@ -62,12 +62,12 @@ class Drum{
 // Un tamburo grande risuona a lungo nei bassi: per non perdere i colpi fitti si guarda anche l'attacco sopra i 350 Hz,
 // e dai bassi di ogni colpo si toglie quello che stava ancora suonando prima
 class DrumEar{
- constructor(sr,cal){this.sr=sr;this.cal=cal||null;const lp=f=>1-Math.exp(-2*Math.PI*f/sr),tc=t=>1-Math.exp(-1/(sr*t));this.al=lp(420);this.ah=Math.exp(-2*Math.PI*1100/sr);this.am=lp(350);this.kf=tc(.0016);this.kr=tc(.006);this.ks=tc(.05);this.k2=tc(.03);this.n=0;this.lo=this.l2=this.hp=this.px=this.m1=this.m2=0;this.fast=this.slow=this.f2=this.s2=1e-7;this.le=0;this.last=-1e9;this.cap=null;this.floor=6e-6}
+ constructor(sr,cal,voce){this.sr=sr;this.cal=cal||null;this.gap=voce?.13:.07;const lp=f=>1-Math.exp(-2*Math.PI*f/sr),tc=t=>1-Math.exp(-1/(sr*t));this.al=lp(420);this.ah=Math.exp(-2*Math.PI*1100/sr);this.am=lp(350);this.kf=tc(.0016);this.kr=tc(.006);this.ks=tc(.05);this.k2=tc(.03);this.n=0;this.lo=this.l2=this.hp=this.px=this.m1=this.m2=0;this.fast=this.slow=this.f2=this.s2=1e-7;this.le=0;this.last=-1e9;this.cap=null;this.floor=6e-6}
  // campioni e istante del primo campione; restituisce [{t, k:'D'|'K', r, lv}]
  push(x,t0){const o=[],sr=this.sr,W=sr*.032|0;for(let i=0;i<x.length;i++){const v=x[i];this.lo+=this.al*(v-this.lo);this.l2+=this.al*(this.lo-this.l2);this.hp=this.ah*(this.hp+v-this.px);this.px=v;const e=v*v,q=this.l2*this.l2;
    this.m1+=this.am*(v-this.m1);const a=v-this.m1;this.m2+=this.am*(a-this.m2);const b=a-this.m2,z=b*b;this.fast+=(e>this.fast?this.kf:this.kr)*(e-this.fast);this.f2+=(z>this.f2?this.kf:this.kr)*(z-this.f2);
    const c=this.cap;if(c){c.l+=q;c.h+=this.hp*this.hp;c.p=Math.max(c.p,Math.abs(v));if(++c.n>=W){const r=Math.log10((Math.max(c.l*.04,c.l-c.e*W*.9)+1e-9)/(c.h+1e-9));o.push({t:c.t,k:this.is(r),r,lv:c.p});this.cap=null}}
-   else if(this.n>sr*.15&&this.n-this.last>sr*.07&&(this.fast>this.slow*5.5&&this.fast>this.floor||this.f2>this.s2*9&&this.f2>this.floor*.5&&this.f2>this.slow*.004)){this.last=this.n;this.cap={t:t0+i/sr-.0012,l:0,h:0,p:0,n:0,e:this.le}}
+   else if(this.n>sr*.15&&this.n-this.last>sr*this.gap&&(this.fast>this.slow*5.5&&this.fast>this.floor||this.f2>this.s2*9&&this.f2>this.floor*.5&&this.f2>this.slow*.004)){this.last=this.n;this.cap={t:t0+i/sr-.0012,l:0,h:0,p:0,n:0,e:this.le}}
    this.slow+=this.ks*(Math.min(e,this.fast)-this.slow);this.s2+=this.k2*(Math.min(z,this.f2)-this.s2);if(!this.cap)this.le+=this.k2*(q-this.le);this.n++}return o}
  is(r){const c=this.cal;return c&&c.d!=null?Math.abs(r-c.d)<=Math.abs(r-c.k)?'D':'K':r>=.15?'D':'K'}}
 

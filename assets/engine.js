@@ -242,7 +242,7 @@ const calOf=()=>S.cal&&S.cal.scale===S.scale?S.cal:S.scale==='k9'?CAL0:{f:Object
 let mic=null,onEar=null,okAt=0;
 const PUMP='registerProcessor("pump",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const x=i[0][0];if(x){this.b.set(x,this.n);this.n+=x.length;if(this.n>=1024){this.port.postMessage([this.b.slice(),currentTime+(x.length-1024)/sampleRate]);this.n=0}}return true}})';
 async function micOn(dr){if(mic&&mic.dr===(dr||''))return true;micOff();try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});audio();
-  const src=ac.createMediaStreamSource(st),c=calOf(),m={st,src,lv:0,dr:dr||'',ear:dr?new DrumEar(ac.sampleRate,S.tc[dr]):new Ear(ac.sampleRate,c.f,c.T)};
+  const src=ac.createMediaStreamSource(st),c=calOf(),m={st,src,lv:0,dr:dr||'',ear:dr?new DrumEar(ac.sampleRate,S.tc[dr],dr==='V'):new Ear(ac.sampleRate,c.f,c.T)};
   try{const u=URL.createObjectURL(new Blob([PUMP],{type:'text/javascript'}));await ac.audioWorklet.addModule(u);URL.revokeObjectURL(u);m.node=new AudioWorkletNode(ac,'pump',{numberOfOutputs:0});m.node.port.onmessage=e=>feed(e.data[0],e.data[1]);src.connect(m.node)}
   catch{m.node=ac.createScriptProcessor(1024,1,1);m.node.onaudioprocess=e=>feed(new Float32Array(e.inputBuffer.getChannelData(0)),ac.currentTime-1024/ac.sampleRate);src.connect(m.node);m.node.connect(ac.destination)}
   mic=m;if(N)N.keepOn(true);return true}catch{return false}}
