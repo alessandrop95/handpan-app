@@ -13,8 +13,8 @@ const TAG={t:'Cinema e TV',h:'Per handpan',r:'Rilassanti',k:'Classica',w:'Dal mo
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
-const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:60,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bpm:80,cal:null};
-const P={fav:{},done:{},path:{},log:{},songs:{},sp:{},imp:{}};
+const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:60,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null};
+const P={fav:{},done:{},path:{},log:{},songs:{},sp:{},imp:{},st:{}};
 let draft={n:[],bar:4,id:'',name:''};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
 function restore(s,p){for(const k in S)if(s&&s[k]!==undefined&&typeof s[k]===typeof S[k])S[k]=s[k];for(const k in P)if(p&&p[k]&&typeof p[k]==='object')P[k]=p[k];if(!SC[S.scale])S.scale='k9';if(S.mute)S.mute=S.met=0}
@@ -117,7 +117,7 @@ const own=()=>Object.entries(P.songs).map(([i,s])=>({i,...s,own:1})),every=()=>[
 
 // ---- lettore
 let ev=[],all=[],parts=[],phr=[],sel={u:'f',on:[]},TL=1,FS=[],SG=[[],[]],L=LES[0],px=60,A=0,B=1,pos=0,playing=false,waiting=false,t0=0,b0=0,nx=0,ck=0,lap=0,cur=-1,from=0,queue=[],wi=0,need=new Set,good=0,bad=0,wt=0;
-const UI={say(){},state(){},lap(){},end(){},speed(){},minute(){},heard(){},tuned(){},jam(){},seek(){}};// riempito da app.js
+const UI={say(){},state(){},lap(){},end(){},speed(){},minute(){},heard(){},tuned(){},jam(){},seek(){},step(){},miss(){}};// riempito da app.js
 let PP=null;// handpan del lettore
 const songLen=()=>secs(L)*L.q/60,total=()=>TL,whole=()=>!sel.on.length,rate=()=>L.q/60*S.speed/100,lb=x=>{let l=0,h=ev.length;while(l<h){const m=l+h>>1;ev[m].t<x-1e-6?l=m+1:h=m}return l};
 // ---- frasi. Ogni sezione si taglia in gruppi di battute da circa 5 secondi, preferendo i punti in cui la melodia si ferma;
@@ -132,7 +132,7 @@ function phrases(L){const x=expand(L),bar=L.b,cut={},E=1e-6;
  if(p0&&p0<=bar/2+E)for(let j=1;j<q.length;j++){const B=q[j].k,w=e.filter(z=>z.t>=q[j-1].k-E&&z.t<B-E),u=w.findIndex(z=>Math.abs(z.t-(B-p0))<E);let c=u>=0?u:-1;
   if(c<0){let g=0;for(let i=1;i<w.length;i++)if(w[i].t>B-bar/2-E){const d=w[i].t-w[i-1].t,m=(B-w[i].t)/(w.length-i);if(d>=1.9*m&&d>=.3*bar&&d>g){g=d;c=i}}}
   if(c>=0)q[j-1].b=q[j].a=w[c].t}
- const seen={},o=[];for(const f of q){const n=e.filter(z=>z.t>=f.a-E&&z.t<f.b-E);if(!n.length){if(o.length)o[o.length-1].b=f.b;continue}const c=n.filter(z=>z.t>=f.k-E),k=(c.length?c:n).map(z=>(z.t-f.k).toFixed(2)+z.o.map(y=>y.n)).join();f.n='Frase '+(o.length+1);f.same=k in seen?seen[k]:-1;if(f.same<0)seen[k]=o.length;o.push(f)}
+ const seen={},o=[];for(const f of q){const n=e.filter(z=>z.t>=f.a-E&&z.t<f.b-E);if(!n.length){if(o.length)o[o.length-1].b=f.b;continue}const c=n.filter(z=>z.t>=f.k-E),k=(c.length?c:n).map(z=>(z.t-f.k).toFixed(2)+z.o.map(y=>y.n)).join();f.n='Frase '+(o.length+1);{let h=5381;for(const c of k)h=(h*33^c.charCodeAt(0))>>>0;f.id=h.toString(36)}f.same=k in seen?seen[k]:-1;if(f.same<0)seen[k]=o.length;o.push(f)}
  return{o,st:o.map(f=>f.a)}}
 function build(id,k){stop();L=byId(id)||LES.find(l=>l.i==='ode');S.id=L.i;const x=arrange(expand(L),L,L.y?S.ver:1);all=ev=hands(x.ev,L);parts=x.parts.map(p=>({n:p[0],a:p[1],b:p[2],x:1}));sPi=0;
  {const c=sects(L);let t=0;SG[0]=[...L.f].map(k=>{const q=c[k.charCodeAt(0)-65],r=[t,q[0]];t+=parse(q[1]).reduce((a,z)=>a+z.d,0);return r})}
@@ -144,7 +144,7 @@ const missing=()=>[...new Set(all.map(e=>e.sub).filter(Boolean))];
 const units=u=>u==='p'?parts:phr;
 function setPick(u,on){stop();const U=units(u),b=L.b,E=1e-6;on=[...new Set(on)].filter(i=>i>=0&&i<U.length).sort((x,y)=>x-y);sel={u,on};
  if(!on.length){ev=all;A=0;B=TL=songLen();SM=SG[0];FS=SG[1]}
- else{ev=[];SM=[];FS=[];let c=0;for(const i of on){const q=U[i],f=q.a%b,s=SM.length?c+((f-c%b)%b+b+E)%b-E:f;for(const e of all)if(e.t>=q.a-E&&e.t<q.b-E)ev.push({...e,t:e.t-q.a+s});SM.push([s,q.n]);FS.push(s);if(SM.length===1)A=s;c=s+q.b-q.a}B=TL=A+Math.ceil((c-A)/b-E)*b}
+ else{ev=[];SM=[];FS=[];let c=0;for(const i of on){const q=U[i],f=q.a%b,s=SM.length?c+((f-c%b)%b+b+E)%b-E:f;for(const e of all)if(e.t>=q.a-E&&e.t<q.b-E)ev.push({...e,t:e.t-q.a+s,z:e.t});SM.push([s,q.n]);FS.push(s);if(SM.length===1)A=s;c=s+q.b-q.a}B=TL=A+Math.ceil((c-A)/b-E)*b}
  pos=A;cur=-1;wipe();sLo=1;sHi=0}
 function wipe(){PP&&PP.clear();queue=[]}
 const waitOn=()=>S.mode==='w'&&!L.jam;
@@ -174,9 +174,9 @@ function setLoop(v){if(playing){const p=now();if(lin()>=from){b0=p;t0=ac.current
 function ask(){if(!waiting)return;if(wi>=ev.length||ev[wi].t>=B-1e-6){if(S.loop){UI.lap();wi=lb(A)}else{const g=good,b=bad;stop();pos=A;UI.end(whole(),g,b);return}}
  const e=ev[wi];for(const k in PP.F)PP.F[k].hold=0;pos=e.t;cur=wi;need=new Set(e.o.map(q=>q.n));
  e.o.forEach(q=>{if(!S.blind)PP.hold(q.n==='x'?'x'+q.h:q.n,q.h)});
- if(need.has('x')){wt=setTimeout(()=>{sound('x');need.delete('x');if(!need.size){wi++;ask()}},240)}}
-function input(id,ear){if(!waiting)return;tally(.8);if(need.has(id)){need.delete(id);good++;if(PP.F[id])PP.F[id].hold=0;UI.say('');if(S.hap&&N)N.haptic();if(!need.size){wi++;clearTimeout(wt);wt=setTimeout(ask,70)}}
- else if(id!=='x'){bad++;const n=[...need].filter(x=>x!=='x').map(x=>lab(x)+(num(x)?' '+num(x):', il ding')).join(' e ');if(n)UI.say(ear?`Ho sentito ${lab(id)}${num(id)?' '+num(id):', il ding'}. Serve ${n}`:'Quasi: serve '+n)}}
+ if(need.has('x')){wt=setTimeout(()=>{sound('x');need.delete('x');if(!need.size){UI.step(wi,1);wi++;ask()}},240)}}
+function input(id,ear){if(!waiting)return;tally(.8);if(need.has(id)){need.delete(id);good++;if(PP.F[id])PP.F[id].hold=0;UI.say('');if(S.hap&&N)N.haptic();if(!need.size){UI.step(wi);wi++;clearTimeout(wt);wt=setTimeout(ask,70)}}
+ else if(id!=='x'){bad++;UI.miss(wi);const n=[...need].filter(x=>x!=='x').map(x=>lab(x)+(num(x)?' '+num(x):', il ding')).join(' e ');if(n)UI.say(ear?`Ho sentito ${lab(id)}${num(id)?' '+num(id):', il ding'}. Serve ${n}`:'Quasi: serve '+n)}}
 function show(i){stop();audio();wipe();const e=ev[i];cur=i;pos=e.t;e.o.forEach(q=>{hit(q.n,ac.currentTime+.01,q.v||1);const k=q.n==='x'?'x'+q.h:q.n;PP.hit(k,q.h);PP.hold(k,q.h)})}
 function step(d){stop();const lo=lb(A),hi=lb(B);if(hi<=lo)return;let k=cur;if(k<lo||k>=hi)k=Math.min(hi-1,lb(pos))-(d<0?1:0);else k+=d;show(k<lo?hi-1:k>=hi?lo:k)}
 

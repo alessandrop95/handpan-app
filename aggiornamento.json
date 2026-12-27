@@ -1,12 +1,12 @@
 {
- "code": 11,
- "name": "1.7",
+ "code": 12,
+ "name": "1.8",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "f6c5774a1f4927353d38db754f74e0a02c7a02214fcce2e21b96a07d7586be23",
+ "sha256": "452b0b13170bd10be731e0969dd8226e8990ea688ba708b38ebda1f90016cc03",
  "notes": [
-  "Le frasi ora seguono il brano dall'inizio alla fine: messe in fila formano la canzone completa",
-  "Frecce « e » per passare subito alla frase prima o dopo, anche mentre suona",
-  "\"Unisci\" suona tutto dall'inizio fino alla frase in cui sei",
-  "Una barra dorata mostra a che punto del brano si trova la frase"
+  "Sto imparando: tocca il segnalibro in un brano e lo ritrovi in Oggi, Brani e Profilo",
+  "Ogni frase ha un segno: da allenare, in corso o imparata, con la velocità raggiunta",
+  "In \"Tocca a me\" l'app segna da sola le frasi che suoni bene; puoi farlo anche tu con un tocco",
+  "Riprendi ti porta alla prima frase che ti manca"
  ]
 }
