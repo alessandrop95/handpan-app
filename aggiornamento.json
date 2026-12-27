@@ -1,12 +1,14 @@
 {
- "code": 12,
- "name": "1.8",
+ "code": 13,
+ "name": "2.0",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "452b0b13170bd10be731e0969dd8226e8990ea688ba708b38ebda1f90016cc03",
+ "sha256": "b74375649edd4caa02f686a19ea9604cc767549c99b238010956c8415242262c",
  "notes": [
-  "Sto imparando: tocca il segnalibro in un brano e lo ritrovi in Oggi, Brani e Profilo",
-  "Ogni frase ha un segno: da allenare, in corso o imparata, con la velocità raggiunta",
-  "In \"Tocca a me\" l'app segna da sola le frasi che suoni bene; puoi farlo anche tu con un tocco",
-  "Riprendi ti porta alla prima frase che ti manca"
+  "Tre aree separate: Handpan, Taiko e Insieme. L'app riapre l'ultima che hai usato",
+  "Taiko: nagado, shime, okedo e odaiko, con percorso in 10 tappe, esercizi, sillabe a voce e 31 brani per uno o più tamburi",
+  "\"Tocca a me\" sul taiko misura il tempo di ogni mano, dallo schermo o dal microfono, e ti dice cosa allenare",
+  "Insieme: 26 brani per handpan e tamburi. Scegli la tua parte, le altre le suona l'app",
+  "Stanza: ognuno sul suo telefono con le note del suo strumento, l'host fa partire tutti insieme",
+  "Sessione su misura da 5, 12 o 25 minuti"
  ]
 }
