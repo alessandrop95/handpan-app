@@ -1,1 +1,56 @@
-<!DOCTYPE html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ensō</title><body style="margin:0;display:grid;place-items:center;height:100vh;background:#14191c;color:#eef2f2;font:500 20px system-ui">Ensō arriva tra poco.</body></html>
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Ensō</title>
+<meta name="description" content="Per imparare a suonare handpan e taiko, da soli o insieme. Si apre su iPhone, Android e computer.">
+<meta name="theme-color" content="#14191c"><meta name="color-scheme" content="light dark">
+<link rel="manifest" href="enso.webmanifest?4806695b7a344994"><link rel="icon" type="image/png" sizes="192x192" href="icona-192.png?e7351bd24851c308"><link rel="apple-touch-icon" href="icona-apple.png?533d3250648753d9">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ensō"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="format-detection" content="telephone=no">
+<meta property="og:title" content="Ensō"><meta property="og:description" content="Per imparare a suonare handpan e taiko, da soli o insieme."><meta property="og:type" content="website"><meta property="og:url" content="https://alessandrop95.github.io/handpan-app/"><meta property="og:image" content="https://alessandrop95.github.io/handpan-app/anteprima.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="style.css?b6bc4325cda50431">
+</head><body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="gSteel" cx=".36" cy=".26" r=".88"><stop offset="0" stop-color="#8d999e"/><stop offset=".42" stop-color="#4a555b"/><stop offset=".78" stop-color="#2a3237"/><stop offset="1" stop-color="#1b2125"/></radialGradient>
+<linearGradient id="gRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ecc45c"/><stop offset=".28" stop-color="#c97a3e"/><stop offset=".55" stop-color="#7d3f73"/><stop offset=".8" stop-color="#2f5f9e"/><stop offset="1" stop-color="#88b6c9"/></linearGradient>
+<linearGradient id="gPad" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#222a2e"/><stop offset="1" stop-color="#5a666c"/></linearGradient>
+<radialGradient id="gDing" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#b4bfc1"/><stop offset="1" stop-color="#343d42"/></radialGradient>
+<radialGradient id="hL"><stop offset="0" stop-color="#4cc3ff" stop-opacity=".5"/><stop offset=".55" stop-color="#4cc3ff" stop-opacity=".78"/><stop offset="1" stop-color="#4cc3ff"/></radialGradient><radialGradient id="bL"><stop offset=".5" stop-color="#4cc3ff" stop-opacity=".85"/><stop offset=".72" stop-color="#4cc3ff" stop-opacity=".28"/><stop offset="1" stop-color="#4cc3ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="hR"><stop offset="0" stop-color="#ff7352" stop-opacity=".5"/><stop offset=".55" stop-color="#ff7352" stop-opacity=".78"/><stop offset="1" stop-color="#ff7352"/></radialGradient><radialGradient id="bR"><stop offset=".5" stop-color="#ff7352" stop-opacity=".85"/><stop offset=".72" stop-color="#ff7352" stop-opacity=".28"/><stop offset="1" stop-color="#ff7352" stop-opacity="0"/></radialGradient>
+<radialGradient id="hN"><stop offset="0" stop-color="#ffd977" stop-opacity=".5"/><stop offset=".55" stop-color="#ffd977" stop-opacity=".78"/><stop offset="1" stop-color="#ffd977"/></radialGradient><radialGradient id="bN"><stop offset=".5" stop-color="#ffd977" stop-opacity=".85"/><stop offset=".72" stop-color="#ffd977" stop-opacity=".28"/><stop offset="1" stop-color="#ffd977" stop-opacity="0"/></radialGradient>
+<radialGradient id="gSh"><stop offset=".84" stop-color="#000" stop-opacity=".42"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+</defs></svg>
+
+<main id="view"></main>
+<nav id="nav" aria-label="Sezioni"><span id="pill"></span></nav>
+
+<section id="player" aria-label="Lettore" hidden>
+ <header class="ptop"><button class="ib" data-act="pback" aria-label="Chiudi"></button><div><h1 id="pname"></h1><p id="psub"></p></div><button class="ib" id="pbook" data-act="book" aria-label="Metti da parte in Sto imparando"></button><button class="ib" id="pfav" data-act="fav" aria-label="Preferito"></button></header>
+ <div class="seg" id="mode" role="group" aria-label="Modalità"><span class="thumb"></span><button data-act="mode" data-v="a">Ascolta</button><button data-act="mode" data-v="w">Tocca a me</button></div>
+ <div id="stage"><i id="aura" aria-hidden="true"></i><svg id="ppan" role="group" aria-label="Handpan"></svg><div id="count" aria-hidden="true"></div><button id="pmic" data-act="usemic" aria-label="Rispondi con il tuo handpan" aria-pressed="false"><i></i><span></span></button><button id="pmute" data-act="unmute" hidden>Note silenziate. Riattiva</button></div>
+ <div id="who"></div>
+ <p id="msg" role="status"></p>
+ <div id="lane" hidden><b id="lt" role="status"></b><div class="lbar" aria-hidden="true"><i class="zone"></i><div id="ldots"></div><i class="mid"></i></div><p aria-hidden="true"><span>Presto</span><span>A tempo</span><span>Tardi</span></p><div id="lf" hidden aria-hidden="true"><i></i></div></div>
+ <div id="guide" hidden><button data-act="gprev" aria-label="Precedente"></button><button id="gm" data-act="gmark"><b id="gt"></b><small><i id="gi"></i><span id="gs" role="status"></span></small></button><button id="gn" data-act="gjoin" aria-pressed="false">Unisci</button><button id="gx" data-act="gnext"></button><span id="gp" aria-hidden="true"></span></div>
+ <div id="deck">
+  <div id="when" aria-hidden="true"></div>
+  <div id="strip"><div id="track"></div><div id="lheads" aria-hidden="true"></div><div id="head"></div></div><div id="rbar"></div>
+  <div class="picks"><button data-act="vers" id="bver"></button><button data-act="part" id="bpart"></button><button data-act="speed" id="bspeed" aria-label="Velocità"></button></div>
+  <div class="trans">
+   <button class="ib" id="bloop" data-act="loop" aria-label="Ripeti"></button>
+   <button class="ib" data-act="prev" aria-label="Nota precedente"></button>
+   <button id="play" data-act="play" aria-label="Play"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="39" class="ring0"/><circle cx="42" cy="42" r="39" class="ring" id="ring"/><path class="bar b1" d="M33 27L46.8 35L46.8 49L33 57Z"/><path class="bar b2" d="M46 34.5L59 42L59 42L46 49.5Z"/></svg></button>
+   <button class="ib" data-act="next" aria-label="Nota successiva"></button>
+   <button class="ib" data-act="tools" aria-label="Strumenti"></button>
+  </div>
+ <button class="btn alt" id="gexit" data-act="rask">Esci dalla stanza</button>
+ </div>
+ <div id="conto" hidden aria-live="polite"></div>
+</section>
+
+<div id="ascrim" data-act="areax"></div><nav id="aree" aria-label="Scegli l'area"></nav>
+<div id="scrim" data-act="closesheet"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="grab"></div><div id="sbody"></div></div>
+<div id="toast" role="status"></div>
+<div id="intro"></div>
+<script>window.VERS={"code": 18, "name": "3.1"}</script><script src="ponte.js?e1c812965fc1ec75"></script><script src="songs.js?cf123596960f6fa4"></script><script src="tamburi.js?041f64e2dd8e10b6"></script><script src="concerti.js?cb8aafdab4102c2f"></script><script src="soli.js?a000de69c119042d"></script><script src="racconti.js?d856dcc98d08f0b9"></script><script src="colpi.js?abf3bef7e3fc9564"></script><script src="ear.js?4cd334e36bb57479"></script><script src="lettere.js?39317fa5cfeb4f41"></script><script src="engine.js?4856176b91b1a439"></script><script src="taiko.js?34d658b392824bdd"></script><script src="rete.js?c4bb826d13d69b61"></script><script src="app.js?32ac638383abdd66"></script><script src="condividi.js?d8ce279f24d5f526"></script><script src="aree.js?1ac8e04cba5bb376"></script><script src="installa.js?30dfc0823e64af8e"></script>
+</body></html>
