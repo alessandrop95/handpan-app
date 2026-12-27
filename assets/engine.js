@@ -121,7 +121,7 @@ const UI={say(){},state(){},lap(){},end(){},speed(){},minute(){},heard(){},tuned
 let PP=null;// handpan del lettore
 const songLen=()=>secs(L)*L.q/60,total=()=>TL,whole=()=>!sel.on.length,rate=()=>L.q/60*S.speed/100,lb=x=>{let l=0,h=ev.length;while(l<h){const m=l+h>>1;ev[m].t<x-1e-6?l=m+1:h=m}return l};
 // ---- frasi. Ogni sezione si taglia in gruppi di battute da circa 5 secondi, preferendo i punti in cui la melodia si ferma;
-// se il brano comincia in levare, le note di slancio passano alla frase che introducono. Le frasi uguali si contano una volta sola.
+// se il brano comincia in levare, le note di slancio passano alla frase che introducono. Messe in fila formano il brano completo; same: la prima frase uguale, se c'è.
 function phrases(L){const x=expand(L),bar=L.b,cut={},E=1e-6;
  sects(L).forEach((s,i)=>{let t=0;const n=[];for(const k of parse(s[1])){if(k.n[0]!=='r')n.push([t,k.n.some(z=>z!=='x')]);t+=k.d}const N=Math.max(1,Math.ceil(t/bar-E)),best=[0],from=[0];
   const cost=(a,b)=>{const u=n.filter(e=>e[0]>=a*bar-E&&e[0]<b*bar-E),m=u.filter(e=>e[1]).length,sc=(b-a)*bar/L.q*60;let c=((sc-5)/2.6)**2+(m>14?((m-14)/5)**2:0)+(m<4?(4-m)*.4:0)+(b-a===3?.5:0);if(u.length&&Math.min(t,b*bar)-u[u.length-1][0]>=.4*bar-E)c-=.7;return c};
@@ -132,8 +132,8 @@ function phrases(L){const x=expand(L),bar=L.b,cut={},E=1e-6;
  if(p0&&p0<=bar/2+E)for(let j=1;j<q.length;j++){const B=q[j].k,w=e.filter(z=>z.t>=q[j-1].k-E&&z.t<B-E),u=w.findIndex(z=>Math.abs(z.t-(B-p0))<E);let c=u>=0?u:-1;
   if(c<0){let g=0;for(let i=1;i<w.length;i++)if(w[i].t>B-bar/2-E){const d=w[i].t-w[i-1].t,m=(B-w[i].t)/(w.length-i);if(d>=1.9*m&&d>=.3*bar&&d>g){g=d;c=i}}}
   if(c>=0)q[j-1].b=q[j].a=w[c].t}
- const seen={},o=[],st=[];for(const f of q){const n=e.filter(z=>z.t>=f.a-E&&z.t<f.b-E);if(!n.length){continue}st.push(f.a);const c=n.filter(z=>z.t>=f.k-E),k=(c.length?c:n).map(z=>(z.t-f.k).toFixed(2)+z.o.map(y=>y.n)).join();if(seen[k]){seen[k].x++;continue}o.push(seen[k]={...f,x:1})}
- o.forEach((f,i)=>f.n='Frase '+(i+1));return{o,st}}
+ const seen={},o=[];for(const f of q){const n=e.filter(z=>z.t>=f.a-E&&z.t<f.b-E);if(!n.length){if(o.length)o[o.length-1].b=f.b;continue}const c=n.filter(z=>z.t>=f.k-E),k=(c.length?c:n).map(z=>(z.t-f.k).toFixed(2)+z.o.map(y=>y.n)).join();f.n='Frase '+(o.length+1);f.same=k in seen?seen[k]:-1;if(f.same<0)seen[k]=o.length;o.push(f)}
+ return{o,st:o.map(f=>f.a)}}
 function build(id,k){stop();L=byId(id)||LES.find(l=>l.i==='ode');S.id=L.i;const x=arrange(expand(L),L,L.y?S.ver:1);all=ev=hands(x.ev,L);parts=x.parts.map(p=>({n:p[0],a:p[1],b:p[2],x:1}));sPi=0;
  {const c=sects(L);let t=0;SG[0]=[...L.f].map(k=>{const q=c[k.charCodeAt(0)-65],r=[t,q[0]];t+=parse(q[1]).reduce((a,z)=>a+z.d,0);return r})}
  if(L.jam){phr=[];SG[1]=[]}else{const f=phrases(L);phr=f.o;SG[1]=f.st}

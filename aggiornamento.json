@@ -1,9 +1,12 @@
 {
- "code": 10,
- "name": "1.6.1",
+ "code": 11,
+ "name": "1.7",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "6e8379b0abe48ce30c55609ce77e30932c4abe36d11b18361603a46dfd8c0d62",
+ "sha256": "f6c5774a1f4927353d38db754f74e0a02c7a02214fcce2e21b96a07d7586be23",
  "notes": [
-  "Corretto: la schermata dei brani si poteva trascinare di lato e in basso, ora resta ferma"
+  "Le frasi ora seguono il brano dall'inizio alla fine: messe in fila formano la canzone completa",
+  "Frecce « e » per passare subito alla frase prima o dopo, anche mentre suona",
+  "\"Unisci\" suona tutto dall'inizio fino alla frase in cui sei",
+  "Una barra dorata mostra a che punto del brano si trova la frase"
  ]
 }
