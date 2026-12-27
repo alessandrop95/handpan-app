@@ -1,14 +1,14 @@
 {
- "code": 16,
- "name": "2.2",
+ "code": 17,
+ "name": "3.0",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "deb5c522c5eda991f3e98929fb1af6d3067244d42328d89521678c9f135b5f57",
+ "sha256": "5b53855eb4497ad6f20935da282e02cf4e3a53c98bcc17011005af6ddba8ff20",
  "notes": [
-  "16 concerti nuovi, scritti per i tuoi strumenti: lunghi e movimentati, con dialoghi, assoli e gran finale",
-  "In Taiko, Brani, Concerti: sei brani di soli tamburi, quattro allegri e due in stile giapponese",
-  "In Insieme, Brani, Concerti: quattro duetti per handpan e odaiko, tre danze allegre e tre brani in stile giapponese",
-  "Con Ascolta tutto il brano lo senti intero e a velocità piena, prima di scegliere la tua parte",
-  "Le note dell'handpan solo contornate si suonano piano",
-  "Per suonare i concerti nella stanza serve la 2.2 su tutti i telefoni"
+  "L'app cambia nome e logo: ora si chiama Ensō, il cerchio che i maestri zen dipingono in un solo gesto. Detto allo stesso modo vuol dire anche suonare uno strumento",
+  "Otto brani nuovi per handpan solo, tutti sopra i quattro minuti e mezzo: quattro allegri e quattro in stile giapponese. Sono in Handpan, Brani, Concerti",
+  "Ogni concerto ha un nome giapponese e un racconto: mentre ascolti, la storia scorre insieme alla musica",
+  "Anche i 16 concerti della 2.2 hanno nome e racconto. Il significato in italiano è scritto sotto il titolo",
+  "I brani nuovi hanno piano, forte e crescendo veri, e in tutta l'app il tak si sente meglio",
+  "I tuoi progressi restano: cambiano solo nome e icona"
  ]
 }

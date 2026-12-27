@@ -32,13 +32,15 @@ function chain(c){const g=c.createGain();g.gain.value=.5;const k=c.createDynamic
  for(let h=0;h<2;h++){const a=b.getChannelData(h);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)**3.2}
  v.buffer=b;vg.gain.value=.22;g.connect(k);g.connect(v);v.connect(vg);vg.connect(k);
  // handpan e tamburi si incontrano qui: sotto .85 non cambia niente, sopra si arrotonda invece di gracchiare
- const m=c.createGain(),z=c.createWaveShaper(),q=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i-2048)/1024,y=Math.abs(x);q[i]=y<.85?x:Math.sign(x)*(.85+.13*Math.tanh((y-.85)/.13))}m.gain.value=.5;z.curve=q;m.connect(z);z.connect(c.destination);k.connect(m);g.fin=m;return g}
+ const m=c.createGain(),z=c.createWaveShaper(),q=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i-2048)/1024,y=Math.abs(x);q[i]=y<.85?x:Math.sign(x)*(.85+.13*Math.tanh((y-.85)/.13))}m.gain.value=.5;z.curve=q;m.connect(z);z.connect(c.destination);const y=c.createGain();k.connect(y);y.connect(m);g.dyn=y;g.fin=m;return g}
+// piano e forte delle sezioni: sta dopo il compressore, che altrimenti li spianerebbe. Senza t vale subito
+const dyn=(a,t)=>{if(!out||!out.dyn)return;const g=out.dyn.gain;if(t===undefined){g.cancelScheduledValues(0);g.setTargetAtTime(a,out.context.currentTime,.12)}else g.setTargetAtTime(a,Math.max(0,t-.012),.025)},vol2=x=>typeof x==='number'?[x,x]:/^[\d.]+>[\d.]+$/.test(x||'')?x.split('>').map(Number):0;
 function audio(){if(ac){if(ac.state!=='running')ac.resume();return ac}ac=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});out=chain(ac);ac.resume();return ac}
 const nz={};
 function noise(t,f,g,d){const key=ac.sampleRate+'|'+d;let b=nz[key];if(!b){const n=ac.sampleRate*d|0;b=nz[key]=ac.createBuffer(1,n,ac.sampleRate);const a=b.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)**4}
  const s=ac.createBufferSource(),q=ac.createBiquadFilter(),k=ac.createGain();s.buffer=b;q.type='bandpass';q.frequency.value=f;q.Q.value=1.2;k.gain.value=g;s.connect(q);q.connect(k);k.connect(out);s.start(t)}
 function osc(f,t,g,d,a=.006){const o=ac.createOscillator(),k=ac.createGain();o.frequency.value=f;k.gain.setValueAtTime(0,t);k.gain.linearRampToValueAtTime(g,t+a);k.gain.exponentialRampToValueAtTime(.0004,t+d);o.connect(k);k.connect(out);o.start(t);o.stop(t+d+.05)}
-function hit(n,t,v=1,who){if(n[1]==='.')return drumHit(n,t,v,who);if(n==='x'){noise(t,1500,.45*v,.07);return}const f=hz(n),low=n==='D3'?1.35:1;for(const[m,g,d]of[[1,.42,2.6],[1.003,.1,2.2],[2,.2,1.7],[3,.09,1],[4.02,.025,.4]])osc(f*m,t,g*v*low,d*low);noise(t,900,.12*v,.03)}
+function hit(n,t,v=1,who){if(n[1]==='.')return drumHit(n,t,v,who);if(n==='x'){noise(t,1700,.8*v,.06);noise(t,3800,.3*v,.03);osc(330,t,.2*v,.07,.002);osc(212,t,.14*v,.09,.002);return}const f=hz(n),low=n==='D3'?1.35:1;for(const[m,g,d]of[[1,.42,2.6],[1.003,.1,2.2],[2,.2,1.7],[3,.09,1],[4.02,.025,.4]])osc(f*m,t,g*v*(m>1.5&&v<1?Math.sqrt(v):1)*low,d*low);noise(t,900,.12*v,.03)}
 function click(t,hi){const o=ac.createOscillator(),k=ac.createGain();o.type='square';o.frequency.value=hi?1760:1175;k.gain.setValueAtTime(.09,t);k.gain.exponentialRampToValueAtTime(.0004,t+.05);o.connect(k);k.connect(out);o.start(t);o.stop(t+.06)}
 const sound=(n,v)=>{audio();hit(n,ac.currentTime+.004,v)};
 
@@ -93,7 +95,7 @@ const other=h=>h==='L'?'R':'L';
 function parse(str){let def=1;const o=[];for(const k of str.split(/[\s|]+/)){if(!k)continue;if(k[0]==='%'){def=+k.slice(1);continue}
  const m=k.match(/^(\[\w+\]|[A-Za-z])([<>]?)('?)([\d.]*)$/);if(!m)continue;o.push({n:[...m[1].replace(/[[\]]/g,'')].map(c=>TOK[c]),h:m[2]==='<'?'L':m[2]==='>'?'R':0,d:m[4]?+m[4]:def,...(m[3]&&{v:.5})})}return o}
 function sects(L){if(L.i!=='scala')return L.s;const up=['D3',...SC[S.scale]].map(n=>INV[n]),r=4-up.length%4,p=r<4?' r'+r:' r4';return[['Salita',up.join(' ')+p],['Discesa',[...up].reverse().join(' ')+p]]}
-function expand(L){const ev=[],parts=[],seen={},sc=sects(L);let t=0;for(const c of L.f){const i=c.charCodeAt(0)-65,s=t;for(const k of parse(sc[i][1])){if(k.n[0]!=='r')ev.push({t,d:k.d,o:k.n.map(n=>k.v?{n,v:k.v}:{n}),h:k.h});t+=k.d}if(!seen[i]){seen[i]=1;parts.push([sc[i][0],s,t])}}return{ev,parts,len:t}}
+function expand(L){const ev=[],parts=[],seen={},sc=sects(L),dy=sc.some(x=>vol2(x[3]));let t=0;for(const c of L.f){const i=c.charCodeAt(0)-65,s=t,vv=dy&&(vol2(sc[i][3])||[1,1]),n0=ev.length;for(const k of parse(sc[i][1])){if(k.n[0]!=='r')ev.push({t,d:k.d,o:k.n.map(n=>k.v?{n,v:k.v}:{n}),h:k.h});t+=k.d}if(vv)for(let j=n0;j<ev.length;j++)ev[j].a=+(vv[0]+(vv[1]-vv[0])*(ev[j].t-s)/(t-s)).toFixed(3);if(!seen[i]){seen[i]=1;parts.push([sc[i][0],s,t])}}return{ev,parts,len:t}}
 const PRI={D:{Dm:.7,C:.2,Bb:.3,Am:.15,F:.2,Gm:.15},C:{C:.7,F:.35,Am:.25,Dm:.2,Gs:.15},F:{F:.7,C:.35,Bb:.3,Dm:.25,Gm:.15}};
 function harmony(inb,b,y,last){const root={D:'Dm',C:'C',F:'F'}[y];let best=root,bs=-9;for(const k in PRI[y]){let s=PRI[y][k]*(last&&k===root?5:1);for(const e of inb){const on=e.o.some(q=>q.n==='D3'?CH[k].t.includes('d'):[...CH[k].t].some(c=>TOK[c][0]===q.n[0]));const w=e.d*(e.t===b?1.6:1);s+=on?w:-w*.7}if(s>bs){bs=s;best=k}}return CH[best]}
 function arrange({ev,parts,len},L,v){if(v<2||!L.y)return{ev,parts,len};const o=[],bar=L.b,g=[.25,.5,1,2].find(g=>g*60/L.q>=.21&&(L.q>150||g>=.5)&&(L.k!==3||g===1));let i=0,cy=0;
@@ -163,7 +165,7 @@ function start(quick){scrub=null;UI.seek(null);audio();const pr=prime(L);if(pr&&
  playing=true;lap=0;cur=-1;J=null;if(judging())jStart();const n=L.b/L.k,cnt=L.k===3?L.b:n<3?L.b*2:L.b;b0=quick?pos:pos-cnt;t0=ac.currentTime+.12;nx=lbs(pos);ck=quick?Math.ceil(pos/L.k-1e-6)*L.k:b0;from=pos;UI.state();tick()}
 // parte a un istante preciso dell'orologio audio, anche già passato: serve alla stanza
 function startAt(p0,at,cnt){scrub=null;UI.seek(null);audio();wipe();UI.say('');J=null;playing=true;waiting=false;cur=-1;b0=p0-cnt;t0=at;from=p0;const l=lin();lap=0;if(l<=p0)nx=lbs(p0);else{if(l>=B&&S.loop)lap=Math.floor((l-A)/(B-A));nx=lbs(wrap(l))}ck=Math.ceil(Math.max(l,b0)/L.k-1e-6)*L.k;UI.state();tick()}
-function stop(){quick0=0;if(scrub){scrub=null;pos=Math.min(B,Math.max(A,pos));UI.seek(null);UI.state()}const was=playing||waiting;if(playing){playing=false;pos=Math.min(B,Math.max(A,now()));if(pos>=B-1e-6)pos=A}if(waiting){waiting=false;wipe()}clearTimeout(wt);if(was){flush();UI.state()}}
+function stop(){quick0=0;if(scrub){scrub=null;pos=Math.min(B,Math.max(A,pos));UI.seek(null);UI.state()}const was=playing||waiting;if(playing){playing=false;pos=Math.min(B,Math.max(A,now()));if(pos>=B-1e-6)pos=A}if(waiting){waiting=false;wipe()}if(was)dyn(1);clearTimeout(wt);if(was){flush();UI.state()}}
 // posizione lineare: cresce anche oltre B; ogni giro vale B-A
 const lin=()=>b0+(ac.currentTime-t0)*rate(),wrap=u=>u<B?u:S.loop?A+(u-A)%(B-A):B,now=()=>wrap(lin()),at=u=>t0+(u-b0)/rate();
 let lt=0,ss=0;
@@ -171,7 +173,7 @@ function tick(){if(free.on)beat();if(!playing)return;const T=performance.now();i
  for(;;){if(nx>=sq.length||sq[nx].t>=B-1e-6){if(!S.loop)break;const u=B+lap*(B-A);if(u>lim)break;lap++;nx=lbs(A);if(S.up&&S.speed<100&&!room()){const tb=at(u);S.speed=Math.min(100,S.speed+5);b0=u;t0=tb;UI.speed()}UI.lap();continue}
   const e=sq[nx],u=e.t+lap*(B-A);if(u>lim)break;const t=Math.max(ac.currentTime,at(u));if(e.p){nx++;if(accOn(e.p))e.o.forEach(q=>hit(q.n,t,(q.v||1)*e.g,e.p));continue}
   if(L.jam)[...CH[L.jam[Math.floor(e.t/L.b)%L.jam.length]].t].forEach(c=>{osc(hz(avail(TOK[c]))/2,t,.07,L.b/rate()*1.1,.6);osc(hz(avail(TOK[c])),t,.03,L.b/rate()*1.1,.9)});
-  if(!tacit())e.o.forEach(q=>hit(q.n,t,(q.v||1)*(q.n==='D3'&&e.o.length>1?.8:1),L.dr));if(J)jAdd(t,e);queue.push({t,e});nx++}
+  if(!tacit()){if(e.a)dyn(e.a,t);const um=L.r&&!L.dr?1+(e.t%L.b<1e-6?.05:0)+(Math.random()-.5)*.13:1;e.o.forEach(q=>hit(q.n,t,um*(q.v||1)*(q.n==='D3'&&e.o.length>1?.8:1),L.dr))}if(J)jAdd(t,e);queue.push({t,e});nx++}
  jTick();
  while(ck<=lim){const u=ck,pre=u<from-1e-6;if((room()?S.met||pre&&room().host:!muto()&&(pre||S.met||J))&&(S.loop||u<B-1e-6))click(Math.max(ac.currentTime,at(u)),!pre&&Math.abs(wrap(u)%L.b)<1e-6);ck+=L.k}
  if(!S.loop&&lin()>=B+.4*rate()){const g=good,b=bad;stop();pos=A;wipe();UI.end(whole(),g,b)}}
@@ -257,7 +259,7 @@ function feed(x,at){const m=mic;if(!m)return;let r=0;for(const v of x)r+=v*v;r=M
 function heard(e){const n=e.notes[0];UI.heard(n);if(!waiting)return;const good=e.notes.filter(k=>need.has(k));if(good.length){okAt=performance.now();good.forEach(k=>{PP.hit(k,'');input(k)})}else if(performance.now()-okAt>240){PP.hit(n,'');input(n,1)}}
 
 // ---- audio da salvare
-async function wav(){await prime(L);const sr=L.dr||L.acc?44100:22050,rt=rate(),n=Math.ceil((songLen()/rt+3)*sr),oc=new OfflineAudioContext(1,n,sr),sa=ac,so=out;ac=oc;out=chain(oc);try{for(const e of all)for(const q of e.o)hit(q.n,.1+e.t/rt,q.v||1,L.dr);for(const e of acc0)for(const q of e.o)hit(q.n,.1+e.t/rt,(q.v||1)*e.g,e.p)}finally{ac=sa;out=so}
+async function wav(){await prime(L);const sr=L.dr||L.acc?44100:22050,rt=rate(),n=Math.ceil((songLen()/rt+3)*sr),oc=new OfflineAudioContext(1,n,sr),sa=ac,so=out;ac=oc;out=chain(oc);try{for(const e of all){if(e.a)dyn(e.a,.1+e.t/rt);for(const q of e.o)hit(q.n,.1+e.t/rt,q.v||1,L.dr)}for(const e of acc0)for(const q of e.o)hit(q.n,.1+e.t/rt,(q.v||1)*e.g,e.p)}finally{ac=sa;out=so}
  const d=(await oc.startRendering()).getChannelData(0),v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
  w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
  for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Uint8Array(v.buffer)}

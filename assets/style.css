@@ -262,3 +262,22 @@ body.dr #msg{position:relative;z-index:1}body.dr #msg:not(:empty){align-self:cen
 @media (max-width:365px){.hero.low .gang,.ihero .gang{transform:scale(0.76);transform-origin:100% 0}}
 @media (max-width:345px){.hero.low .gang,.ihero .gang{transform:scale(0.68);transform-origin:100% 0}}
 @media (max-width:325px){.hero.low .gang,.ihero .gang{transform:scale(0.6);transform-origin:100% 0}}
+/* Ensō: apertura */
+.enso{position:relative;width:min(76vw,340px);display:grid;place-items:center}.enso svg{width:100%;display:block;overflow:visible}
+.enso .gesto{fill:none;stroke:#fff;stroke-width:215;stroke-dasharray:1 1.3;animation:gesto 1s .1s cubic-bezier(.52,.02,.24,1) both}@keyframes gesto{from{stroke-dashoffset:1.02}to{stroke-dashoffset:0}}
+.enso .punto{fill:#d8432a;animation:punto .32s 1s cubic-bezier(.4,0,.2,1) both}@keyframes punto{from{transform:scale(3.6);opacity:0}}
+.enso .eco{fill:none;stroke:#e2512f;stroke-width:7;opacity:0;animation:eco .95s calc(1.27s + var(--i)*.14s) var(--out)}@keyframes eco{0%{transform:scale(1);opacity:.75}100%{transform:scale(6);opacity:0}}
+.enso h1{position:absolute;margin:0;font:600 min(12vw,52px)/1 Urbanist;letter-spacing:-.01em;color:#eef2f2;animation:nome .7s .5s var(--out) both}@keyframes nome{from{opacity:0;transform:translateY(10px)}}
+/* racconti */
+@font-face{font-family:Yuji;src:url(yuji.woff2) format('woff2')}
+.thero{position:relative;overflow:hidden;min-height:min(52vh,410px);padding:calc(14px + var(--sat)) 20px 22px;display:flex;flex-direction:column;align-items:flex-start;background:var(--c) linear-gradient(180deg,#0000 20%,var(--c2));color:var(--ci)}
+[data-area=i] .thero{background:#101316 radial-gradient(120% 90% at 82% 38%,color-mix(in srgb,var(--c) 62%,#101316),#101316);color:#eef2f2}
+.thero>*{position:relative}.thero .ib{margin-left:-12px;color:inherit}.thero{--fs:min(calc((min(52vh,410px) - 60px)/var(--n)),104px,25vw)}.thero h1,.thero p,.thero small{max-width:calc(100% - var(--fs) - 16px)}.thero h1{margin:auto 0 0;font:700 min(36px,9.4vw)/1.02 Urbanist;letter-spacing:-.02em}.thero h1.long{font-size:min(31px,8.4vw)}.thero h1.w9{font-size:min(33px,8.2vw)}.thero h1.w13{font-size:min(29px,7.4vw)}.thero p{margin:8px 0 0;font-size:17px;line-height:1.25;font-weight:600}.thero small{margin-top:4px;font-size:14.5px;opacity:.82}
+.hero.low h1.w9,.ihero h1.w9{font-size:29px;max-width:none}.hero.low h1.w13,.ihero h1.w13{font-size:24px;max-width:none}
+.thero .cerchio{position:absolute;right:-74px;top:18px;width:390px;height:390px;background:currentColor;opacity:.15;-webkit-mask:url(enso.webp) center/contain no-repeat;mask:url(enso.webp) center/contain no-repeat}
+.thero .kj{position:absolute;right:26px;top:calc(22px + var(--sat));height:calc(100% - 44px - var(--sat));display:flex;align-items:center;writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;justify-content:center;font-family:Yuji;line-height:1;font-size:var(--fs)}
+.tx{margin:22px 0 0}.tx p{margin:0 0 11px;font-size:17px;line-height:1.52;max-width:34em}
+body.tale #msg{height:66px;-webkit-line-clamp:3;font-size:16px;line-height:1.36;font-weight:500;display:flex;align-items:center;justify-content:center;padding:0 20px;overflow:visible;text-wrap:balance}
+body.tale.dr #msg,body.tale.dr #msg:not(:empty){height:66px;margin:0 0 6px;max-width:none;align-self:stretch;padding:0 20px;background:none;border-radius:0;color:inherit}
+.hero.low .gang.g4~p{max-width:9.2em}
+.marca{display:flex;align-items:center;gap:18px;margin:4px 0 10px -8px}.marca .enso{width:118px;flex:none}

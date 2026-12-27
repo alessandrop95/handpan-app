@@ -77,7 +77,7 @@ class Stanza{
   else{if(this.st&&(this.try.length<10||this.n%4===0))this.ping();if(this.st&&this.n%4===0)this.r.pub(this.tp('a'),{u:this.me,n:this.name,p:this.part,k:'h'});if(!this.st&&t-this.t0>9000&&!this.none){this.none=1;UI.room&&UI.room()}const l=this.st&&t-this.seen>14000;if(l!==this.lost){this.lost=l;UI.room&&UI.room()}}}
  // porta questo telefono dove dice lo stato
  apply(){if(this===RM)UI.roomApply&&UI.roomApply(this)}
- share(){return`Suoniamo insieme con l'app Handpan. Apri Insieme, Stanza e scrivi il codice ${this.code}.`}
+ share(){return`Suoniamo insieme con l'app Ensō. Apri Insieme, Stanza e scrivi il codice ${this.code}.`}
  leave(){this.gone=true;clearInterval(this.iv);clearTimeout(this.pt);if(this.host&&this.code){this.S.st='end';this.rev++;const o={v:1,id:this.id,st:'end',rev:this.rev,t:Math.round(clock())};this.r.pub(this.tp('s'),o,0);this.r.pub(this.tp('s'),null,1)}else if(!this.host)this.r.pub(this.tp('a'),{u:this.me,k:'x'});const r=this.r;setTimeout(()=>r.close(),400);RM=null}}
 // dall'ora dell'host all'orologio audio di questo telefono. L'orologio audio avanza a scatti: conta il valore più avanti visto di recente
 let aOff=null;function audioClock(){if(!ac)return;const o=ac.currentTime-performance.now()/1000;aOff=aOff===null||o>aOff||aOff-o>.25?o:aOff-2e-5}
