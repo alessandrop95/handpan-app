@@ -22,4 +22,4 @@ La chiave di firma non è nel repository. Senza la stessa chiave Android rifiuta
 - `tamburi.py` calcola le immagini dei quattro tamburi
 
 ## La stanza
-I telefoni si parlano con messaggi MQTT su due server pubblici gratuiti (HiveMQ ed EMQX), senza account. Passano solo il soprannome, lo strumento scelto, il brano e gli orari di partenza. L'host manda un orario, non un "via": ogni telefono misura la differenza tra il proprio orologio e quello dell'host e parte da solo.
+I telefoni si parlano con messaggi MQTT su server pubblici gratuiti (HiveMQ, EMQX ed Eclipse), senza account. Passano solo il soprannome, lo strumento scelto, il brano e gli orari di partenza. L'host manda un orario, non un "via": ogni telefono misura la differenza tra il proprio orologio e quello dell'host e parte da solo.

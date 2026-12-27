@@ -1,8 +1,8 @@
 'use strict';
-// La stanza: più telefoni, un host. Senza account: i messaggi passano da due server MQTT pubblici (gli stessi usati dal sito di giochi),
-// mandati su entrambi così se uno manca si continua con l'altro. L'host tiene lo stato vero; gli altri mandano solo richieste.
+// La stanza: più telefoni, un host. Senza account: i messaggi passano da server MQTT pubblici, mandati su tutti: se uno manca si continua con gli altri.
+// Il terzo usa la porta 443, quella dei siti web, per le reti che bloccano le altre. L'host tiene lo stato vero; gli altri mandano solo richieste.
 // Per partire insieme non si manda un "via" ma un orario: ogni telefono conosce la differenza tra il proprio orologio e quello dell'host.
-const SRV=()=>(read('hp-broker',null)||'wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt').split(',');
+const SRV=()=>(read('hp-broker',null)||'wss://broker.hivemq.com:8884/mqtt,wss://broker.emqx.io:8084/mqtt,wss://mqtt.eclipseprojects.io/mqtt').split(',');
 const ENC=new TextEncoder,DEC=new TextDecoder,uid=()=>{let u=read('hp-uid','');if(!u){u=Math.random().toString(36).slice(2,10);put('hp-uid',u)}return u},rid=()=>Math.random().toString(36).slice(2,10);
 const clock=()=>performance.timeOrigin+performance.now();
 
@@ -22,7 +22,7 @@ class Filo{// una connessione MQTT 3.1.1, solo ciò che serve
  pub(t,s,keep){return this.up&&this.raw(0x30|(keep?1:0),new Uint8Array([...this.str(t),...ENC.encode(s)]))}
  close(){this.dead=true;clearTimeout(this.re);clearInterval(this.pg);if(this.ws){try{this.raw(0xE0,[]);this.ws.close()}catch{}}}}
 
-class Rete{// i due server insieme; ogni messaggio ha un'impronta e si legge una volta sola
+class Rete{// i server insieme; ogni messaggio ha un'impronta e si legge una volta sola
  constructor(on){this.ids=[];this.on=on;this.f=SRV().map(u=>new Filo(u,(k,t,s,r)=>{if(k!=='msg')return on(k);if(!s)return;let m;try{m=JSON.parse(s)}catch{return}if(!m||typeof m!=='object')return;if(m.m){if(this.ids.includes(m.m))return;this.ids.push(m.m);if(this.ids.length>300)this.ids.splice(0,100)}on('msg',t,m,r)}))}
  get up(){return this.f.some(x=>x.up)}
  sub(t){this.f.forEach(x=>x.sub(t))}
@@ -57,7 +57,7 @@ class Stanza{
  kNow(){const f=rph(this.S.song);const p=playing?Math.max(from,now()):pos;let k=0;while(k<f.length-1&&f[k+1][0]<=p+1e-6)k++;return k}
  // ---- tutti
  taken(p){return!!this.st&&this.st.p.some(x=>x[2]===p)}
- who(p){return this.st?this.st.p.filter(x=>x[2]===p):[]}
+ who(p){return !this.st&&this.host?this.part===p?[[this.me,this.name,p]]:[]:this.st?this.st.p.filter(x=>x[2]===p):[]}
  free(p){const w=this.who(p).filter(x=>x[0]!==this.me);return!w.length||!ONE.includes(p)&&w.length<4}
  take(p){if(this.host){if(p&&!this.free(p))return;this.part=p;this.send();this.apply();UI.room&&UI.room();return}this.part=p;this.r.pub(this.tp('a'),{u:this.me,n:this.name,p,k:'p'});UI.room&&UI.room()}
  msg(k,code,m,ret){if(this.gone)return;
