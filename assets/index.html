@@ -22,11 +22,13 @@
  <header class="ptop"><button class="ib" data-act="pback" aria-label="Chiudi"></button><div><h1 id="pname"></h1><p id="psub"></p></div><button class="ib" id="pbook" data-act="book" aria-label="Metti da parte in Sto imparando"></button><button class="ib" id="pfav" data-act="fav" aria-label="Preferito"></button></header>
  <div class="seg" id="mode" role="group" aria-label="Modalità"><span class="thumb"></span><button data-act="mode" data-v="a">Ascolta</button><button data-act="mode" data-v="w">Tocca a me</button></div>
  <div id="stage"><i id="aura" aria-hidden="true"></i><svg id="ppan" role="group" aria-label="Handpan"></svg><div id="count" aria-hidden="true"></div><button id="pmic" data-act="usemic" aria-label="Rispondi con il tuo handpan" aria-pressed="false"><i></i><span></span></button><button id="pmute" data-act="unmute" hidden>Note silenziate. Riattiva</button></div>
+ <div id="who"></div>
  <p id="msg" role="status"></p>
+ <div id="lane" hidden><b id="lt" role="status"></b><div class="lbar" aria-hidden="true"><i class="zone"></i><div id="ldots"></div><i class="mid"></i></div><p aria-hidden="true"><span>Presto</span><span>A tempo</span><span>Tardi</span></p><div id="lf" hidden aria-hidden="true"><i></i></div></div>
  <div id="guide" hidden><button data-act="gprev" aria-label="Precedente"></button><button id="gm" data-act="gmark"><b id="gt"></b><small><i id="gi"></i><span id="gs" role="status"></span></small></button><button id="gn" data-act="gjoin" aria-pressed="false">Unisci</button><button id="gx" data-act="gnext"></button><span id="gp" aria-hidden="true"></span></div>
  <div id="deck">
   <div id="when" aria-hidden="true"></div>
-  <div id="strip"><div id="track"></div><div id="head"></div></div>
+  <div id="strip"><div id="track"></div><div id="lheads" aria-hidden="true"></div><div id="head"></div></div><div id="rbar"></div>
   <div class="picks"><button data-act="vers" id="bver"></button><button data-act="part" id="bpart"></button><button data-act="speed" id="bspeed" aria-label="Velocità"></button></div>
   <div class="trans">
    <button class="ib" id="bloop" data-act="loop" aria-label="Ripeti"></button>
@@ -35,12 +37,15 @@
    <button class="ib" data-act="next" aria-label="Nota successiva"></button>
    <button class="ib" data-act="tools" aria-label="Strumenti"></button>
   </div>
+ <button class="btn alt" id="gexit" data-act="rask">Esci dalla stanza</button>
  </div>
+ <div id="conto" hidden aria-live="polite"></div>
 </section>
 
+<div id="ascrim" data-act="areax"></div><nav id="aree" aria-label="Scegli l'area"></nav>
 <div id="scrim" data-act="closesheet"></div>
 <div id="sheet" role="dialog" aria-modal="true" aria-hidden="true"><div class="grab"></div><div id="sbody"></div></div>
 <div id="toast" role="status"></div>
 <div id="intro"></div>
-<script src="songs.js"></script><script src="ear.js"></script><script src="engine.js"></script><script src="app.js"></script>
+<script src="songs.js"></script><script src="tamburi.js"></script><script src="ear.js"></script><script src="engine.js"></script><script src="taiko.js"></script><script src="rete.js"></script><script src="app.js"></script><script src="aree.js"></script>
 </body></html>

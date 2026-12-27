@@ -335,6 +335,17 @@ public class MainActivity extends Activity {
             open(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), REQ_OPEN);
         }
 
+        /** Manda il codice della stanza con l'app che la persona preferisce. */
+        @JavascriptInterface public void share(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        startActivity(Intent.createChooser(new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), "Condividi il codice"));
+                    } catch (Exception ignored) { }
+                }
+            });
+        }
+
         @JavascriptInterface public void check() {
             new Thread(new Runnable() {
                 @Override public void run() { doCheck(); }
