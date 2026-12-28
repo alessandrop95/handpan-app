@@ -47,34 +47,34 @@ class Stanza{
  sub(){['s','a','c'].forEach(k=>this.r.sub(this.tp(k)))}
  now(){return clock()+this.off}// l'ora dell'host
  // ---- host
- make(song){this.S={song,sp:80,k:0,loop:0,st:'lobby',at:0,pos:0,free:S.rf};this.pick()}
+ make(song){this.S={song,sp:100,k:0,loop:0,st:'lobby',at:0,pos:0,free:S.rf};this.pick()}
  pick(){this.code='';const c=String(1000+Math.random()*9000|0);this.cand=c;this.busy=false;if(this.gone)return;this.r.sub(BASE+c+'/s');clearTimeout(this.pt);this.pt=setTimeout(()=>{if(!this.r.up||this.busy)return this.pick();this.code=c;this.sub();this.send();UI.room&&UI.room()},this.r.up?900:1800)}
  send(){if(!this.host||!this.code)return;this.rev++;const p=[[this.me,this.name,this.part],...Object.entries(this.ps).map(([u,x])=>[u,x.n,x.p])];this.st={v:1,id:this.id,h:this.me,hn:this.name,t:Math.round(clock()),rev:this.rev,p,...this.S};this.r.pub(this.tp('s'),this.st,1);this.last=clock()}
  set(o){Object.assign(this.S,o);this.send();this.apply()}
  // fa partire tutti dalla frase k: prima l'orario, poi i battiti di attesa
- go(k=this.S.k){const L=virt(this.S.song+':'+this.part),f=rph(this.S.song);k=Math.max(0,Math.min(f.length-1,k));this.set({k,st:'run',pos:f[k][0],at:Math.round(clock()+1500)})}
+ go(k=this.S.k){const L=virt(this.S.song+':'+this.part),f=rph(this.S.song);k=Math.max(0,Math.min(f.length-1,k));this.set({k,st:'run',pos:f[k][0],at:Math.round(clock()+1500),fi:Object.values(this.ps).every(x=>x.f)?1:0})}
  halt(){this.set({st:'pause',k:this.kNow()})}
  kNow(){const f=rph(this.S.song);const p=playing?Math.max(from,now()):pos;let k=0;while(k<f.length-1&&f[k+1][0]<=p+1e-6)k++;return k}
  // ---- tutti
  taken(p){return!!this.st&&this.st.p.some(x=>x[2]===p)}
  who(p){return !this.st&&this.host?this.part===p?[[this.me,this.name,p]]:[]:this.st?this.st.p.filter(x=>x[2]===p):[]}
  free(p){const w=this.who(p).filter(x=>x[0]!==this.me);return!w.length||!ONE.includes(p)&&w.length<4}
- take(p){if(this.host){if(p&&!this.free(p))return;this.part=p;this.send();this.apply();UI.room&&UI.room();return}this.part=p;this.r.pub(this.tp('a'),{u:this.me,n:this.name,p,k:'p'});UI.room&&UI.room()}
+ take(p){if(this.host){if(p&&!this.free(p))return;this.part=p;this.send();this.apply();UI.room&&UI.room();return}this.part=p;this.r.pub(this.tp('a'),{u:this.me,n:this.name,p,k:'p',f:1});UI.room&&UI.room()}
  msg(k,code,m,ret){if(this.gone)return;
   if(this.host&&!this.code){if(k==='s'&&code===this.cand&&m.st&&m.st!=='end'&&Math.abs(clock()-m.t)<36e5*3&&m.id!==this.id)this.busy=true;return}
   if(code!==this.code)return;
   if(k==='s'&&!this.host){if(m.st==='end'&&this.st&&m.id===this.st.id){this.bye='La stanza è stata chiusa';return UI.room&&UI.room()}if(!Array.isArray(m.p)||!/^[kz]:\w+$/.test(m.song)||typeof m.id!=='string')return;/* un brano che questo telefono non ha ancora: la pagina chiede di aggiornare */if(ret&&m.st!=='end'&&Date.now()-m.t>36e5*3)return;if(this.st&&m.id===this.st.id&&m.rev<=this.st.rev)return;
-   m.p=m.p.filter(x=>Array.isArray(x)&&typeof x[0]==='string').slice(0,24).map(x=>[x[0],String(x[1]||'').slice(0,16),/^[HNSOGQ]$/.test(x[2])?x[2]:'']);m.hn=String(m.hn||'').slice(0,16);m.sp=Math.max(30,Math.min(120,+m.sp||80));m.k=Math.max(0,m.k|0);m.at=+m.at||0;m.pos=+m.pos||0;
+   m.p=m.p.filter(x=>Array.isArray(x)&&typeof x[0]==='string').slice(0,24).map(x=>[x[0],String(x[1]||'').slice(0,16),/^[HNSOGQ]$/.test(x[2])?x[2]:'']);m.hn=String(m.hn||'').slice(0,16);m.sp=Math.max(30,Math.min(120,+m.sp||100));m.k=Math.max(0,m.k|0);m.at=+m.at||0;m.pos=+m.pos||0;
    const first=!this.st||this.st.id!==m.id;this.st=m;this.S=m;this.seen=clock();const mine=m.p.find(x=>x[0]===this.me);if(mine)this.part=mine[2];if(first){this.rtt=1e9;this.pinged=0;this.join()}if(this.ok)this.apply();UI.room&&UI.room();return}
   if(k==='a'&&this.host&&typeof m.u==='string'&&m.u!==this.me&&m.u.length<20){if(m.k==='x'){if(this.ps[m.u]){delete this.ps[m.u];this.send();UI.room&&UI.room()}return}
-   if(!this.ps[m.u]&&Object.keys(this.ps).length>14)return;const x=this.ps[m.u]||(this.ps[m.u]={n:'',p:''}),was=x.n+x.p,had=!!x.t;x.t=clock();x.n=String(m.n||'').slice(0,16)||'Senza nome';let p=/^[HNSOGQ]$/.test(m.p)&&partsOf(this.S.song).includes(m.p)?m.p:'';if(p&&p!==x.p&&ONE.includes(p)&&(this.part===p||Object.entries(this.ps).some(([u,y])=>u!==m.u&&y.p===p)))p=x.p;x.p=p;if(!had||was!==x.n+x.p||m.k==='j'||m.p!==p){this.send();UI.room&&UI.room()}return}
+   if(!this.ps[m.u]&&Object.keys(this.ps).length>14)return;const x=this.ps[m.u]||(this.ps[m.u]={n:'',p:''}),was=x.n+x.p,had=!!x.t;x.t=clock();x.f=m.f?1:0;/* conosce i finali */x.n=String(m.n||'').slice(0,16)||'Senza nome';let p=/^[HNSOGQ]$/.test(m.p)&&partsOf(this.S.song).includes(m.p)?m.p:'';if(p&&p!==x.p&&ONE.includes(p)&&(this.part===p||Object.entries(this.ps).some(([u,y])=>u!==m.u&&y.p===p)))p=x.p;x.p=p;if(!had||was!==x.n+x.p||m.k==='j'||m.p!==p){this.send();UI.room&&UI.room()}return}
   if(k==='c'){if(this.host&&m.q==='p')return void this.r.pub(this.tp('c'),{q:'r',u:m.u,a:m.a,b:clock()});
    if(!this.host&&m.q==='r'&&m.u===this.me){const t=clock(),r=t-m.a;if(!(r>=0&&r<4000))return;this.try.push([r,m.b-(m.a+t)/2]);if(this.try.length>24)this.try.shift();const s=[...this.try].sort((a,b)=>a[0]-b[0]),n=Math.max(1,Math.ceil(s.length/4));this.rtt=s[0][0];const old=this.off;this.off=s.slice(0,n).reduce((a,x)=>a+x[1],0)/n;const was=this.ok;this.ok=this.try.length>=5;if(this.ok&&(!was||Math.abs(this.off-old)>12))this.apply();if(!was&&this.ok)UI.room&&UI.room()}}}
- join(){this.r.pub(this.tp('a'),{u:this.me,n:this.name,p:this.part,k:'j'});for(let i=0;i<9;i++)setTimeout(()=>this.ping(),i*160)}
+ join(){this.r.pub(this.tp('a'),{u:this.me,n:this.name,p:this.part,k:'j',f:1});for(let i=0;i<9;i++)setTimeout(()=>this.ping(),i*160)}
  ping(){if(!this.host&&this.st)this.r.pub(this.tp('c'),{q:'p',u:this.me,a:clock()})}
  link(k){if(this.gone)return;if(k==='up'&&!this.host&&this.st){this.join()}if(k==='up'&&this.host&&this.code)this.send();UI.room&&UI.room()}
  beat(){const t=clock();this.n=(this.n||0)+1;if(this.host){if(!this.code)return;let d=0;for(const u in this.ps)if(t-this.ps[u].t>16000){delete this.ps[u];d=1}if(d||t-this.last>4000){this.send();if(d)UI.room&&UI.room()}}
-  else{if(this.st&&(this.try.length<10||this.n%4===0))this.ping();if(this.st&&this.n%4===0)this.r.pub(this.tp('a'),{u:this.me,n:this.name,p:this.part,k:'h'});if(!this.st&&t-this.t0>9000&&!this.none){this.none=1;UI.room&&UI.room()}const l=this.st&&t-this.seen>14000;if(l!==this.lost){this.lost=l;UI.room&&UI.room()}}}
+  else{if(this.st&&(this.try.length<10||this.n%4===0))this.ping();if(this.st&&this.n%4===0)this.r.pub(this.tp('a'),{u:this.me,n:this.name,p:this.part,k:'h',f:1});if(!this.st&&t-this.t0>9000&&!this.none){this.none=1;UI.room&&UI.room()}const l=this.st&&t-this.seen>14000;if(l!==this.lost){this.lost=l;UI.room&&UI.room()}}}
  // porta questo telefono dove dice lo stato
  apply(){if(this===RM)UI.roomApply&&UI.roomApply(this)}
  share(){return`Suoniamo insieme con Ensō: ${LINK}#stanza=${this.code} Se hai già l'app, apri Insieme, Stanza e scrivi il codice ${this.code}.`}

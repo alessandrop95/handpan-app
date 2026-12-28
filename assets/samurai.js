@@ -36,7 +36,7 @@ e:["%2 D a|r e1 f1|D b|a r",
 "%.5 D4|d d d d e d d1|d d d d b a a1|D4|f e d e d b a1|D2 D2|D4",
 "D2 a d|e2.5 A.5 f|e3 r|d1.5 e.5 b d|a3 r|D2 a d|e2.5 A.5 f|e4"]},
 
-{i:'tomoe',n:'Tomoe Gozen',m:'w',l:5,b:9,k:3,q:300,le:3,s:[
+{i:'tomoe',n:'Tomoe Gozen',m:'w',l:5,b:9,k:3,q:300,le:2,s:[
 ['Il vortice',"D' a' d' a' d' e' d' e' A'|A' e' d' e' d' a' d' a' D'|D' c' f' c' f' g' f' g' A'|A' g' f' g' f' c' f' c' D'|D a' d' a d' e' d e' A'|A e' d' e d' a' d a' D'|D c' f' c f' g' f g' A'|A g f g f e d c b",0,'.4>.9'],
 ['Mille guerrieri in una',"[DA] a' d d2 x' e2 f|g d' c c2 e' d2 e|[Df] c' b b2 d' c2 d|e d' a a2 x' e'2 c'|[Dd] a' A A2 d' g2 f|g c' A g2 f e2 c|[Dd] b' e f2 g e2 c|[Dd] a'2 x'2 a' x'2 a'",0,.78],
 ['Sui monti di Kiso',"[cf] x' c' A c' f'2 c' f'|[bg] b' a' f d' x' d a' b'|[Dc] x' a' f c' f'2 x' c'|[Dd] c' d' c d' a'2 d' a'|[cf] a' c' A c' f'2 x' c'|[cA] a' f' g f' c' f c' a'|d c' x' g e' d' e d' c'|[cf] a' x'2 c' x'2 c' x'",0,.65],
@@ -138,7 +138,7 @@ e:["D2 a d|D2 a d|c2 a d|c2 d2",
 "%4 r|r|r|r|r|a2 d2|r",
 "c.5 g f.5 g2|A.5 g f.5 d2|c.5 g f.5 g A|f3 r|A.5 A g.5 A g|f.5 g f.5 d2|c.5 d f.5 g f|d4|r4|d4"],g:['D|--DD|D|--DD','-*3|d|-*3|d-dd','D-DD|D|D-DD|D|DDDDD---|-|DDDDD---|-','D-DD*3|----DDDD|D-DD*3|----DDDD','DDDD*3|D-D-|DDDD*3|DDD-','D-d-|-|D-d-|-|D*2','DDDD*3|DDD-|DDDD*4','DDDD*7|D-DD','d|--dd|d|--dd|d|--dd|d|--dd','D-d-*3|D-dd|D-d-*3|D-DD','DDDD*7|DDD-','DDDD*8','D-DD*4|D-d-*2|D|d','D|-|D|-|d|-*2','-*8|d|-']},
 
-{i:'kawanaka',n:'Kawanakajima',p:'G',m:'w',l:5,b:4,k:1,q:104,le:3,s:[
+{i:'kawanaka',n:'Kawanakajima',p:'G',m:'w',l:5,b:4,k:1,q:104,le:2,s:[
 ['Vento, foresta, fuoco, montagna',"%.25 a' d' c' f' e' A' g' f' e' d' c' b' a' b' c' d'|e' f' g' A' g' f' e' d' c' b' a'.5 r1|a'1 r7|[DA] e' f' e' [DA] e' f' e' [DA] e' f' e' [DA] e' f' e'|[DA] e' f' e' [DA] e' f' e' [Df] e' d' e' [De] d' a' d'|[Da]4|r4",{G:'-*4|DDDDDDDDDDDDDDDD*2|D---------------|-'},.9],
 ['La tigre e il drago',"%.5 [Da]1 [Da]1 [Da] b a1|[Dd]2 [Da]2|[Da]1 [Da]1 [Da] b d1|[De]1 d b [Da]2|[DA] g f g A a' f d'|e f e d c e' x' e'|[DA] g f g A a' d a'|[Df] e d e d c' b' a'",{G:'D---D---D-D-D---|D-------D-------|D---D---D-D-D---|D---D---D-------|d---------------|--------d---d---|d---------------|--------d---d---'},.77],
 ['Il piano del picchio',"x x.5 x.25 x.25 x.25 x.25 x.25 x.25 r|a' b' a' d'|x x.5 x.25 x.25 x.25 x.25 x.25 x.25 r|a' b' e' d'|b' d' f' e'|a'2 r2",{G:'K-------K-------|d-------d-------|K-------K-------|d-------d-------*2|----------------'},.77],
@@ -197,7 +197,3 @@ e:["A r f r|r b r a|A r f r|d b a2|r4|a4",
 "A r f r|r b r a|a d e1.5 d.5|b2 a b|A r f r|d b a2|r4|r4|a4"],g:['-*5|D','d|-|d|--d-|d|-|d|--dd','D-d-*6|D|--D-','d*3|d-d-|d*4','-|D|-|D-D-|-|DDD-','DdDd*10','DDDD*7|DDD-','DDDD*7|D-D-','DDDD*7|D-D-','-|--d-|-*2','D-d-*3|D-dd|D-d-*3|D','-|D|-|D|-|D|-*2','-*6|DDD-|D-D-|d']}];
 // h: per handpan, v: concerti. Si aggiungono ai racconti per handpan solo e a quelli di Insieme
 SAMS.forEach(l=>l.c='hv');SOLI.push(...SAMS);LES.push(...SAMS);CON.push(...SAMD);INS.push(...SAMD.map(l=>[l.i,l.p,'']));
-// La versione semplice è un brano gemello, con ~ in fondo al nome: stesse sezioni e stesse battute, quindi stesso racconto e stesso accompagnamento.
-// Non compare negli elenchi: si sceglie dalla pagina del racconto, dal lettore e nella stanza. fz: il brano completo da cui nasce
-const GEM={},pienoDi=i=>String(i||'').replace('~','');
-function gemello(k){if(!k||k.slice(-1)!=='~')return;if(GEM[k])return GEM[k];const l=[...SAMS,...SAMD].find(x=>x.i+'~'===k);if(l)return GEM[k]={...l,i:k,fz:l.i,n:l.n+', semplice',l:l.le,s:l.s.map((x,j)=>[x[0],l.e[j],l.g?{G:l.g[j]}:0,x[3]])}}

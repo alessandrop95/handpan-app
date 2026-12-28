@@ -7,7 +7,7 @@ App per imparare a suonare l'handpan in Re minore e il taiko, da soli o in grupp
 - **Android con l'APK:** apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si installano dall'app: Profilo, Aggiornamenti.
 
 ## Come è fatta
-- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `samurai.js` le storie di samurai in due versioni, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `palco.js` la modalità Allenamento, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
+- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `samurai.js` le storie di samurai, `duetti.js` i brani per handpan e odaiko in versione facile e media, `finali.js` come si chiude ogni brano, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `palco.js` la modalità Allenamento, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
 - `java/` parte Android: microfono, tasto indietro, salvataggio file, aggiornamenti, uscita audio (altoparlante o cuffie)
 - `res/`, `AndroidManifest.xml` icona, tema, permessi
 - `web/` versione per il browser, fatta con gli stessi `assets/`: `ponte.js` prende il posto del guscio Android, `sw.js` la fa funzionare senza internet, `installa.js` spiega come metterla sulla schermata Home, `sito.py` costruisce il sito
@@ -40,8 +40,11 @@ In `assets/concerti.js` ogni brano è una serie di sezioni (`s`) e una forma (`f
 
 Il quarto elemento di una sezione, se c'è, è il volume: `.6`, oppure `'.5>1'` per un crescendo. Vale per tutti gli strumenti; nei brani per handpan solo il terzo è `0`.
 
-### Due versioni dello stesso brano
-In `assets/samurai.js` ogni brano ha anche la versione semplice: `e` è l'elenco delle note, una stringa per sezione, `g` le battute semplici dell'odaiko, `le` il livello. Le battute devono essere le stesse della versione completa: così racconto, frasi e accompagnamento combaciano, e in una stanza ognuno può suonare la sua. Nell'app la versione semplice ha lo stesso identificativo con `~` in fondo (`atsumori~`, `z:benkei~:H`) e non compare negli elenchi.
+### Più versioni dello stesso brano
+Un brano può avere anche una versione facile (`e` le note dell'handpan, una stringa per sezione, `g` le battute dell'odaiko, `le` il livello) e una media (`h`, `hg`, `lh`). Le battute devono essere le stesse del brano intero: così racconto, frasi e accompagnamento combaciano, e in una stanza ognuno può suonare la sua. Nell'app le versioni hanno lo stesso identificativo con `~` (facile) o `~~` (media) in fondo, per esempio `z:cuore~~:H`, e non compaiono negli elenchi. Le versioni dei brani più vecchi sono in `assets/duetti.js`, elenco `PIU`.
+
+### Come finisce un brano
+In `assets/finali.js`: `c` calando (rallenta, si abbassa e l'ultima nota resta a suonare; vale per tutti quelli non elencati), `a` allargando, `d` dissolvenza, `n` netto. `fine` aggiunge battute in coda. Il tempo rallenta con la stessa curva per l'handpan, i tamburi, il metronomo, l'audio salvato e tutti i telefoni di una stanza; non rallenta quando si ripete o si studia una frase sola.
 
 In `assets/racconti.js` ogni concerto ha il titolo in giapponese (`j`), il significato (`d`) e una riga di racconto per ogni sezione, nell'ordine in cui si suona (`r`): mentre il brano suona intero, la riga giusta compare sotto lo strumento; ` / ` divide una riga in più momenti. `t` è il consiglio per suonarlo, `v` dice che cosa è storia e che cosa è leggenda. I titoli usano il carattere Yuji Boku ridotto ai soli segni necessari: se ne aggiungi di nuovi, va ritagliato di nuovo con `pyftsubset`.
 
