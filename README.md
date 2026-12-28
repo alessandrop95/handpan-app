@@ -7,7 +7,7 @@ App per imparare a suonare l'handpan in Re minore e il taiko, da soli o in grupp
 - **Android con l'APK:** apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi arrivano dentro l'app, senza installare altro: Profilo, Aggiornamenti.
 
 ## Come è fatta
-- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `samurai.js` le storie di samurai, `duetti.js` i brani per handpan e odaiko in versione facile e media, `finali.js` come si chiude ogni brano, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `palco.js` la modalità Allenamento, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
+- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `samurai.js` le storie di samurai, `duetti.js` i brani per handpan e odaiko in versione facile e media, `finali.js` come si chiude ogni brano, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `palco.js` la modalità Allenamento, `segni.js` la pagina Note e segni e l'esempio che scorre, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
 - `java/` parte Android: microfono, tasto indietro, salvataggio file, uscita audio (altoparlante o cuffie), barre dello schermo (`Bordi.java`, `Fondo.java`) e schermate nuove (`Contenuti.java`)
 - `res/`, `AndroidManifest.xml` icona, tema, permessi
 - `web/` versione per il browser, fatta con gli stessi `assets/`: `ponte.js` prende il posto del guscio Android, `sw.js` la fa funzionare senza internet, `installa.js` spiega come metterla sulla schermata Home, `sito.py` costruisce il sito
@@ -48,6 +48,9 @@ In `assets/concerti.js` ogni brano è una serie di sezioni (`s`) e una forma (`f
 - Handpan: `D` ding, `a b c d e f g A` le otto note dal La basso al La alto, `x` tak, `r` pausa, `[Df]` insieme. Il numero dopo la nota è la durata, `%.5` quella di partenza, l'apostrofo (`a'`) la suona piano.
 
 Il quarto elemento di una sezione, se c'è, è il volume: `.6`, oppure `'.5>1'` per un crescendo. Vale per tutti gli strumenti; nei brani per handpan solo il terzo è `0`.
+
+### Le mani
+Le mani dell'handpan si scelgono da sole (`hands` in `assets/engine.js`): ogni nota va alla mano dalla sua parte e si incrocia solo quando la stessa mano dovrebbe correre troppo. `>` (destra) e `<` (sinistra) dopo una nota la fissano. Le mani dei tamburi seguono i battiti (`dhands` in `assets/taiko.js`).
 
 ### Più versioni dello stesso brano
 Un brano può avere anche una versione facile (`e` le note dell'handpan, una stringa per sezione, `g` le battute dell'odaiko, `le` il livello) e una media (`h`, `hg`, `lh`). Le battute devono essere le stesse del brano intero: così racconto, frasi e accompagnamento combaciano, e in una stanza ognuno può suonare la sua. Nell'app le versioni hanno lo stesso identificativo con `~` (facile) o `~~` (media) in fondo, per esempio `z:cuore~~:H`, e non compaiono negli elenchi. Le versioni dei brani più vecchi sono in `assets/duetti.js`, elenco `PIU`.

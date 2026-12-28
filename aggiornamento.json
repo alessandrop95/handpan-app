@@ -10,17 +10,17 @@
   "Adattata alle versioni più recenti di Android"
  ],
  "contenuti": {
-  "code": 22,
-  "name": "3.5",
+  "code": 23,
+  "name": "3.6",
   "notes": [
-   "L'app non chiede più il permesso di installare altre app: era la causa più probabile dell'avviso di Google",
-   "Gli aggiornamenti arrivano dentro l'app: tocchi Aggiorna e si riapre già aggiornata, senza installare niente",
-   "Se una versione nuova non parte, l'app torna da sola a quella di prima",
-   "Adattata alle versioni più recenti di Android"
+   "Pagina nuova «Note e segni», in Allenati e nel Profilo: che cosa vogliono dire colori, forme e parole, per l'handpan e per il taiko. Tocchi un segno e lo senti",
+   "«Come si legge»: un esempio che scorre, spiegato passo per passo",
+   "Handpan: le note hanno il colore della mano dalla loro parte. Prima una su tre ti faceva incrociare le braccia, adesso succede solo dove serve",
+   "Una frase che torna si suona sempre con le stesse mani"
   ],
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?e463c3bb5b7a28c1",
-  "sha256": "e463c3bb5b7a28c10707faec93b4387eb6ac4fc15432c30f3cc522509b1d624c",
-  "firma": "BtckkSydj5cRMmwHVb2TMSP0yVmzvr0k06nHfZZIEgC5C5LusoDieQvR5pKHYu4UgQbOXivW+3VveOL62uOj/Aqo/lf59+Dkh/PKQ3Zcfh+lYco+GiqO8LFAyO65oSIpIJgUwvVdsiDftPrjihAcV5CQ76FnnEOGYEGzCSzqrFIbz7QaYkGcy42agBYXSmldGimF4J+kvur9i7tBhBeZMQMe/h4UOj04C2lPnraaqUhpYxnP+LWfIWiew5ieRvJnjsieANRvw/gz23xEz1vrWZ6eUzhBmQx/DGCiv2NtNRxFMD1X72FrEY1IH15n2XQ/O82zgtz6Hh9bMXiD9a5RRA==",
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?a809173d1f9eaf63",
+  "sha256": "a809173d1f9eaf63232ed55e2e1ebc3f2b07e7071158ef4e7aa8d030505a9940",
+  "firma": "JCeallGaEYEdP7L+kljCVnVDIvE0Y6m+GIMJWk8lpAu4aRTA/ue+mNPQyHB/0+ISExdNVqq1jd1McxRusdIPVizcDaqdTVrqx791ARGFadPVvFq30DNQIwYRi9TySP6LpVLJD8frWdfoOvHZLqd5f232ADu4dd52/Vwz7JgmJPu239/hbwdzv99ofeLPUm79K5loOWBo0kIFN2/rJuTm//NAcm6xQSHEbgBufGEyX9fGiDjIy8VmnCooVlA5LX3yvm+rPxK0IequL7PzH1mahGa+R+C6EPWovKB3CkRhf7yVeQmJAXHOLFsC+Fr9Tu1zA6XjaX2AuD0h28b7O8SLnw==",
   "guscio": 22
  }
 }
