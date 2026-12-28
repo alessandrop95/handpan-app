@@ -447,7 +447,51 @@ ako:{t:'Comincia piano, davvero piano: la marcia nella neve deve crescere per qu
 'All\'alba attraversano la città, stanchi, coperti di neve. / La gente esce a guardarli.',
 'Vanno al tempio Sengaku-ji, dove riposa il loro signore.',
 'Uno alla volta accendono l\'incenso. «È finita, signore.» / Poi si consegnano, e accettano la condanna.',
-'Oggi riposano lì, tutti insieme, accanto a lui. / E ogni dicembre qualcuno porta l\'incenso.']}/* fine samurai */};
+'Oggi riposano lì, tutti insieme, accanto a lui. / E ogni dicembre qualcuno porta l\'incenso.']}/* fine samurai *//* duetti */,
+takinobori:{v:'È una leggenda cinese antichissima, arrivata in Giappone tanto tempo fa: la Porta del Drago è una gola del Fiume Giallo. Ancora oggi, in giapponese, una prova difficile che apre la strada si chiama «salire alla Porta del Drago».',
+ n:'Takinobori',j:'滝登り',d:'La carpa e la cascata',r:[
+'Nel Fiume Giallo vivono migliaia di carpe. / La più piccola guarda sempre verso monte.',
+'Lassù, dicono, c\'è una cascata: la Porta del Drago. / Una primavera comincia a nuotare controcorrente.',
+'Salta. Ricade. / Salta più in alto. Ricade. / Ancora un poco… e l\'acqua la porta giù.',
+'«Torna indietro» rimbomba la cascata. / «Da qui non è mai passato nessuno.»',
+'Le altre carpe si fermano a riposare nell\'acqua calma. / Lei riprende a salire.',
+'Un salto per ogni volta che è caduta. / Le squame le bruciano, e diventano d\'oro.',
+'L\'ultimo salto. / E dall\'altra parte non c\'è più una carpa.',
+'C\'è un drago, che sale tra le nuvole.',
+'Per questo a maggio, in Giappone, si appendono carpe di stoffa. / Una per ogni bambino, e nuotano nel vento.']},
+iwato:{v:'È uno dei miti più antichi del Giappone: lo racconta il Kojiki, un libro del 712. Dalla danza di Uzume si dice che siano nate le danze sacre, e per chi suona il taiko quel tino è il primo tamburo.',
+ n:'Iwato',j:'岩戸',d:'La notte in cui nacque il tamburo',r:[
+'Amaterasu, la dea del sole, si è chiusa in una grotta. / È buio dappertutto.',
+'Gli dèi si radunano nel letto asciutto di un fiume. / Sono otto milioni, e nessuno sa che cosa fare.',
+'Fanno cantare i galli, come se fosse l\'alba. / Niente.',
+'Allora Uzume rovescia un tino davanti alla grotta, / ci sale sopra e comincia a battere i piedi.',
+'Don, don, doko, don! / Balla come se il sole la stesse già guardando.',
+'Otto milioni di dèi scoppiano a ridere.',
+'«Perché ridono, se è buio?» pensa Amaterasu. / E sposta la roccia, appena un dito.',
+'Un filo di luce.',
+'Il più forte degli dèi afferra la roccia e la spalanca. / Il mondo torna a colori.',
+'Da allora, quando batti un tamburo, stai chiamando il sole.']},
+tanuki:{v:'È una delle «sette meraviglie» di Honjo, un quartiere della vecchia Tōkyō. Si raccontava che quella musica si allontanasse a ogni passo, e che all\'alba ci si ritrovasse in un posto sconosciuto. I tanuki sono i cani procione, che nelle storie giapponesi ne combinano di tutti i colori.',
+ n:'Tanuki bayashi',j:'狸囃子',d:'I tamburi che scappano',r:[
+'Edo, quartiere di Honjo, notte fonda. / Da qualche parte, un tamburo.',
+'Pon, poko, pon. / Una festa, a quest\'ora? Un uomo esce di casa e va a vedere.',
+'Viene da destra. No, da sinistra. / Più vicino. No, più lontano.',
+'Affretta il passo. Il tamburo pure. / Corre. Il tamburo corre più di lui.',
+'Ed ecco un\'orchestra intera, proprio dietro l\'angolo! / Saranno i tanuki, che suonano battendosi la pancia.',
+'Gira l\'angolo. / Nessuno.',
+'Di là dal ponte, piano piano, ricomincia. / Sembra quasi che ridano.',
+'Li insegue tutta la notte, da un ponte all\'altro.',
+'Poi schiarisce, e la musica se ne va. / L\'uomo si guarda intorno. In quel posto non era mai stato.']},
+kodama:{v:'I kodama sono gli spiriti che abitano gli alberi più vecchi, e tagliarne uno porta sfortuna. La stessa parola, in giapponese, vuol dire anche «eco». Gli alberi sacri si riconoscono dalla corda di paglia intorno al tronco.',
+ n:'Kodama',j:'木霊',d:'La voce dell\'albero',r:[
+'Un boscaiolo entra nel bosco prima di tutti, / quando c\'è ancora la nebbia.',
+'«C\'è qualcuno?» chiama, per farsi compagnia. / E qualcuno, piano, risponde.',
+'La voce viene da un albero di mille anni. / Per abbracciarlo ci vorrebbero dieci uomini.',
+'Con quel legno si costruisce un villaggio intero. / L\'uomo alza l\'ascia. Un colpo. Un altro. / Il bosco trema.',
+'Poi, silenzio.',
+'«Scusa» dice al tronco, e ci appoggia la fronte. / «…scusa» risponde l\'albero.',
+'E tutto il bosco, una foglia dopo l\'altra, comincia a cantare.',
+'Prima di andarsene lega una corda di paglia intorno al tronco: / vuol dire che lì abita qualcuno.']}/* fine duetti */};
 
 for(const l of [...TK.filter(t=>t.u),...CON,...SOLI])Object.assign(l,TALE[l.i]);
 for(const x of INS){const l=CON.find(c=>c.i===x[0]);if(l)x[2]=l.d}
