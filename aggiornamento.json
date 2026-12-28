@@ -10,17 +10,17 @@
   "Adattata alle versioni più recenti di Android"
  ],
  "contenuti": {
-  "code": 23,
-  "name": "3.6",
+  "code": 24,
+  "name": "3.7",
   "notes": [
-   "Pagina nuova «Note e segni», in Allenati e nel Profilo: che cosa vogliono dire colori, forme e parole, per l'handpan e per il taiko. Tocchi un segno e lo senti",
-   "«Come si legge»: un esempio che scorre, spiegato passo per passo",
-   "Handpan: le note hanno il colore della mano dalla loro parte. Prima una su tre ti faceva incrociare le braccia, adesso succede solo dove serve",
-   "Una frase che torna si suona sempre con le stesse mani"
+   "Le 11 storie giapponesi per handpan solo si imparano in tre versioni: facile, media e completa. Scegli quale nella pagina della storia, o dal pulsante Versione mentre suoni",
+   "Facile è la melodia, una nota alla volta, con pochi bassi. Media mette insieme melodia e bassi, senza corse. Il racconto e le battute sono gli stessi",
+   "In «Tutti i brani», se scegli Facili o Medi trovi anche le storie in quella versione",
+   "«Ascolta tutti» segue l'ordine in cui vedi i brani"
   ],
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?a809173d1f9eaf63",
-  "sha256": "a809173d1f9eaf63232ed55e2e1ebc3f2b07e7071158ef4e7aa8d030505a9940",
-  "firma": "JCeallGaEYEdP7L+kljCVnVDIvE0Y6m+GIMJWk8lpAu4aRTA/ue+mNPQyHB/0+ISExdNVqq1jd1McxRusdIPVizcDaqdTVrqx791ARGFadPVvFq30DNQIwYRi9TySP6LpVLJD8frWdfoOvHZLqd5f232ADu4dd52/Vwz7JgmJPu239/hbwdzv99ofeLPUm79K5loOWBo0kIFN2/rJuTm//NAcm6xQSHEbgBufGEyX9fGiDjIy8VmnCooVlA5LX3yvm+rPxK0IequL7PzH1mahGa+R+C6EPWovKB3CkRhf7yVeQmJAXHOLFsC+Fr9Tu1zA6XjaX2AuD0h28b7O8SLnw==",
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?de1c0b06c9c760ae",
+  "sha256": "de1c0b06c9c760ae3c6f8e8ec814adf7f5f76ccf06efcbdb0d40fe88bc1313fd",
+  "firma": "aMSH6FtyxW5VLsoeCwy02N2NXR8zBgctmlqPrVJo9wp5mQZINqtEF7WGzxBJwGQT9RqhWSUIX/wuHJ7bTM6p68h2iHi5TWEvXjEL9IZA5LwQB7O1qdwtMbsJ7XNGkpQQIaiyt3fYEnipacJsOMLz7zGpqZqNB9dCca7JzzTnzIU6q2JcUkbV0EF19FN7n7dHipBZUWtE9VW7J4jHlQfM1GZr8jtgX56VjlkRGHLNmUXqwPlg+h30pOCJGT2YK+NU/1qlWcNbhcKFAyh7AxPxLgL4VTKOUoIAvJFKaf1iwNpMzEi5BA8OPBv1l0p8D3p768iR8WeYny8epAsZh6DDvA==",
   "guscio": 22
  }
 }
