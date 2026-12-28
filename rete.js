@@ -63,7 +63,7 @@ class Stanza{
  msg(k,code,m,ret){if(this.gone)return;
   if(this.host&&!this.code){if(k==='s'&&code===this.cand&&m.st&&m.st!=='end'&&Math.abs(clock()-m.t)<36e5*3&&m.id!==this.id)this.busy=true;return}
   if(code!==this.code)return;
-  if(k==='s'&&!this.host){if(m.st==='end'&&this.st&&m.id===this.st.id){this.bye='La stanza è stata chiusa';return UI.room&&UI.room()}if(!Array.isArray(m.p)||!okBase(m.song)||typeof m.id!=='string')return;if(ret&&m.st!=='end'&&Date.now()-m.t>36e5*3)return;if(this.st&&m.id===this.st.id&&m.rev<=this.st.rev)return;
+  if(k==='s'&&!this.host){if(m.st==='end'&&this.st&&m.id===this.st.id){this.bye='La stanza è stata chiusa';return UI.room&&UI.room()}if(!Array.isArray(m.p)||!/^[kz]:\w+$/.test(m.song)||typeof m.id!=='string')return;/* un brano che questo telefono non ha ancora: la pagina chiede di aggiornare */if(ret&&m.st!=='end'&&Date.now()-m.t>36e5*3)return;if(this.st&&m.id===this.st.id&&m.rev<=this.st.rev)return;
    m.p=m.p.filter(x=>Array.isArray(x)&&typeof x[0]==='string').slice(0,24).map(x=>[x[0],String(x[1]||'').slice(0,16),/^[HNSOGQ]$/.test(x[2])?x[2]:'']);m.hn=String(m.hn||'').slice(0,16);m.sp=Math.max(30,Math.min(120,+m.sp||80));m.k=Math.max(0,m.k|0);m.at=+m.at||0;m.pos=+m.pos||0;
    const first=!this.st||this.st.id!==m.id;this.st=m;this.S=m;this.seen=clock();const mine=m.p.find(x=>x[0]===this.me);if(mine)this.part=mine[2];if(first){this.rtt=1e9;this.pinged=0;this.join()}if(this.ok)this.apply();UI.room&&UI.room();return}
   if(k==='a'&&this.host&&typeof m.u==='string'&&m.u!==this.me&&m.u.length<20){if(m.k==='x'){if(this.ps[m.u]){delete this.ps[m.u];this.send();UI.room&&UI.room()}return}

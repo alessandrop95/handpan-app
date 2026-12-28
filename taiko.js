@@ -56,7 +56,7 @@ function dhands(ev,L){let u=9;for(let i=1;i<ev.length;i++)u=Math.min(u,ev[i].t-e
  for(const p in by)by[p].forEach(([t,q],i,a)=>{const g=(i<a.length-1?a[i+1][0]:t+4)-t,b=i?t-a[i-1][0]:9,s=g<=sh+1e-6,l=q.h==='L'&&b<=sh+1e-6,k=q.n[2];q.y=k==='D'?p==='S'?l?'ke':s?'te':'ten':l?s?'ko':'kon':s?'do':'don':k==='d'?q.h==='L'?'ku':'tsu':l?'ra':'ka'});return ev}
 const SAY=q=>q.n[2]==='D'?/^(don|ten|kon)$/.test(q.y)?q.y.toUpperCase():q.y:q.n[2]==='K'?q.y.toUpperCase():q.y;
 // le parti che suona l'app
-const mkAcc=L=>(L.acc||[]).flatMap(a=>{let e,g;if(a.p==='H'){const l=songOf(L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{e=dhands(expand({...L,s:a.s,f:a.f}).ev,L);g=(L.z?{S:.46,N:.72,O:.7,G:L.all==='HG'?1:.88}:{S:.6,N:.85,O:.85,G:.95})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
+const mkAcc=L=>(L.acc||[]).flatMap(a=>{let e,g;if(a.p==='H'){const l=songOf(L.zp||L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{e=dhands(expand({...L,s:a.s,f:a.f}).ev,L);g=(L.z?{S:.46,N:.72,O:.7,G:L.all==='HG'?1:.88}:{S:.6,N:.85,O:.85,G:.95})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
 
 // ---- tamburi disegnati. Uno solo riempie la scena; più di uno si dispongono come davanti a chi suona
 const SPOT={1:[[0,0,240]],2:[[52,48,186],[-142,-134,106]],3:[[0,88,162],[152,-136,106],[-156,-138,94]],4:[[0,-126,130],[0,130,128],[178,2,84],[-178,2,78]]};
