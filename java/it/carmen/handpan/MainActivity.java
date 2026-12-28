@@ -40,7 +40,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
-import java.security.MessageDigest;
 import java.text.DateFormat;
 import java.util.Date;
 import java.util.HashMap;
@@ -48,21 +47,28 @@ import java.util.Locale;
 import java.util.Map;
 import org.json.JSONObject;
 
-/** Contenitore dell'app: schermate in assets/, qui microfono, tasto indietro, file e aggiornamenti. */
+/** Contenitore dell'app: schermate in assets/, qui microfono, tasto indietro, file e aggiornamenti. Non scarica e non installa programmi. */
 public class MainActivity extends Activity {
-    /** Descrive l'ultima versione: {code, name, url, sha256, notes[]}. */
-    static final String UPDATES = "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/aggiornamento.json";
+    /** Descrive l'ultima versione. Alle schermate interessa "contenuti": {code, name, notes[], url, sha256, firma, guscio}. */
+    static final String UPDATES = "https://alessandrop95.github.io/handpan-app/app/aggiornamento.json";
+    /** Parte pubblica della chiave che firma l'APK: con la stessa chiave si firmano le schermate nuove (vedi Contenuti). */
+    static final String CHIAVE = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAkelz0eR9PdB6ch+9desDNsIcIkGaKR+b6Uyb+Z0BjgC6XE9AYvNZe/Al"
+            + "zmzGDjvq3YFCJLrFU6+QDC2ov/pdAfzNd6BO61ZpNggSfjaiyhdj6KhAkAJLjCLbgy6rrNSRYTs6Npvb/xOtggRvtUSDSAG9QMBL"
+            + "1RK3lDG8DqrGYW0gg3YMYCUcXXST8yuuCdkNTiTmzHWDfAl0ucV438ysWLhAbj2zD0MrPAtCA9bPItv4JqUDBQ7lSqzmb0c8j9HP"
+            + "BE+l3mSREb8cRtYioQnUH4KlXF1yS273JlxazT8t22no1165RprX8Zha0o8yPyDu/71kG+eFRBXhwS/yfIUUMQIDAQAB";
     static final String HOME = "https://appassets.androidplatform.net/";
     static final int IMMERSA = View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY;
-    int barre;
-    boolean immersa;
-    static final int REQ_MIC = 1, REQ_SAVE = 2, REQ_OPEN = 3, REQ_SOURCES = 4;
+    private boolean sopraChiaro, sottoChiaro, immersa;
+    static final int REQ_MIC = 1, REQ_SAVE = 2, REQ_OPEN = 3;
 
     private WebView web;
     private PermissionRequest micRequest;
     private volatile boolean busy;
 
     private FrameLayout casa;
+    private final Fondo fondo = new Fondo();
+    private Contenuti contenuti;
+    private int guscio = 1;
     private boolean visibile, spenta, fermata;
     private final Handler dopo = new Handler(Looper.getMainLooper());
     private final Risveglio risveglio = new Risveglio(new Risveglio.Casa() {
@@ -105,9 +111,20 @@ public class MainActivity extends Activity {
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
         try { ((AudioManager) getSystemService(AUDIO_SERVICE)).registerAudioDeviceCallback(uscite, dopo); } catch (RuntimeException ignored) { }
+        String nome = "1.0";
+        try {
+            PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0);
+            guscio = p.versionCode;
+            nome = p.versionName;
+        } catch (Exception ignored) { }
+        contenuti = new Contenuti(new File(getNoBackupFilesDir(), "contenuti"), guscio, nome, Base64.decode(CHIAVE, Base64.DEFAULT));
+        File[] resti = getCacheDir().listFiles(); // scaricamenti interrotti; il file da salvare può servire ancora
+        if (resti != null) for (File f : resti) if (f.isFile() && !f.equals(temp())) f.delete();
         casa = new FrameLayout(this);
-        casa.setBackgroundColor(Color.rgb(20, 25, 28));
+        casa.setBackground(fondo);
         setContentView(casa);
+        if (Build.VERSION.SDK_INT >= 35) Bordi.prepara(this, casa, fondo);
+        if (Build.VERSION.SDK_INT >= 33) Indietro.ascolta(this);
         apri(state != null ? "" : null);
     }
 
@@ -121,11 +138,12 @@ public class MainActivity extends Activity {
             getSharedPreferences("app", 0).edit().putString("diario", DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT, Locale.ITALY).format(new Date()) + ", " + motivo).apply();
         }
         chiudi();
+        contenuti.scegli();
         micRequest = null;
         spenta = false;
         immersa = false;
         web = new WebView(this);
-        web.setBackgroundColor(Color.rgb(20, 25, 28));
+        web.setBackgroundColor(Fondo.COLORE);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         web.setVerticalScrollBarEnabled(false);
         web.setHapticFeedbackEnabled(true);
@@ -145,10 +163,21 @@ public class MainActivity extends Activity {
         s.setTextZoom(Math.min(125, Math.round(getResources().getConfiguration().fontScale * 100)));
         web.addJavascriptInterface(new Bridge(), "Native");
         web.setWebViewClient(new Client());
-        web.setWebChromeClient(new Chrome());
+        web.setWebChromeClient(new Microfono());
         casa.addView(web, pieno());
         web.requestFocus();
         web.loadUrl(HOME + "index.html" + (motivo != null ? "#ritorno" : ""));
+        if (!contenuti.inProva()) return;
+        // schermate appena aggiornate: se in 20 secondi non partono si torna a quelle di prima
+        final WebView questa = web;
+        dopo.postDelayed(new Runnable() {
+            @Override public void run() {
+                if (web != questa || !visibile || !contenuti.inProva()) return;
+                contenuti.scarta();
+                web.clearCache(true);
+                apri("aggiornamento annullato");
+            }
+        }, 20000);
     }
 
     void chiudi() {
@@ -186,7 +215,18 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean si) {
         super.onWindowFocusChanged(si);
-        if (si && immersa) getWindow().getDecorView().setSystemUiVisibility(barre | IMMERSA);
+        if (si && immersa) barre();
+    }
+
+    /** Icone chiare o scure sulle barre di Android, e barre nascoste quando si suona a tutto schermo. */
+    void barre() {
+        if (Build.VERSION.SDK_INT >= 35) {
+            Bordi.barre(this, sopraChiaro, sottoChiaro, immersa);
+            return;
+        }
+        int f = sopraChiaro ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
+        if (Build.VERSION.SDK_INT >= 26 && sottoChiaro) f |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+        getWindow().getDecorView().setSystemUiVisibility(f | (immersa ? IMMERSA : 0));
     }
 
     @Override protected void onDestroy() {
@@ -240,7 +280,9 @@ public class MainActivity extends Activity {
             String p = u.getPath() == null ? "" : u.getPath().replaceFirst("^/+", "");
             if (p.isEmpty()) p = "index.html";
             try {
-                return new WebResourceResponse(mime(p), p.endsWith(".woff2") || p.endsWith(".webp") || p.endsWith(".ogg") ? null : "utf-8", getAssets().open(p));
+                InputStream in = contenuti.apri(p);
+                String m = mime(p);
+                return new WebResourceResponse(m, m.startsWith("text/") || m.endsWith("json") || m.endsWith("xml") ? "utf-8" : null, in != null ? in : getAssets().open(p));
             } catch (IOException e) {
                 WebResourceResponse no = new WebResourceResponse("text/plain", "utf-8", new ByteArrayInputStream(new byte[0]));
                 no.setStatusCodeAndReasonPhrase(404, "Not Found");
@@ -263,12 +305,19 @@ public class MainActivity extends Activity {
             if (p.endsWith(".woff2")) return "font/woff2";
             if (p.endsWith(".webp")) return "image/webp";
             if (p.endsWith(".ogg")) return "audio/ogg";
+            if (p.endsWith(".json")) return "application/json";
+            if (p.endsWith(".svg")) return "image/svg+xml";
+            if (p.endsWith(".png")) return "image/png";
+            if (p.endsWith(".jpg")) return "image/jpeg";
+            if (p.endsWith(".mp3")) return "audio/mpeg";
+            if (p.endsWith(".flac")) return "audio/flac";
+            if (p.endsWith(".wasm")) return "application/wasm";
             return "text/plain";
         }
     }
 
     // ---- microfono
-    class Chrome extends WebChromeClient {
+    class Microfono extends WebChromeClient {
         @Override public void onPermissionRequest(final PermissionRequest r) {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
@@ -297,15 +346,9 @@ public class MainActivity extends Activity {
 
     // ---- funzioni richiamabili dalle schermate
     class Bridge {
+        /** code e name: le schermate in uso. guscio: la parte Android, che cambia solo installando un APK nuovo. */
         @JavascriptInterface public String info() {
-            int code = 1;
-            String name = "1.0";
-            try {
-                PackageInfo p = getPackageManager().getPackageInfo(getPackageName(), 0);
-                code = p.versionCode;
-                name = p.versionName;
-            } catch (Exception ignored) { }
-            return "{\"code\":" + code + ",\"name\":" + JSONObject.quote(name) + ",\"sdk\":" + Build.VERSION.SDK_INT
+            return "{\"code\":" + contenuti.code() + ",\"name\":" + JSONObject.quote(contenuti.nome()) + ",\"guscio\":" + guscio + ",\"sdk\":" + Build.VERSION.SDK_INT
                     + ",\"dark\":" + dark(getResources().getConfiguration())
                     + ",\"fuori\":" + fuori()
                     + ",\"diario\":" + JSONObject.quote(getSharedPreferences("app", 0).getString("diario", ""))
@@ -342,30 +385,31 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
                     try {
-                        getWindow().setStatusBarColor(Color.parseColor(top));
-                        int f = topLight ? View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR : 0;
-                        if (Build.VERSION.SDK_INT >= 26) {
-                            getWindow().setNavigationBarColor(Color.parseColor(bottom));
-                            if (bottomLight) f |= 0x10; // SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+                        int a = Color.parseColor(top), b = Color.parseColor(bottom);
+                        fondo.colori(a, b);
+                        if (Build.VERSION.SDK_INT < 35) {
+                            getWindow().setStatusBarColor(a);
+                            if (Build.VERSION.SDK_INT >= 26) getWindow().setNavigationBarColor(b);
                         }
-                        barre = f;
-                        getWindow().getDecorView().setSystemUiVisibility(f | (immersa ? IMMERSA : 0));
+                        sopraChiaro = topLight;
+                        sottoChiaro = bottomLight;
+                        barre();
                     } catch (Exception ignored) { }
                 }
             });
         }
 
-        // file: le schermate li mandano a pezzi, poi l'utente sceglie dove salvarli
         /** Sul palco le barre di Android si nascondono: gli strumenti sono più grandi e un tocco vicino al bordo non esce dall'app. */
         @JavascriptInterface public void immerse(final boolean on) {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
                     immersa = on;
-                    getWindow().getDecorView().setSystemUiVisibility(barre | (on ? IMMERSA : 0));
+                    barre();
                 }
             });
         }
 
+        // file: le schermate li mandano a pezzi, poi l'utente sceglie dove salvarli
         @JavascriptInterface public void fileBegin() { temp().delete(); }
 
         @JavascriptInterface public void fileChunk(String b64) {
@@ -400,21 +444,29 @@ public class MainActivity extends Activity {
             }).start();
         }
 
-        @JavascriptInterface public void download(final String url, final String sha) {
+        /** Scarica e controlla le schermate nuove (json: la voce "contenuti"). Quando arriva "ready" la pagina le chiede con applica(). */
+        @JavascriptInterface public void prendi(final String json) {
             if (busy) return;
             busy = true;
             new Thread(new Runnable() {
                 @Override public void run() {
-                    try { doDownload(url, sha); } finally { busy = false; }
+                    try { doPrendi(json); } finally { busy = false; }
                 }
             }).start();
         }
 
-        @JavascriptInterface public void install() {
+        @JavascriptInterface public void applica() {
             runOnUiThread(new Runnable() {
-                @Override public void run() { doInstall(); }
+                @Override public void run() {
+                    if (isDestroyed()) return;
+                    if (web != null) web.clearCache(true);
+                    apri("");
+                }
             });
         }
+
+        /** La pagina è partita fino in fondo: se era in prova, da adesso è quella buona. */
+        @JavascriptInterface public void partita() { contenuti.buona(); }
     }
 
     File temp() { return new File(getCacheDir(), "esporta.tmp"); }
@@ -428,10 +480,6 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onActivityResult(final int req, int res, final Intent data) {
-        if (req == REQ_SOURCES) {
-            if (canInstall()) doInstall();
-            return;
-        }
         if (res != RESULT_OK || data == null || data.getData() == null) return;
         final Uri u = data.getData();
         new Thread(new Runnable() {
@@ -497,12 +545,15 @@ public class MainActivity extends Activity {
         }
     }
 
-    void doDownload(String url, String sha) {
-        File f = ApkProvider.file(this);
+    /** Solo file per la pagina (testi, suoni, immagini), firmati: l'app non scarica e non installa programmi. */
+    void doPrendi(String json) {
+        File f = new File(getCacheDir(), "contenuti.tmp");
         try {
+            JSONObject j = new JSONObject(json);
+            String url = j.getString("url"), sha = j.getString("sha256");
             if (!url.startsWith("https://")) throw new IOException("indirizzo non sicuro");
             HttpURLConnection c = connect(url);
-            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            c.setRequestProperty("Accept-Encoding", "identity"); // così si conosce la grandezza e la barra avanza
             try {
                 if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
                 long total = c.getContentLength(), done = 0, last = 0;
@@ -513,8 +564,7 @@ public class MainActivity extends Activity {
                     int n;
                     while ((n = in.read(b)) > 0) {
                         o.write(b, 0, n);
-                        md.update(b, 0, n);
-                        done += n;
+                        if ((done += n) > Contenuti.MASSIMO) throw new IOException("troppo grande");
                         if (total > 0 && System.currentTimeMillis() - last > 80) {
                             last = System.currentTimeMillis();
                             send("progress", "{\"p\":" + (done / (double) total) + "}");
@@ -522,41 +572,17 @@ public class MainActivity extends Activity {
                     }
                 } finally { o.close(); in.close(); }
             } finally { c.disconnect(); }
-            StringBuilder hex = new StringBuilder();
-            for (byte x : md.digest()) hex.append(String.format("%02x", x & 0xff));
-            if (!hex.toString().equalsIgnoreCase(sha)) {
-                f.delete();
+            if (!Contenuti.impronta(f).equalsIgnoreCase(sha)) {
                 fail("Il file scaricato non è integro. Riprova.");
                 return;
             }
+            contenuti.installa(f, j.getInt("code"), j.getString("name"), sha, Base64.decode(j.getString("firma"), Base64.DEFAULT));
             send("progress", "{\"p\":1}");
             send("ready", "{}");
         } catch (Exception e) {
+            fail("Aggiornamento non riuscito. Controlla la connessione e riprova.");
+        } finally {
             f.delete();
-            fail("Download interrotto. Controlla la connessione e riprova.");
-        }
-    }
-
-    boolean canInstall() {
-        if (Build.VERSION.SDK_INT < 26) return true;
-        try {
-            return (Boolean) PackageManager.class.getMethod("canRequestPackageInstalls").invoke(getPackageManager());
-        } catch (Exception e) { return true; }
-    }
-
-    void doInstall() {
-        if (!ApkProvider.file(this).exists()) { fail("Scarica di nuovo l'aggiornamento."); return; }
-        try {
-            if (!canInstall()) {
-                send("needperm", "{}");
-                startActivityForResult(new Intent("android.settings.MANAGE_UNKNOWN_APP_SOURCES", Uri.parse("package:" + getPackageName())), REQ_SOURCES);
-                return;
-            }
-            startActivity(new Intent(Intent.ACTION_VIEW)
-                    .setDataAndType(ApkProvider.URI, "application/vnd.android.package-archive")
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK));
-        } catch (Exception e) {
-            fail("Android non ha aperto l'installazione.");
         }
     }
 }

@@ -34,7 +34,11 @@ tutti=sorted(f for f in os.listdir(OUT) if os.path.isfile(OUT+'/'+f) and not f.s
 SU={f:h(OUT+'/'+f) for f in tutti if f.endswith(('.ogg','.flac'))};FI={f:h(OUT+'/'+f) for f in tutti if f not in SU and not f.startswith(('licenza','anteprima','sw.js','versione'))}
 V=hashlib.sha256(json.dumps([FI,SU,CODE,open(W+'/sw.js').read()]).encode()).hexdigest()[:12]
 open(OUT+'/sw.js','w',encoding='utf8').write(open(W+'/sw.js',encoding='utf8').read().replace('__V__',V).replace('__FILE__',json.dumps(FI)).replace('__SUONI__',json.dumps(SU)))
-u=json.load(open(Q+'/aggiornamento.json',encoding='utf8'));json.dump({'code':CODE,'name':NAME,'notes':u['notes'] if u['code']==CODE else []},open(OUT+'/versione.json','w',encoding='utf8'),ensure_ascii=False)
+u=json.load(open(Q+'/aggiornamento.json',encoding='utf8'))['contenuti'];json.dump({'code':CODE,'name':NAME,'notes':u['notes'] if u['code']==CODE else []},open(OUT+'/versione.json','w',encoding='utf8'),ensure_ascii=False)
 open(OUT+'/.nojekyll','w').close()
+# cartella app/: da qui l'app Android prende le schermate nuove, firmate (pacchetto.py)
+if os.path.exists(Q+'/contenuti.zip') and u['code']==CODE:
+    os.makedirs(OUT+'/app',exist_ok=True)
+    for f in('contenuti.zip','aggiornamento.json'):shutil.copy(Q+'/'+f,OUT+'/app/'+f)
 P=lambda d:sum(os.path.getsize(OUT+'/'+f) for f in d)/1e6
 print(f'Ensō {NAME} ({CODE}) sul web, impronta {V}: {len(FI)} file, {P(FI):.2f} MB; suoni ogg {P([f for f in SU if f.endswith("ogg")]):.2f} MB, flac {P([f for f in SU if f.endswith("flac")]):.2f} MB')

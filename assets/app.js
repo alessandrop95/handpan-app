@@ -204,16 +204,17 @@ R.copia=()=>`<div class="w">${top1('Copia di sicurezza')}<p class="sub">Un solo 
 const sw=(k,b,s)=>`<button class="opt sw" data-act="sw" data-v="${k}" aria-pressed="${!!S[k]}"><span><b>${b}</b><small>${s}</small></span><em></em></button>`;
 
 // ---- aggiornamenti
-let ust='';// '', cerca, nuova, scarica, pronta, uguale, errore
+// Nell'APK arrivano come file firmati (contenuti) che prendono il posto di quelli dentro l'app: non c'è niente da installare.
+// Solo se cambia la parte Android (guscio) serve un APK nuovo, e in quel caso lo scarica il browser (fuori).
+let ust='';// '', cerca, scarica
 let umsg='',pc=0;
 function ubox(){const b=$('ubox');if(!b)return;const btn=(a,t)=>`<div class="acts"><button class="btn" data-act="${a}">${t}</button></div>`;
- b.innerHTML=ust==='cerca'?'<div class="acts"><button class="btn" disabled>Cerco…</button></div>':ust==='scarica'?`<div class="prog"><i id="pr" style="transform:scaleX(${pc})"></i></div><p class="sub" id="pt">Scarico la versione ${esc(upd.name)}</p>`:ust==='pronta'?`<p style="margin-top:14px">Scaricata. Android ti chiede conferma: tocca "Aggiorna". I tuoi brani e i progressi restano.</p>${btn('uinst','Installa')}`:upd?`<h2>Versione ${esc(upd.name)}</h2>${upd.notes?.length?`<ul class="news">${upd.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}${umsg?`<p style="margin-top:12px">${esc(umsg)}</p>`:''}${btn('uget',WEB?'Aggiorna':'Scarica e installa')}`:`<p style="margin-top:14px" class="sub">${esc(umsg||'Tocca per controllare se ce n\'è una più recente.')}</p>${btn('ucheck','Cerca aggiornamenti')}`}
+ b.innerHTML=ust==='cerca'?'<div class="acts"><button class="btn" disabled>Cerco…</button></div>':ust==='scarica'?`<div class="prog"><i id="pr" style="transform:scaleX(${pc})"></i></div><p class="sub" id="pt">Scarico la versione ${esc(upd.name)}</p>`:upd?`<h2>Versione ${esc(upd.name)}</h2>${upd.notes?.length?`<ul class="news">${upd.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}${upd.fuori?'<p style="margin-top:12px">Questa volta cambia anche la parte Android: il telefono scarica il file e ti chiede di installarlo. Brani e progressi restano.</p>':''}${umsg?`<p style="margin-top:12px">${esc(umsg)}</p>`:''}${btn('uget',upd.fuori?'Scarica':'Aggiorna')}`:`<p style="margin-top:14px" class="sub">${esc(umsg||'Tocca per controllare se ce n\'è una più recente.')}</p>${btn('ucheck','Cerca aggiornamenti')}`}
 function ucheck(q){if(!N){umsg='Disponibile solo nell\'app installata.';ubox();return}if(!q){ust='cerca';ubox()}S.lastu=Date.now();put('hp-u',S.lastu);N.check()}
 window.onNative=(k,d)=>{
- if(k==='update'){ust='';if(d.err){umsg=d.err==='none'?'Il canale degli aggiornamenti non è ancora attivo.':'Non riesco a controllare: verifica la connessione e riprova.'}else if(d.code>INFO.code){upd=d;umsg='';navDot()}else{upd=null;umsg='Hai già la versione più recente.'}ubox();if(upd&&stack.length===1&&!$('intro').classList.contains('on')&&!body.classList.contains('open'))render()}
+ if(k==='update'){ust='';if(d.err){umsg=d.err==='none'?'Il canale degli aggiornamenti non è ancora attivo.':'Non riesco a controllare: verifica la connessione e riprova.'}else if((WEB?d:d.contenuti||d).code>INFO.code){const c=WEB?d:d.contenuti||d;upd=WEB||c.guscio<=INFO.guscio?c:{...c,fuori:d.url};umsg='';navDot()}else{upd=null;umsg='Hai già la versione più recente.'}ubox();if(upd&&stack.length===1&&!$('intro').classList.contains('on')&&!body.classList.contains('open'))render()}
  if(k==='progress'){pc=d.p;const e=$('pr');if(e)e.style.transform=`scaleX(${pc})`}
- if(k==='ready'){ust='pronta';ubox();N.install()}
- if(k==='needperm'){toast('Consenti a Ensō di installare app, poi torna qui e tocca Installa')}
+ if(k==='ready'){segna();N.applica()}
  if(k==='fail'){ust='';umsg=d.msg;ubox()}
  if(k==='saved')toast(d.ok?'File salvato':'Non salvato');
  if(k==='uscita'){INFO.fuori=d.fuori;tamMode()}
@@ -366,7 +367,7 @@ const ACT={
  unmute:()=>{unmute();save();refresh();toast('Note riattivate')},
  sw:(d,e,b)=>{S[d.v]=S[d.v]?0:1;b.setAttribute('aria-pressed',!!S[d.v]);if(d.v==='met')autoMet=0;if(d.v==='rf'&&RM&&!body.classList.contains('open')){save();return}if(d.v==='up'&&S.up)setLoop(1);if(d.v==='mute'){if(S.mute){if(!S.met)S.met=autoMet=1}else unmute();const m=$('sbody').querySelector('[data-v=met]');m&&m.setAttribute('aria-pressed',!!S.met)}save();theme();if(body.classList.contains('open'))refresh()},
  goal:()=>sheet(`<h2>Quanto vuoi suonare ogni giorno?</h2>${[5,10,15,20,30].map(v=>`<button class="opt" data-act="setgoal" data-v="${v}" aria-pressed="${S.goal===v}"><b>${v} minuti</b>${ic('ok')}</button>`).join('')}`),setgoal:d=>{S.goal=+d.v;save();closeSheet();render()},
- ucheck:()=>ucheck(),uget:()=>{ust='scarica';pc=0;ubox();N.download(upd.url,upd.sha256||'')},uinst:()=>N.install(),
+ ucheck:()=>ucheck(),uget:()=>{if(upd.fuori)return ACT.web({u:upd.fuori});ust='scarica';pc=0;ubox();put('hp-n',upd.name);WEB?N.download():N.prendi(JSON.stringify(upd))},
  export:()=>saveFile('handpan-copia-'+day()+'.json','application/json',new TextEncoder().encode(JSON.stringify({app:'handpan',v:1,S,P,A:PRESE}))),import:()=>N?N.fileOpen():toast('Disponibile solo nell\'app installata'),
  obnext:()=>{obi++;if(obi>2){S.seen=1;if(!S.area)S.area='h';save();const i=$('intro');delete i.dataset.ob;render();out1(i)}else ob()}};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){if(b.closest('#sheet')&&/^(task|open)$/.test(b.dataset.act))closeSheet();f(b.dataset,e,b)}});
@@ -377,7 +378,9 @@ $('track').addEventListener('click',e=>{if(room())return;const b=e.target.closes
  s.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;if(!scrub||!scrub.down){const dx=Math.abs(e.clientX-x0);if(dx<7||dx<Math.abs(e.clientY-y0))return;s.setPointerCapture(id);scrubOn(e.clientX)}scrubMove(e.clientX)});
  const end=e=>{if(e.pointerId!==id)return;id=null;scrubOff()};s.addEventListener('pointerup',end);s.addEventListener('pointercancel',end)}
 UI.seek=(p,n)=>{const w=$('when');if(p===null){w.classList.remove('on');return}w.innerHTML=`<b>${mmss(p/L.q*60)}</b> di ${mmss((B-A)/L.q*60)}<span>${esc(n)}</span>`;w.classList.add('on')};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)return wake();stop();micOff();if(free.on)ACT.metro();const o=body.classList.contains('open');if(o)micUI();const qui={t:Date.now(),st:stack.filter(x=>x[0]!=='sala'),id:o&&!room()?L.i:'',v:S.ver,s:S.speed};put('hp-r',qui);if(N&&N.remember)N.remember(JSON.stringify(qui));sleep()});
+// dove si trova l'utente: serve a riaprire la stessa schermata se Android chiude l'app, o dopo un aggiornamento
+const segna=()=>{const qui={t:Date.now(),st:stack.filter(x=>x[0]!=='sala'),id:body.classList.contains('open')&&!room()?L.i:'',v:S.ver,s:S.speed};put('hp-r',qui);if(N&&N.remember)N.remember(JSON.stringify(qui))};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return wake();stop();micOff();if(free.on)ACT.metro();if(body.classList.contains('open'))micUI();segna();sleep()});
 // il guscio Android chiede "ci sei?": si risponde solo dopo aver disegnato due fotogrammi
 window.awake=()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{if(N&&N.awake)N.awake()}));
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change',()=>theme());
@@ -399,4 +402,7 @@ function again(){let r=null;if(location.hash==='#ritorno'&&(S.seen||S.area&&S.ar
 // si avvia per ultimo, quando ci sono anche le altre aree
 function boot(){areaLook();buildNav();stack=[[root()]];theme();render();requestAnimationFrame(frame);
  if(!again()){const i=$('intro');i.classList.add('on');i.innerHTML=logo();const via=()=>{if(!S.area)scelta();else if(S.area==='h'&&!S.seen)ob();else out1(i)};setTimeout(()=>WEB?benvenuto(via):via(),still()?350:1900)}
- if(N&&S.auto&&Date.now()-(read('hp-u',0)||0)>72e6)setTimeout(()=>ucheck(1),2500)}
+ if(read('hp-n','')===INFO.name)setTimeout(()=>toast('Ensō è aggiornata alla versione '+INFO.name),still()?600:900);put('hp-n','');
+ if(N&&S.auto&&Date.now()-(read('hp-u',0)||0)>72e6)setTimeout(()=>ucheck(1),2500);
+ // partita fino in fondo: il guscio Android tiene le schermate nuove solo dopo questo segnale
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{if(N&&N.partita)N.partita()}))}
