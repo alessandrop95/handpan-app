@@ -80,7 +80,7 @@ issun:{t:'Sette tempi: due, due, tre. In «Cresci, cresci!» il tema è lo stess
 'Li portò a casa sul fiume, in una barca vera. / Sua madre teneva in mano una ciotola da riso: quella.',
 'Fu un uomo giusto, dicono, e non calpestò mai nessuno.',
 'La ciotola è ancora lì, sul davanzale. Con la sua bacchetta.']},
-tsuru:{t:'Il telaio fa ton, kara, kara, ri: una nota, due tak, una nota. La melodia ci passa sopra, lenta. Nella neve non avere fretta.',
+tsuru:{t:'Il telaio fa ton, kara, kara: una nota e due tak. La melodia ci passa sopra, lenta. Nella neve non avere fretta.',
  n:'Tsuru no ongaeshi',j:'鶴の恩返し',d:'La gru riconoscente',r:[
 'Nevicava da giorni. / Un uomo povero tornava dal mercato senza aver venduto la legna.',
 'Un grido. Una gru bianca, la zampa in una trappola. / Lui la liberò, e lei salì nel cielo.',
@@ -108,7 +108,7 @@ kaguya:{t:'Cinque tempi larghi, tre più due. Nella «Veste di piume» la melodi
 '«Avrei voluto restare con voi» disse ai due vecchi. / «Nelle notti chiare, guardate in su.»',
 'Le posarono sulle spalle la veste di piume. / Chi la indossa dimentica ogni pena. / E ogni nome.',
 'Aveva lasciato all\'imperatore l\'elisir dell\'immortalità. «Senza di lei, a che serve?» / Lo fece bruciare sul monte più alto, il Fuji. Il fumo, dicono, sale ancora.']},
-hoichi:{t:'Le frecce sono veloci ma comode: le mani si alternano sempre. Nel «Sutra» ogni battuta aggiunge note, e alla fine restano due buchi: le orecchie.',
+hoichi:{t:'Nelle frecce le mani si alternano quasi sempre: restano comode anche veloci. Nel «Sutra» ogni battuta aggiunge note, e alla fine restano due buchi: le orecchie.',
  n:'Mimi-nashi Hōichi',j:'耳なし芳一',d:'Hōichi senza orecchie',r:[
 'In un tempio sul mare viveva un suonatore di biwa, il liuto dei cantastorie. Era cieco, e si chiamava Hōichi.',
 'Una notte, passi d\'armatura nel giardino. «Hōichi! Il mio signore vuole ascoltarti.»',
@@ -127,7 +127,7 @@ hoichi:{t:'Le frecce sono veloci ma comode: le mani si alternano sempre. Nel «S
 'Lui cantava sempre la stessa battaglia, / e alla fine lasciava un silenzio per chi non c\'era più.',
 'Lo chiamarono Mimi-nashi Hōichi, Hōichi senza orecchie. / Dicono che nessuno, dopo di lui, abbia più suonato così.',
 'Certe notti, sulla spiaggia, si sente ancora una corda di biwa.']},
-urashima:{t:'Il canto del pescatore torna identico nel ritmo, ma alla fine Sol e Do diventano Fa, Mi e Si bemolle: il mare è lo stesso, il mondo no.',
+urashima:{t:'Il canto del pescatore torna quasi uguale, ma alla fine Sol e Do diventano Fa, Mi e Si bemolle: il mare è lo stesso, il mondo no.',
  n:'Urashima Tarō',j:'浦島太郎',d:'Il pescatore e il palazzo sotto il mare',r:[
 'Urashima Tarō faceva il pescatore, come suo padre, davanti a un mare sempre uguale.',
 'Cantava remando, e il mare gli teneva il tempo.',

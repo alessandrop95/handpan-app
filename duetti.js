@@ -209,4 +209,4 @@ CON.splice(CON.findIndex(l=>l.i==='cuore')+1,0,...DUE);INS.push(...DUE.map(l=>[l
 // Non compare negli elenchi: si sceglie dalla pagina del brano, dal lettore e nella stanza. fz: il brano da cui nasce, gr: 1 facile, 2 media
 const TIL=['','~','~~'],GEM={},pienoDi=i=>String(i||'').replace(/~+/,'');
 function gemello(k){const m=/^(\w+)(~~?)$/.exec(k||'');if(!m)return;if(GEM[k])return GEM[k];const g=m[2].length,l=[...SOLI,...CON].find(x=>x.i===m[1]),n=l&&(g===1?l.e:l.h),t=l&&(g===1?l.g:l.hg);
- if(n)return GEM[k]={...l,i:k,fz:l.i,gr:g,n:l.n+(g===1?', facile':', media'),l:g===1?l.le:l.lh,s:l.s.map((x,j)=>[x[0],n[j],t?{G:t[j]}:0,x[3]])}}
+ if(n)return GEM[k]={...l,i:k,fz:l.i,gr:g,n:l.n+(g===1?', facile':', media'),l:g===1?l.le:l.lh,s:l.s.map((x,j)=>[x[0],n[j]||x[1],t?{G:t[j]}:0,x[3]])}}

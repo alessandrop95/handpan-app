@@ -147,12 +147,13 @@ let PP=null;// handpan del lettore
 // WF porta i battiti scritti in battiti suonati, WI fa il contrario, cala è il volume. a-b: il tratto che rallenta, b: l'ultima nota
 let FI=null,RI=null,dz=0;const FM={};
 const curva=(x,k)=>((1+k*x)**(2/3)-1)/(k*2/3),WF=(f,u)=>!f||!f.r||u<=f.a?u:u>=f.b?f.a+f.r*f.m+u-f.b:f.a+f.r*curva((u-f.a)/f.r,f.k),WI=(f,v)=>!f||!f.r||v<=f.a?v:v>=f.a+f.r*f.m?f.b+v-f.a-f.r*f.m:f.a+f.r*((1+f.k*(v-f.a)/f.r*2/3)**1.5-1)/f.k,cala=(f,u)=>!f||f.g>=1||u<=f.va?1:u>=f.b?f.g:1-(1-f.g)*((u-f.va)/(f.b-f.va))**1.2,lunga=(f,u)=>f&&u>=f.b-1e-6?f.l:1;
-// si calcola sul brano completo, con tutte le parti: così è lo stesso per chi suona un'altra parte, la versione semplice o un altro telefono della stanza
-function finale(l){if(!l||l===tmp||l.jam||/[ej]/.test(l.c||''))return null;const tk=l.i.startsWith('k:'),k=tk?l.base:l.z?l.zp:pienoDi(l.i);if(!l.own&&FM[k])return FM[k];
- const r=tk?virt(k+':'+l.all):l.own?l:songOf(k)||l,p=!tk&&insOf(k),x=[r,...(p?[...p[1]].map(q=>({...r,...under(r,q)})):[])].map(expand),b=Math.max(...x.map(y=>y.ev.length?y.ev[y.ev.length-1].t:0)),T=x[0].len;if(b<=0)return null;
+// si calcola sul brano completo, con tutte le parti: così è lo stesso per chi suona un'altra parte, la versione semplice o un altro telefono della stanza.
+// Le versioni di un brano per handpan solo non si suonano in gruppo: ognuna rallenta fino alla propria ultima nota
+function finale(l){if(!l||l===tmp||l.jam||/[ej]/.test(l.c||''))return null;const tk=l.i.startsWith('k:'),k=tk?l.base:l.z?l.zp:pienoDi(l.i),q=!tk&&!l.z&&l.fz?l.i:k;if(!l.own&&FM[q])return FM[q];
+ const r=tk?virt(k+':'+l.all):l.own||q!==k?l:songOf(k)||l,p=!tk&&insOf(k),x=[r,...(p?[...p[1]].map(q=>({...r,...under(r,q)})):[])].map(expand),b=Math.max(...x.map(y=>y.ev.length?y.ev[y.ev.length-1].t:0)),T=x[0].len;if(b<=0)return null;
  // i brani composti da chi usa l'app restano come li ha scritti: se durano almeno 25 secondi si chiudono con un rallentando leggero
  const o=l.own?T*60/l.q<25?TIPO.n:{...TIPO.c,s:2.6,w:.72,g:.7}:{...TIPO[(FIN[k]||{}).t||(tk?'a':'c')],...FIN[k]},n=o.z?[...r.f.slice(-o.z)].reduce((s,c)=>s+parse(sects(r)[c.charCodeAt(0)-65][1]).reduce((a,z)=>a+z.d,0),0):0;let a=Math.max(b*.5,Math.round((b-o.s*l.q/60)/l.k)*l.k);if(o.w>=1||b-a<1)a=b;const c=o.w**3-1;
- const f={a,b,T,r:b-a,k:c,m:b>a?curva(1,c):1,va:o.z?T-n:Math.max(0,a-(b-a)*.4),g:o.g,l:o.l,coda:o.coda};if(!l.own)FM[k]=f;return f}
+ const f={a,b,T,r:b-a,k:c,m:b>a?curva(1,c):1,va:o.z?T-n:Math.max(0,a-(b-a)*.4),g:o.g,l:o.l,coda:o.coda};if(!l.own)FM[q]=f;return f}
 // vale solo quando si suona il brano fino in fondo: non nelle ripetizioni e non in una frase sola. Nella stanza solo se tutti i telefoni lo conoscono (dalla 3.4), altrimenti andrebbero fuori tempo
 const ritma=()=>{const r=room();RI=FI&&!S.loop&&!sel.on.length&&B>=FI.T-1e-6&&A<=FI.a&&(!r||r.st&&r.st.fi)?FI:null},pienoVol=()=>{clearTimeout(dz);dz=0;dyn(1)},pronto=()=>{clearTimeout(dz);dz=0;if(!all.some(e=>e.a))dyn(1)};
 const songLen=()=>secs(L)*L.q/60,total=()=>TL,whole=()=>!sel.on.length,rate=()=>L.q/60*S.speed/100,lbo=(a,x)=>{let l=0,h=a.length;while(l<h){const m=l+h>>1;a[m].t<x-1e-6?l=m+1:h=m}return l},lb=x=>lbo(ev,x),lbs=x=>lbo(sq,x);
