@@ -166,7 +166,7 @@ e:['D4|r2 a b|D4|r2 b a',
 'f A g2|f d c2|f A g e|f2 c2|f4'],
 g:['D---|--d-|D---|--d-','D---*7|D-DD','---D|---d|---D*2','D-D-*2|D-DD*2|DDD-*2|DDDD|D---','D-DD*3|DDD-|D-DD*2|DDDD|DDD-','--DD*2|-D-D|DDD-','d---|d-d-|dddd|DDDD','D-DD*6|DDDD|D-D-','D---|--d-|D---*3']},
 
-{i:'tanuki',n:'Tanuki bayashi',p:'G',m:'d',l:3,le:2,b:4,k:1,q:108,t:'«Pon, poko, pon»: un colpo lungo, due brevi, uno lungo. Le frasi solo contornate sono l\'eco: suonale pianissimo, come se venissero da un\'altra strada.',s:[
+{i:'tanuki',n:'Tanuki bayashi',p:'G',m:'d',l:3,le:2,b:4,k:1,q:108,t:'«Pon, poko, pon»: un colpo lungo, due brevi, uno lungo. Le frasi vuote, solo col bordo, sono l\'eco: suonale pianissimo, come se venissero da un\'altra strada.',s:[
 ['Una notte a Honjo','a\' c\' d\' c\'|r4|a\' c\' f\' d\'|r4',{G:'-|d-ddd---|-|d-ddd---'},.8],
 ['Pon, poko, pon','[cf] f.5 g.5 A r|[bg] g.5 f.5 c r|[ad] d.5 e.5 f r|[Dg] A.5 g.5 f r|[cA] A.5 g.5 A r|[bg] g.5 f.5 g r|f.5 g.5 f.5 e.5 d c|[cf] [cf] [cf] r',{G:'D-----DD*6|D-D-D-D-|D-D-D-DD'},.9],
 ['Di qua, di là','%.5 f g A g f1 x1|f\' g\' A\' g\' f\'1 r1|c d c b a1 x1|c\' d\' c\' b\' a\'1 r1|A g f g A1 x1|A\' g\' f\' g\' A\'1 r1|g f e d c1 x1|g\' f\' e\' d\' c\'1 r1',{G:'D-----DD|d-----dd|D-----DD|d-----dd|D-----DD|d-----dd|D-----DD|d-----dd'},.95],

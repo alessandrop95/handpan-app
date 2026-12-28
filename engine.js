@@ -115,9 +115,24 @@ function arrange({ev,parts,len},L,v){if(v<2||!L.y)return{ev,parts,len};const o=[
     else{let q=tones.filter(x=>hz(x)<hz(ref)-1);if(q.length<2)q=tones.filter(x=>x!==ref);n=q[cy++%q.length]}
     o.push({t,d:g,o:[{n,v:.5}]})}}}
  return{ev:o.sort((x,y)=>x.t-y.t),parts,len}}
-function hands(ev,L){if(L.dr)return dhands(ev,L);const side={};layout().forEach(p=>side[p.id]=p.side);let ph='L',pt=-9;for(const e of ev){const s=[];for(const q of e.o){const n=avail(q.n);if(n!==q.n)e.sub=q.n;if(!s.some(z=>z.n===n))s.push({n,v:q.v})}
- const top=s[s.length-1].n;let h=e.h||side[top]||other(ph);if(!e.h&&h===ph&&((e.t-pt)*60/L.q<.45||top==='D3'))h=other(ph);
- e.o=s.map((q,i)=>({...q,h:i===s.length-1?h:other(h)}));ph=h;pt=e.t}return ev}
+// Le mani dell'handpan. Ogni nota va alla mano dalla sua parte; si incrocia solo se la stessa mano dovrebbe correre troppo, e di preferenza sulle note vicine all'asse.
+// La scelta guarda tutto il brano, così una nota non costringe quelle dopo a stare dalla parte sbagliata. Le mani scritte nel brano (> <) restano.
+// corsa: quanto pesa suonare due note con la stessa mano a s secondi di distanza; fila: quanto pesa in più la terza, la quarta...
+const corsa=s=>s<.13?9:s<.17?5:s<.21?1.9:s<.25?.5:s<.31?.25:s<.4?.05:0,fila=s=>s<.21?3:s<.25?1.1:.5;
+function hands(ev,L){if(L.dr)return dhands(ev,L);const lato={};layout().forEach(p=>{if(p.side)lato[p.id]=[p.side==='R'?1:0,.1+Math.abs(p.x)/129]});
+ // stati: 0 sinistra, 1 destra, 2 e 3 le stesse mani quando hanno appena suonato due note di fila. via: da quale stato si arriva a ognuno
+ const via=[];let P=[0,0,9,9],M=[0,0],n0=1,t0=-9;
+ for(const e of ev){const s=[];for(const q of e.o){const n=avail(q.n);if(n!==q.n)e.sub=q.n;if(!s.some(z=>z.n===n))s.push({n,v:q.v})}e.o=s;
+  const n=s.length,d=(e.t-t0)*60/L.q,due=n>1||n0>1,N=[1e9,1e9,1e9,1e9],X=[0,0],da=[];
+  for(const h of[0,1]){// h: la mano della nota più alta; le altre note insieme vanno all'altra. X: quali mani stanno passando dall'altra parte
+   let k=e.h&&e.h!=='LR'[h]?50:0;s.forEach((q,i)=>{const m=i===n-1?h:1-h,l=lato[q.n];if(l&&l[0]!==m){k+=l[1];X[h]|=m+1}});
+   for(let p=0;p<4;p++){const g=p&1,ug=!due&&g===h,f=ug&&d<.31,z=h+(f?2:0),w=P[p]+k+(due?corsa(d)/2:ug?corsa(d)+.02+(f&&p>1?fila(d):0):0)+(d<.6&&(M[g]|X[h])===3?2.5:0);if(w<N[z]-1e-9){N[z]=w;da[z]=p}}}
+  via.push(da);P=N;M=X;n0=n;t0=e.t}
+ let z=P.indexOf(Math.min(...P));for(let i=ev.length-1;i>=0;i--){const o=ev[i].o;o.forEach((q,k)=>q.h='LR'[k===o.length-1?z&1:1-(z&1)]);z=via[i][z]}return ev}
+// una frase che torna si suona con le mani della prima volta, a meno che arrivando dalla frase prima (o andando in quella dopo) una mano debba correre troppo
+function stesse(){const q=p=>all.filter(e=>e.t>=p.k-1e-6&&e.t<p.b-1e-6),su=e=>e.o[e.o.length-1].h,ok=(x,h,y,g)=>!x||!y||x.o.length>1||y.o.length>1||h!==g||(y.t-x.t)*60/L.q>=.21;
+ for(const p of phr){if(p.same<0)continue;const a=q(p),b=q(phr[p.same]),n=a.length;if(!n||n!==b.length||a.some((e,i)=>e.h!==b[i].h||e.o.length!==b[i].o.length||e.o.some((x,k)=>x.n!==b[i].o[k].n)))continue;
+  const i=all.indexOf(a[0]),x=all[i-1],y=all[i+n];if(ok(x,x&&su(x),a[0],su(b[0]))&&ok(a[n-1],su(b[n-1]),y,y&&su(y)))a.forEach((e,j)=>e.o.forEach((z,k)=>z.h=b[j].o[k].h))}}
 const key=q=>q.n==='x'?'x'+q.h:q.n[1]==='.'?q.n[0]+q.n[2].toUpperCase()+q.h:q.n;
 const secs=L=>{const n=L.i==='scala'?24:[...L.f].reduce((a,c)=>a+parse(L.s[c.charCodeAt(0)-65][1]).reduce((x,k)=>x+k.d,0),0);return n*60/L.q};
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
@@ -161,7 +176,7 @@ function phrases(L){const x=expand(L),bar=L.b,cut={},E=1e-6;
  return{o,st:o.map(f=>f.a)}}
 function build(id,k){stop();L=byId(id)||LES.find(l=>l.i==='ode');S.id=L.i;const x=arrange(expand(L),L,L.y?S.ver:1);all=ev=hands(x.ev,L);acc0=mkAcc(L);FI=finale(L);prime(L);posti(L);parts=x.parts.map(p=>({n:p[0],a:p[1],b:p[2],x:1}));sPi=0;
  {const c=sects(L);let t=0;SG[0]=[...L.f].map(k=>{const q=c[k.charCodeAt(0)-65],r=[t,q[0]];t+=parse(q[1]).reduce((a,z)=>a+z.d,0);return r})}
- if(L.jam){phr=[];SG[1]=[]}else{const f=phrases(L);phr=f.o;SG[1]=f.st}
+ if(L.jam){phr=[];SG[1]=[]}else{const f=phrases(L);phr=f.o;SG[1]=f.st;if(!L.dr)stesse()}
  let m=9;for(let i=1;i<ev.length;i++)m=Math.min(m,ev[i].t-ev[i-1].t||9);px=Math.min(200,Math.max(46/Math.max(m,.2),L.b>5?46:62));setPick(k?sel.u:'f',k?sel.on:[])}
 const missing=()=>[...new Set(all.map(e=>e.sub).filter(Boolean))];
 // Cosa si studia: tutto il brano, oppure una o più unità ('p' parti, 'f' frasi) messe in fila su una linea del tempo nuova.
@@ -215,10 +230,12 @@ function step(d){stop();const lo=lb(A),hi=lb(B);if(hi<=lo)return;let k=cur;if(k<
 let DL={};// riga della striscia per ogni tamburo, quando se ne suona più di uno
 let sLo=1,sHi=0,sPi=0;
 function struck(i,pop){$('track').querySelectorAll(`[data-e="${i}"]`).forEach(b=>{b.classList.add('p');if(pop)b.animate([{transform:'scale(1.32)',opacity:1},{transform:'scale(1)',opacity:.34}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})})}
+// il segno di una nota: le classi (mano e forma) e quello che c'è scritto. Li usano la striscia e la pagina Note e segni, così sono sempre uguali
+const segnoC=q=>q.h+(q.y?` d${DL[q.n[0]]||0}${/[Kk]/.test(q.n[2])?' ka':''}${/[dk]/.test(q.n[2])?' sf':''}`:q.n==='x'?' x':(q.v||1)<=.5?' q':''),segnoT=q=>q.y?SAY(q):lab(q.n)+(q.n==='x'?'':`<small>${q.n==='D3'?'ding':num(q.n)}</small>`);
 function strip(p){const box=$('strip'),W=box.clientWidth;if(!W)return;const w=W/px;if(p-w*.3<sLo&&sLo>0||p+w>sHi&&sHi<total()+1||sHi<=sLo){sLo=Math.max(0,p-w);sHi=p+w*2.5;let h='';
   for(let b=Math.ceil(sLo/L.b)*L.b;b<=sHi&&b<=total()+.01;b+=L.b)h+=`<i style="left:${(b-sLo)*px-25}px"></i>`;
   for(const f of FS)if(f>=sLo&&f<=sHi)h+=`<i class="f" style="left:${(f-sLo)*px-26}px"></i>`;
-  for(let i=lb(sLo);i<ev.length&&ev[i].t<=sHi;i++)for(const q of ev[i].o)h+=`<button class="${q.h}${q.y?` d${DL[q.n[0]]||0}${q.n[2]==='K'||q.n[2]==='k'?' ka':''}${q.n[2]==='d'||q.n[2]==='k'?' sf':''}`:q.n==='x'?' x':(q.v||1)<=.5?' q':''}${ev[i].t<p-.02?' p':''}" data-e="${i}" style="left:${(ev[i].t-sLo)*px}px" tabindex="-1">${q.y?SAY(q):lab(q.n)}${q.y||q.n==='x'?'':`<small>${q.n==='D3'?'ding':num(q.n)}</small>`}</button>`;
+  for(let i=lb(sLo);i<ev.length&&ev[i].t<=sHi;i++)for(const q of ev[i].o)h+=`<button class="${segnoC(q)}${ev[i].t<p-.02?' p':''}" data-e="${i}" style="left:${(ev[i].t-sLo)*px}px" tabindex="-1">${segnoT(q)}</button>`;
   $('track').innerHTML=h;sPi=lb(p-.02)}
  while(sPi>0&&ev[sPi-1].t>=p-.02)$('track').querySelectorAll(`[data-e="${--sPi}"]`).forEach(b=>b.classList.remove('p'));
  for(let n=0;sPi<ev.length&&ev[sPi].t<p-.02;n++)struck(sPi++,n<2&&(playing||scrub)&&!still());
