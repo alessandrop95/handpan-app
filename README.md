@@ -7,7 +7,7 @@ App per imparare a suonare l'handpan in Re minore e il taiko, da soli o in grupp
 - **Android con l'APK:** apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi si installano dall'app: Profilo, Aggiornamenti.
 
 ## Come è fatta
-- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `palco.js` la modalità Allenamento, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
+- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `samurai.js` le storie di samurai in due versioni, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `palco.js` la modalità Allenamento, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
 - `java/` parte Android: microfono, tasto indietro, salvataggio file, aggiornamenti, uscita audio (altoparlante o cuffie)
 - `res/`, `AndroidManifest.xml` icona, tema, permessi
 - `web/` versione per il browser, fatta con gli stessi `assets/`: `ponte.js` prende il posto del guscio Android, `sw.js` la fa funzionare senza internet, `installa.js` spiega come metterla sulla schermata Home, `sito.py` costruisce il sito
@@ -38,9 +38,12 @@ In `assets/concerti.js` ogni brano è una serie di sezioni (`s`) e una forma (`f
 - Tamburi: una stringa per battuta, ogni carattere vale lo stesso tempo. `D` don forte, `d` don leggero, `K` e `k` sul bordo, `-` pausa, `|` nuova battuta, `*3` ripete tre volte. Le lettere delle parti: `N` e `Q` nagado, `S` shime, `O` okedo, `G` odaiko.
 - Handpan: `D` ding, `a b c d e f g A` le otto note dal La basso al La alto, `x` tak, `r` pausa, `[Df]` insieme. Il numero dopo la nota è la durata, `%.5` quella di partenza, l'apostrofo (`a'`) la suona piano.
 
-Nei brani per handpan solo il quarto elemento di una sezione è il volume: `.6`, oppure `'.5>1'` per un crescendo.
+Il quarto elemento di una sezione, se c'è, è il volume: `.6`, oppure `'.5>1'` per un crescendo. Vale per tutti gli strumenti; nei brani per handpan solo il terzo è `0`.
 
-In `assets/racconti.js` ogni concerto ha il titolo in giapponese (`j`), il significato (`d`) e una riga di racconto per ogni sezione, nell'ordine in cui si suona (`r`): mentre il brano suona intero, la riga giusta compare sotto lo strumento. I titoli usano il carattere Yuji Boku ridotto ai soli segni necessari: se ne aggiungi di nuovi, va ritagliato di nuovo con `pyftsubset`.
+### Due versioni dello stesso brano
+In `assets/samurai.js` ogni brano ha anche la versione semplice: `e` è l'elenco delle note, una stringa per sezione, `g` le battute semplici dell'odaiko, `le` il livello. Le battute devono essere le stesse della versione completa: così racconto, frasi e accompagnamento combaciano, e in una stanza ognuno può suonare la sua. Nell'app la versione semplice ha lo stesso identificativo con `~` in fondo (`atsumori~`, `z:benkei~:H`) e non compare negli elenchi.
+
+In `assets/racconti.js` ogni concerto ha il titolo in giapponese (`j`), il significato (`d`) e una riga di racconto per ogni sezione, nell'ordine in cui si suona (`r`): mentre il brano suona intero, la riga giusta compare sotto lo strumento; ` / ` divide una riga in più momenti. `t` è il consiglio per suonarlo, `v` dice che cosa è storia e che cosa è leggenda. I titoli usano il carattere Yuji Boku ridotto ai soli segni necessari: se ne aggiungi di nuovi, va ritagliato di nuovo con `pyftsubset`.
 
 ## La stanza
 I telefoni si parlano con messaggi MQTT su server pubblici gratuiti (HiveMQ, EMQX ed Eclipse), senza account. Passano solo il soprannome, lo strumento scelto, il brano e gli orari di partenza. L'host manda un orario, non un "via": ogni telefono misura la differenza tra il proprio orologio e quello dell'host e parte da solo.
