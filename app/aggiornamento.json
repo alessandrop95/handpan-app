@@ -1,0 +1,26 @@
+{
+ "code": 22,
+ "name": "3.5",
+ "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
+ "sha256": "01706c5ab57d036c9898c788960e2a0fe1b6dd2f3440fe4ac9e528a4a8738ed7",
+ "notes": [
+  "L'app non chiede più il permesso di installare altre app: era la causa più probabile dell'avviso di Google",
+  "Gli aggiornamenti arrivano dentro l'app: tocchi Aggiorna e si riapre già aggiornata, senza installare niente",
+  "Se una versione nuova non parte, l'app torna da sola a quella di prima",
+  "Adattata alle versioni più recenti di Android"
+ ],
+ "contenuti": {
+  "code": 22,
+  "name": "3.5",
+  "notes": [
+   "L'app non chiede più il permesso di installare altre app: era la causa più probabile dell'avviso di Google",
+   "Gli aggiornamenti arrivano dentro l'app: tocchi Aggiorna e si riapre già aggiornata, senza installare niente",
+   "Se una versione nuova non parte, l'app torna da sola a quella di prima",
+   "Adattata alle versioni più recenti di Android"
+  ],
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?e463c3bb5b7a28c1",
+  "sha256": "e463c3bb5b7a28c10707faec93b4387eb6ac4fc15432c30f3cc522509b1d624c",
+  "firma": "BtckkSydj5cRMmwHVb2TMSP0yVmzvr0k06nHfZZIEgC5C5LusoDieQvR5pKHYu4UgQbOXivW+3VveOL62uOj/Aqo/lf59+Dkh/PKQ3Zcfh+lYco+GiqO8LFAyO65oSIpIJgUwvVdsiDftPrjihAcV5CQ76FnnEOGYEGzCSzqrFIbz7QaYkGcy42agBYXSmldGimF4J+kvur9i7tBhBeZMQMe/h4UOj04C2lPnraaqUhpYxnP+LWfIWiew5ieRvJnjsieANRvw/gz23xEz1vrWZ6eUzhBmQx/DGCiv2NtNRxFMD1X72FrEY1IH15n2XQ/O82zgtz6Hh9bMXiD9a5RRA==",
+  "guscio": 22
+ }
+}
