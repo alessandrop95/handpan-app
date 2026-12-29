@@ -10,19 +10,20 @@
   "Adattata alle versioni più recenti di Android"
  ],
  "contenuti": {
-  "code": 26,
-  "name": "3.9",
+  "code": 27,
+  "name": "3.9.1",
   "notes": [
    "In Crea c'è una chat con l'AI: descrivi la musica che vuoi e ne nasce un brano da ascoltare, cambiare e suonare",
    "Puoi partire da un motivo tuo: suonato sullo schermo, sul tuo handpan vero o scritto nel messaggio",
    "Tocchi il disegno del brano e chiedi di cambiare solo quel punto. Confronti prima e dopo, e tieni la versione che preferisci",
    "Da qualunque brano dell'app: Strumenti, Cambialo in chat. Per esempio per aggiungere i tamburi",
    "Due strumenti nuovi, flauto di bambù e campane con gong: li suona l'app, oppure scegli quella parte e la suoni tu",
-   "La chat usa Claude, in due modi: con un conto a consumo, pochi centesimi a richiesta e un limite al mese, oppure con l'abbonamento che hai già, copiando e incollando"
+   "La chat usa Claude, in due modi: con un conto a consumo, pochi centesimi a richiesta e un limite al mese, oppure con l'abbonamento che hai già, copiando e incollando",
+   "Corretti alcuni pulsanti della chat che non rispondevano mentre un brano stava suonando"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?181c31b562bac3a7",
-  "sha256": "181c31b562bac3a7a7248c529faee314abb2cd55104d584b20bb4bce8263bf54",
-  "firma": "g0MVf1H1opRZNLhwpGneLrtDxyaKqNPE7KG78jjHl3kgTk0JMvuYY36z9MCUBUJmUaUl6c317TNunTt4ozNgN8d3zO5sISE5eLH/yV59pdaFzsnsJgaa7oeXIm2E6iNB+2k12UuEhaiqiuRGDTviunuXQRt5sMiTFUEnScUcsUzaqVyKmByQiJsXYR6zveCjJugulC1loSuKisIPzP3VyR7HSOFd42pg8ggnIqC0WMS/VqYyxfMtJbQZCAxD6bT1hH/+wOU4+GYhl+Gnn+fewzo0QHQwaCMbqEmnS26AfIFo+JbuOm/Lx/f24YrMhEwhsn75DTYFPvWcTg66CO78vw=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?be41080efad8d349",
+  "sha256": "be41080efad8d34961afd5f0208875bad3699e2b57fb0b52cfdc286d71a2ee48",
+  "firma": "fOXYUMEvx/eW1sXQnRqmT02M442lKUQotAIouQ+OkC7y1LN/3SPR3KgxI4INEklqI7kxvL3/JVH9veiqYS9fFKNmv/mFQScZyEs9YxnDOuN1+jqt7ADIiGPdTbbsKo24RfLkwDoHZfZtC65joSq2DfgCp+wY5jrKfenLCZ/jsHVsn08LqznHk/QT0BtdKwzbSNAfiro/mz+pyX9O1eOtZEIJvOpD9WDK19K+rZOYkWYy6tnpbVGtW8k3ibjgYYNd49LetRs7D/vKXOyDhBpHY9yjzTzPIA4JNLOYme0l6IOiBPEJUB5caEypmzREW/bUQSraLSJTpGyDnT0LdcNl+g=="
  }
 }
