@@ -19,14 +19,14 @@ const LOUD={N:[2.3,2.1],S:[1.9,1.45],O:[2.05,1.65],G:[2.9,3.3]},BORDO=[.72,.62],
 function sala(c){const sr=c.sampleRate,n=sr*1.3|0,b=c.createBuffer(2,n,sr);for(let h=0;h<2;h++){const a=b.getChannelData(h);let l=0,s=0;for(let i=0;i<n;i++){const t=i/sr;l+=(1-Math.exp(-2*Math.PI*(800+5200*Math.exp(-t/.16))/sr))*(Math.random()*2-1-l);s+=.02*(l-s);a[i]=t<.02?0:(l-s)*Math.exp(-t/.17)*Math.min(1,(t-.02)/.03)}
   for(const[t,g]of[[.0113,.9],[.0171,-.7],[.0239,.62],[.0317,-.5],[.0431,.42],[.0567,-.34]])a[(t*(h?1.07:1)*sr)|0]+=g}return b}
 // i tamburi hanno la loro via: il compressore dell'handpan toglierebbe il colpo e allungherebbe la coda
-function tamBus(c,d,sp){const i=c.createGain(),k=c.createDynamicsCompressor(),w=c.createGain(),v=c.createConvolver(),q=(p,x)=>p.value=x;v.buffer=sala(c);i.connect(k);k.connect(d);w.connect(v);v.connect(i);
- const B={i,w,s:{},set(x){B.sp=x;q(k.threshold,x?-18:-14);q(k.knee,12);q(k.ratio,x?3:2.5);q(k.attack,.004);q(k.release,.13);for(const y in B.s)B.s[y].eq()}};B.set(sp);return B}
+function tamBus(c,d,sp){const i=c.createGain(),k=c.createDynamicsCompressor(),w=c.createGain(),v=c.createConvolver(),q=(p,x)=>p.value=x;v.buffer=sala(c);i.connect(k);k.connect(d);w.connect(v);v.connect(i);const j=c.createGain();j.connect(d);/* flauto e campane non passano dal compressore dei tamburi: a ogni colpo di odaiko si abbasserebbero */
+ const B={i,j,w,s:{},set(x){B.sp=x;q(k.threshold,x?-18:-14);q(k.knee,12);q(k.ratio,x?3:2.5);q(k.attack,.004);q(k.release,.13);for(const y in B.s)B.s[y].eq()}};B.set(sp);return B}
 // quello che esce dal telefono: INFO.fuori è vero con cuffie, Bluetooth o cavo
 const cassa=()=>!(typeof INFO!=='undefined'&&INFO.fuori);
 function tamMode(){if(out&&out.tam)out.tam.set(cassa())}
 function posti(l){postoOn=drOf(l).length+(l.z?1:0)+((l.dr||'')+(l.acc||[]).map(a=>a.p).join('')).includes('Q')>1?1:0;if(out&&out.tam)for(const k in out.tam.s)out.tam.s[k].dove()}
-function via(y){const m=out.tam||(out.tam=tamBus(ac,out.fin||out,!ac.startRendering&&cassa()));if(m.s[y])return m.s[y];const c=ac,p=dk(y[0]),g=c.createGain(),h=c.createBiquadFilter(),b=c.createBiquadFilter(),w=c.createGain(),n=c.createStereoPanner?c.createStereoPanner():null,e=n||b,T=TAGLIO[p];
- h.type='highpass';b.type='peaking';b.Q.value=.6;b.frequency.value=T[1];w.gain.value=SALA[p];g.connect(h);h.connect(b);if(n)b.connect(n);e.connect(m.i);e.connect(w);w.connect(m.w);
+function via(y){const m=out.tam||(out.tam=tamBus(ac,out.fin||out,!ac.startRendering&&cassa()));if(m.s[y])return m.s[y];const c=ac,p=dk(y[0]),g=c.createGain(),h=c.createBiquadFilter(),b=c.createBiquadFilter(),w=c.createGain(),n=c.createStereoPanner?c.createStereoPanner():null,e=n||b,T=TAGLIO[p],j=soloV(p)?m.j:m.i;
+ h.type='highpass';b.type='peaking';b.Q.value=.6;b.frequency.value=T[1];w.gain.value=SALA[p];g.connect(h);h.connect(b);if(n)b.connect(n);e.connect(j);e.connect(w);w.connect(m.w);
  const o=m.s[y]={g,eq(){h.frequency.value=m.sp?T[0]:24;b.gain.value=m.sp?T[2]:0;g.gain.value=LOUD[p][m.sp?1:0]},px:0,dove(){if(n)n.pan.value=y.length>1?o.px:postoOn?POSTO[y]:0}};o.eq();o.dove();return o}
 const LR={};// ultimo colpo usato per ogni tipo: due uguali di fila non capitano mai
 // sp: una copia sul palco, con il suo nome b, l'intonazione rit e il posto px
@@ -54,9 +54,9 @@ function dhands(ev,L){let u=9;for(let i=1;i<ev.length;i++)u=Math.min(u,ev[i].t-e
  // sillabe, tamburo per tamburo
  const by={};ev.forEach(e=>e.o.forEach(q=>(by[q.n[0]]=by[q.n[0]]||[]).push([e.t,q])));const sh=L.k===3?1:L.k/2;
  for(const p in by)by[p].forEach(([t,q],i,a)=>{const g=(i<a.length-1?a[i+1][0]:t+4)-t,b=i?t-a[i-1][0]:9,s=g<=sh+1e-6,l=q.h==='L'&&b<=sh+1e-6,k=q.n[2];q.y=k==='D'?p==='S'?l?'ke':s?'te':'ten':l?s?'ko':'kon':s?'do':'don':k==='d'?q.h==='L'?'ku':'tsu':l?'ra':'ka'});return ev}
-const SAY=q=>q.n[2]==='D'?/^(don|ten|kon)$/.test(q.y)?q.y.toUpperCase():q.y:q.n[2]==='K'?q.y.toUpperCase():q.y;
+const SAY=q=>soloV(q.n[0])?q.y:q.n[2]==='D'?/^(don|ten|kon)$/.test(q.y)?q.y.toUpperCase():q.y:q.n[2]==='K'?q.y.toUpperCase():q.y;
 // le parti che suona l'app
-const mkAcc=L=>(L.acc||[]).flatMap(a=>{let e,g;if(a.p==='H'){const l=songOf(L.zp||L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{e=dhands(expand({...L,s:a.s,f:a.f}).ev,L);g=(L.z?{S:.46,N:.72,O:.7,G:L.all==='HG'?1:.88}:{S:.6,N:.85,O:.85,G:.95})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
+const mkAcc=L=>(L.acc||[]).flatMap(a=>{let e,g;if(a.p==='H'){const l=songOf(L.zp||L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{const x=expand({...L,s:a.s,f:a.f}).ev;e=soloV(a.p)?maniV(x):dhands(x,L);g=(L.z?{S:.46,N:.72,O:.7,G:L.all==='HG'?1:.88,F:.92,C:.9}:{S:.6,N:.85,O:.85,G:.95,F:.95,C:.95})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
 
 // ---- tamburi disegnati. Uno solo riempie la scena; più di uno si dispongono come davanti a chi suona
 const SPOT={1:[[0,0,240]],2:[[52,48,186],[-142,-134,106]],3:[[0,88,162],[152,-136,106],[-156,-138,94]],4:[[0,-126,130],[0,130,128],[178,2,84],[-178,2,78]]};

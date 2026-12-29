@@ -23,7 +23,7 @@ function montaI(k,x){const M=METRI[x.m],u=M.b/M.s,ps=[...x.p].filter(p=>x.B.some
 // quello che i brani già pronti tengono in memoria si butta quando un brano cambia
 function dimentica(k){delete MB[k];for(const c of[vCache,rphC,FM,PHC,VSC,pick1])for(const i in c)if(i===k||i.startsWith('z:'+k+':')||i==='z:'+k)delete c[i]}
 // un brano che arriva dalla rete si controlla lettera per lettera prima di usarlo
-function pulisci(x){if(!x||typeof x!=='object'||![4,3,6,7].includes(+x.m)||!Array.isArray(x.B)||!x.B.length||x.B.length>BMAX||typeof x.p!=='string'||!/^[HGNOS]{1,5}$/.test(x.p))return null;const s=METRI[x.m].s,p=sortP(x.p);
+function pulisci(x){if(x&&x.v===2)return pulisciS(x);/* i brani scritti con lo spartito, dalla chat */if(!x||typeof x!=='object'||![4,3,6,7].includes(+x.m)||!Array.isArray(x.B)||!x.B.length||x.B.length>BMAX||typeof x.p!=='string'||!/^[HGNOS]{1,5}$/.test(x.p))return null;const s=METRI[x.m].s,p=sortP(x.p);
  return{n:String(x.n||'').slice(0,40),m:+x.m,q:Math.max(30,Math.min(480,+x.q||90)),p,r:[1,2,4,8].includes(x.r)?x.r:1,B:x.B.map(b=>{const o={};for(const i of p){const v=b&&b[i];if(i==='H'){if(Array.isArray(v))o.H=Array.from({length:s},(_,j)=>typeof v[j]==='string'&&/^[DabcdefgACx]{1,2}'?$/.test(v[j])?v[j]:'')}else if(typeof v==='string'&&v.length===s&&/^[DdKk-]+$/.test(v))o[i]=v}return o})}}
 function accogliI(song,x){const k=String(song).slice(2);if(MIEI[k]||GEN&&GEN.i===k)return;const y=pulisci(x);if(!y)return;const s=JSON.stringify(y);if(OSP[k]&&JSON.stringify(OSP[k])===s)return;OSP[k]=y;dimentica(k)}
 
@@ -73,7 +73,7 @@ function eserc(t,lv,P,k){const x=ELENCHI[t][lv];if(!x||t==='j'&&P!=='H')return n
  const u={};s.forEach(z=>{const q=z.slice(1).map(y=>JSON.stringify(y)).join();if(!(q+z[0] in u))u[q+z[0]]=Object.keys(u).length;L.f+=String.fromCharCode(65+u[q+z[0]])});const v=[];s.forEach(z=>{const i=u[z.slice(1).map(y=>JSON.stringify(y)).join()+z[0]];v[i]=z});
  return{...L,s:v,tam:sortP([P,...al].filter(p=>p!=='H').join(''))}}
 // tutto quello che non sta negli elenchi fissi: brani miei, ritmi inventati, brani degli ospiti, esercizi
-function altroI(k){if(typeof k!=='string')return null;const x=datiI(k);if(x)return MB[k]||(MB[k]=montaI(k,x));const m=/^e([rej])(\d)([HNSOG])$/.exec(k);return m?EXC[k]||(EXC[k]=eserc(m[1],+m[2],m[3],k)):null}
+function altroI(k){if(typeof k!=='string')return null;const x=datiI(k);if(x)return MB[k]||(MB[k]=x.v===2?montaS(k,x):montaI(k,x));const m=/^e([rej])(\d)([HNSOG])$/.exec(k);return m?EXC[k]||(EXC[k]=eserc(m[1],+m[2],m[3],k)):null}
 const altroIns=k=>{const l=altroI(k);return l?[k,l.tam,l.d,l.noH?1:0]:null};
 const idE=(t,lv,P)=>`z:e${t}${lv}${P}:${P}`;
 
