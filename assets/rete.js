@@ -34,7 +34,7 @@ const BASE='handpan-app/stanza/1/',ONE='HG';// handpan e odaiko sono uno solo; g
 const rphC={};// le frasi della stanza, uguali per tutti: nascono dalla parte principale e cadono sempre a inizio battuta
 function rph(base){if(rphC[base])return rphC[base];const p=virt(base+':'+partsOf(base)[0]);if(!p)return[];const n=Math.ceil(secs(p)*p.q/60/p.b-1e-6)*p.b,c=[...new Set([0,...phrases(p).o.map(f=>Math.round(f.k/p.b)*p.b)])].filter(x=>x<n).sort((a,b)=>a-b);// in gruppo servono tratti più lunghi: almeno 9 secondi, al massimo sedici in tutto
  const min=Math.max(9*p.q/60,n/16);for(let i=1;i<c.length;)if(c[i]-c[i-1]<min-1e-6)c.splice(i,1);else i++;if(c.length>1&&n-c[c.length-1]<min*.6)c.pop();return rphC[base]=c.map((a,i)=>[a,i<c.length-1?c[i+1]:n])}
-const partsOf=base=>{const[a,k]=base.split(':');if(a==='z'){const x=insOf(k);return x?['H',...sortP(x[1])]:[]}const t=tkOf(k);return t?[...t.p]:[]};
+const partsOf=base=>{const[a,k]=base.split(':');if(a==='z'){const x=insOf(k);return x?[...(x[3]?[]:['H']),...sortP(x[1])]:[]}const t=tkOf(k);return t?[...t.p]:[]};
 const baseN=base=>{const[a,k]=base.split(':');return a==='z'?(songOf(k)||{}).n||'':(tkOf(k)||{}).n||''};
 const okBase=b=>typeof b==='string'&&/^[kz]:\w+$/.test(b)&&partsOf(b).length>1;
 
@@ -49,7 +49,7 @@ class Stanza{
  // ---- host
  make(song){this.S={song,sp:100,k:0,loop:0,st:'lobby',at:0,pos:0,free:S.rf};this.pick()}
  pick(){this.code='';const c=String(1000+Math.random()*9000|0);this.cand=c;this.busy=false;if(this.gone)return;this.r.sub(BASE+c+'/s');clearTimeout(this.pt);this.pt=setTimeout(()=>{if(!this.r.up||this.busy)return this.pick();this.code=c;this.sub();this.send();UI.room&&UI.room()},this.r.up?900:1800)}
- send(){if(!this.host||!this.code)return;this.rev++;const p=[[this.me,this.name,this.part],...Object.entries(this.ps).map(([u,x])=>[u,x.n,x.p])];this.st={v:1,id:this.id,h:this.me,hn:this.name,t:Math.round(clock()),rev:this.rev,p,...this.S};this.r.pub(this.tp('s'),this.st,1);this.last=clock()}
+ send(){if(!this.host||!this.code)return;this.rev++;const p=[[this.me,this.name,this.part],...Object.entries(this.ps).map(([u,x])=>[u,x.n,x.p])];const x=datiI(this.S.song.slice(2));/* un brano composto qui viaggia con la stanza */this.st={v:1,id:this.id,h:this.me,hn:this.name,t:Math.round(clock()),rev:this.rev,p,...this.S,...(x&&{x:pulisci(x)})};this.r.pub(this.tp('s'),this.st,1);this.last=clock()}
  set(o){Object.assign(this.S,o);this.send();this.apply()}
  // fa partire tutti dalla frase k: prima l'orario, poi i battiti di attesa
  go(k=this.S.k){const L=virt(this.S.song+':'+this.part),f=rph(this.S.song);k=Math.max(0,Math.min(f.length-1,k));this.set({k,st:'run',pos:f[k][0],at:Math.round(clock()+1500),fi:Object.values(this.ps).every(x=>x.f)?1:0})}
@@ -63,7 +63,7 @@ class Stanza{
  msg(k,code,m,ret){if(this.gone)return;
   if(this.host&&!this.code){if(k==='s'&&code===this.cand&&m.st&&m.st!=='end'&&Math.abs(clock()-m.t)<36e5*3&&m.id!==this.id)this.busy=true;return}
   if(code!==this.code)return;
-  if(k==='s'&&!this.host){if(m.st==='end'&&this.st&&m.id===this.st.id){this.bye='La stanza è stata chiusa';return UI.room&&UI.room()}if(!Array.isArray(m.p)||!/^[kz]:\w+$/.test(m.song)||typeof m.id!=='string')return;/* un brano che questo telefono non ha ancora: la pagina chiede di aggiornare */if(ret&&m.st!=='end'&&Date.now()-m.t>36e5*3)return;if(this.st&&m.id===this.st.id&&m.rev<=this.st.rev)return;
+  if(k==='s'&&!this.host){if(m.st==='end'&&this.st&&m.id===this.st.id){this.bye='La stanza è stata chiusa';return UI.room&&UI.room()}if(!Array.isArray(m.p)||!/^[kz]:\w+$/.test(m.song)||typeof m.id!=='string')return;/* un brano che questo telefono non ha ancora: la pagina chiede di aggiornare */if(ret&&m.st!=='end'&&Date.now()-m.t>36e5*3)return;if(this.st&&m.id===this.st.id&&m.rev<=this.st.rev)return;if(m.x)accogliI(m.song,m.x);
    m.p=m.p.filter(x=>Array.isArray(x)&&typeof x[0]==='string').slice(0,24).map(x=>[x[0],String(x[1]||'').slice(0,16),/^[HNSOGQ]$/.test(x[2])?x[2]:'']);m.hn=String(m.hn||'').slice(0,16);m.sp=Math.max(30,Math.min(120,+m.sp||100));m.k=Math.max(0,m.k|0);m.at=+m.at||0;m.pos=+m.pos||0;
    const first=!this.st||this.st.id!==m.id;this.st=m;this.S=m;this.seen=clock();const mine=m.p.find(x=>x[0]===this.me);if(mine)this.part=mine[2];if(first){this.rtt=1e9;this.pinged=0;this.join()}if(this.ok)this.apply();UI.room&&UI.room();return}
   if(k==='a'&&this.host&&typeof m.u==='string'&&m.u!==this.me&&m.u.length<20){if(m.k==='x'){if(this.ps[m.u]){delete this.ps[m.u];this.send();UI.room&&UI.room()}return}
@@ -77,7 +77,7 @@ class Stanza{
   else{if(this.st&&(this.try.length<10||this.n%4===0))this.ping();if(this.st&&this.n%4===0)this.r.pub(this.tp('a'),{u:this.me,n:this.name,p:this.part,k:'h',f:1});if(!this.st&&t-this.t0>9000&&!this.none){this.none=1;UI.room&&UI.room()}const l=this.st&&t-this.seen>14000;if(l!==this.lost){this.lost=l;UI.room&&UI.room()}}}
  // porta questo telefono dove dice lo stato
  apply(){if(this===RM)UI.roomApply&&UI.roomApply(this)}
- share(){return`Suoniamo insieme con Ensō: ${LINK}#stanza=${this.code} Se hai già l'app, apri Insieme, Stanza e scrivi il codice ${this.code}.`}
+ share(){return`Suoniamo insieme con Ensō: ${LINK}#stanza=${this.code} Se hai già l'app: Insieme, Brani, Stanza, e scrivi il codice ${this.code}.`}
  leave(){this.gone=true;clearInterval(this.iv);clearTimeout(this.pt);if(this.host&&this.code){this.S.st='end';this.rev++;const o={v:1,id:this.id,st:'end',rev:this.rev,t:Math.round(clock())};this.r.pub(this.tp('s'),o,0);this.r.pub(this.tp('s'),null,1)}else if(!this.host)this.r.pub(this.tp('a'),{u:this.me,k:'x'});const r=this.r;setTimeout(()=>r.close(),400);RM=null}}
 // dall'ora dell'host all'orologio audio di questo telefono. L'orologio audio avanza a scatti: conta il valore più avanti visto di recente
 let aOff=null;function audioClock(){if(!ac)return;const o=ac.currentTime-performance.now()/1000;aOff=aOff===null||o>aOff||aOff-o>.25?o:aOff-2e-5}

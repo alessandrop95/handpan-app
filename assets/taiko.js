@@ -103,11 +103,11 @@ class DrumEar{
 // ---- a tempo: ogni colpo atteso aspetta il tuo, dal tocco sullo schermo o dal microfono
 let J=null;const TOL=()=>[.06,.06,.048,.034][S.tl||1];
 const outLat=()=>ac?(ac.outputLatency||ac.baseLatency||0):0;
-const judging=()=>!!L.dr&&!L.z&&S.mode==='w'&&!room();
-function jStart(){J={q:[],res:[],extra:0,typ:0,lv:[],one:new Set([...L.dr].map(dk)).size===1,ph:{},lat:0}}
-function jAdd(t,e){if(!J)return;const g=.42*Math.min(e.gp||9,2*L.k)/rate(),w=Math.max(.06,Math.min(.19,g));e.o.forEach(q=>J.q.push({t,i:e.ix,p:q.n[0],k:q.n[2].toUpperCase(),h:q.h,w}))}
+const judging=()=>(!!L.dr&&!L.z||!!L.es)&&S.mode==='w'&&!room();
+function jStart(){J={q:[],res:[],extra:0,typ:0,lv:[],one:new Set([...(L.dr||'H')].map(dk)).size===1,ph:{},lat:0,tocco:0}}
+function jAdd(t,e){if(!J||guidata(e.t))return;const g=.42*Math.min(e.gp||9,2*L.k)/rate(),w=Math.max(.06,Math.min(.19,g));e.o.forEach(q=>{const y=q.n[1]==='.';J.q.push({t,i:e.ix,p:y?q.n[0]:'H',k:y?q.n[2].toUpperCase():q.n,h:q.h,w})})}
 // t: istante del colpo sull'orologio dell'audio; p e k mancano quando non si possono sapere
-function jHit(t,p,k,lv,h){if(!J||!playing)return;let b=null,bd=9;for(const x of J.q){const d=t-x.t;if(Math.abs(d)>x.w||p&&x.p!==p)continue;const c=Math.abs(d)+(k&&x.k!==k?.03:0)+(h&&x.h!==h?.012:0);if(c<bd){bd=c;b=x}}
+function jHit(t,p,k,lv,h){if(!J||!playing)return;if(L.es&&!J.tocco){J.tocco=1;J.res=[];J.ph={};J.typ=J.extra=0}let b=null,bd=9;for(const x of J.q){const d=t-x.t;if(Math.abs(d)>x.w||p&&x.p!==p)continue;const c=Math.abs(d)+(k&&x.k!==k?.03:0)+(h&&x.h!==h?.012:0);if(c<bd){bd=c;b=x}}
  if(!b){if(lin()>from-.3*rate()){J.extra++;UI.jx&&UI.jx()}return}J.q.splice(J.q.indexOf(b),1);const d=t-b.t,ok=!k||b.k===k;jRes({...b,d,ok,hit:1,lv:lv||0})}
 function jRes(r){J.res.push(r);if(r.hit&&!r.ok)J.typ++;const i=r.i,k=UI.kOf?UI.kOf(i):0,z=J.ph[k]||(J.ph[k]={n:0,g:0});z.n++;if(r.hit&&r.ok&&Math.abs(r.d)<=TOL())z.g++;UI.judge&&UI.judge(r)}
 function jTick(){if(!J)return;const n=ac.currentTime-J.lat;while(J.q.length&&J.q[0].t+J.q[0].w<n-.05)jRes({...J.q.shift(),hit:0,ok:0,d:0})}

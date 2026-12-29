@@ -7,7 +7,7 @@ App per imparare a suonare l'handpan in Re minore e il taiko, da soli o in grupp
 - **Android con l'APK:** apri `handpan.apk` dal telefono e conferma. Gli aggiornamenti successivi arrivano dentro l'app, senza installare altro: Profilo, Aggiornamenti.
 
 ## Come è fatta
-- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `samurai.js` le storie di samurai, `facili.js` le versioni facili e medie dei brani per handpan solo, `duetti.js` i brani per handpan e odaiko in versione facile e media, `finali.js` come si chiude ogni brano, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` schermate di Taiko e Insieme, `palco.js` la modalità Allenamento, `segni.js` la pagina Note e segni e l'esempio che scorre, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
+- `assets/` schermate e motore musicale (`songs.js` brani e percorso dell'handpan, `tamburi.js` ritmi, brani e percorso del taiko, `concerti.js` i brani lunghi scritti per esteso, `soli.js` quelli per handpan solo, `samurai.js` le storie di samurai, `facili.js` le versioni facili e medie dei brani per handpan solo, `duetti.js` i brani per handpan e odaiko in versione facile e media, `finali.js` come si chiude ogni brano, `racconti.js` nomi giapponesi e storie dei concerti, `taiko.js` suono, disegno e ascolto dei tamburi, `colpi.js` dove sta ogni colpo nei file audio, `rete.js` la stanza, `aree.js` cambio di area, schermate del taiko e della stanza, `gruppo.js` esercizi di gruppo, percorso di Insieme, brani composti nell'app e ritmi inventati, `insieme.js` le schermate di Insieme, `palco.js` la modalità Allenamento, `segni.js` la pagina Note e segni e l'esempio che scorre, `condividi.js` link e codice QR, `ear.js` riconoscimento delle note dal microfono, `engine.js` suono e lettore, `app.js` schermate, `style.css` aspetto)
 - `java/` parte Android: microfono, tasto indietro, salvataggio file, uscita audio (altoparlante o cuffie), barre dello schermo (`Bordi.java`, `Fondo.java`) e schermate nuove (`Contenuti.java`)
 - `res/`, `AndroidManifest.xml` icona, tema, permessi
 - `web/` versione per il browser, fatta con gli stessi `assets/`: `ponte.js` prende il posto del guscio Android, `sw.js` la fa funzionare senza internet, `installa.js` spiega come metterla sulla schermata Home, `sito.py` costruisce il sito
@@ -17,12 +17,12 @@ App per imparare a suonare l'handpan in Re minore e il taiko, da soli o in grupp
 ## Pubblicare una nuova versione
 Quasi sempre cambiano solo le schermate, cioè i file di `assets/`. In quel caso l'APK resta lo stesso:
 1. In `aggiornamento.json`, voce `contenuti`, scrivi `code` (deve sempre crescere), `name` e `notes`
-2. `KEY=handpan.jks PASS=password.txt python3 pacchetto.py 23 3.6` crea `contenuti.zip`, lo firma e completa `aggiornamento.json`
-3. `python3 web/sito.py <cartella> 23 3.6` costruisce il sito, con dentro `app/contenuti.zip` e `app/aggiornamento.json`; carica la cartella sul ramo `gh-pages`
+2. `KEY=handpan.jks PASS=password.txt python3 pacchetto.py 26 3.9` crea `contenuti.zip`, lo firma e completa `aggiornamento.json`
+3. `python3 web/sito.py <cartella> 26 3.9` costruisce il sito, con dentro `app/contenuti.zip` e `app/aggiornamento.json`; carica la cartella sul ramo `gh-pages`
 
 L'app Android scarica il pacchetto, ne controlla impronta e firma con la chiave pubblica che ha dentro e lo usa al posto dei propri file. Finché la pagina non chiama `Native.partita()` la versione nuova è in prova: se non parte entro 20 secondi, o per tre aperture di fila, si torna a quella di prima.
 
-Se cambia la parte Android (`java/`, `res/`, `AndroidManifest.xml`) serve un APK nuovo: `KEY=… PASS=… ANDROID_JAR=… ./compila.sh 24 3.7`, poi in `aggiornamento.json` anche `code`, `name`, `notes` e `sha256` in cima, e `handpan.apk` sul ramo `main`. Se le schermate nuove hanno bisogno di qualcosa che gli APK precedenti non hanno, passa a `pacchetto.py` il codice del nuovo APK come terzo numero: chi ha un APK più vecchio lo scaricherà dal browser.
+Se cambia la parte Android (`java/`, `res/`, `AndroidManifest.xml`) serve un APK nuovo: `KEY=… PASS=… ANDROID_JAR=… ./compila.sh 26 3.9`, poi in `aggiornamento.json` anche `code`, `name`, `notes` e `sha256` in cima, e `handpan.apk` sul ramo `main`. Se le schermate nuove hanno bisogno di qualcosa che gli APK precedenti non hanno, passa a `pacchetto.py` il codice del nuovo APK come terzo numero: chi ha un APK più vecchio lo scaricherà dal browser.
 
 La chiave di firma non è nel repository. Senza la stessa chiave Android rifiuta l'APK e l'app rifiuta le schermate.
 
@@ -41,6 +41,13 @@ Per usare i tuoi tamburi basta sostituire i colpi in `suoni.py` e rilanciarlo.
 
 ## Aggiungere una base all'Allenamento
 In `assets/palco.js`, elenco `BASI`: `q` battiti al minuto, `b` quarti per battuta, `s` passi per quarto, `ck` dove batte il metronomo, `v` volume. Ogni strumento ha una stringa con le battute separate da `|` e una lettera per passo: `D` centro, `d` centro leggero, `K` bordo, `k` bordo leggero, `-` silenzio; per l'handpan (`H`, e `L` per una seconda voce) le lettere delle note.
+
+## Insieme: esercizi, percorso, brani composti
+Tutto in `assets/gruppo.js`. Gli esercizi e i brani composti nell'app diventano brani come gli altri: passano da `songOf` e `insOf` (`tamburi.js`), quindi si aprono nel lettore, si dividono in frasi e i brani si suonano anche nella stanza.
+- Esercizi: `TIENI` («Tieni il ritmo»: `io` è il ritmo da tenere per ogni strumento, `va` e `vb` quello che fanno gli altri prima e dopo il cambio), `ENTRA` («Entrate»: `g` quante battute di silenzio prima di ogni entrata, `co` se si vede il conto) e `JAMT` (basi con i tamburi per improvvisare: `jam` gli accordi, uno per battuta). Il nome dice tutto: `er2N` è il secondo livello di «Tieni il ritmo» per il nagado, `ee` le Entrate, `ej` le basi.
+- Percorso: `IPATH`. Ogni prova è `[brano o esercizio, tamburo, velocità]` e vale per chi suona l'handpan e per chi suona i tamburi, con progressi separati.
+- Brani composti: `{n titolo, m tempo, q unità al minuto, p strumenti, B battute, r quante volte si ripete}`. Una battuta ha una riga per strumento: lettere per i tamburi (`D-dd----`), una lista per l'handpan. Stanno in `hp-g`, nella memoria dell'app, e nella copia di sicurezza. Nella stanza il brano viaggia con lo stato dell'host e ogni telefono lo controlla lettera per lettera prima di usarlo (`pulisci`).
+- Ritmi inventati: `inventa` sceglie per ogni strumento cellule di due o tre ottavi dall'elenco `CELL`, dalla più rada alla più fitta, e le ripete come in un brano (a b a c).
 
 ## Scrivere un concerto
 In `assets/concerti.js` ogni brano è una serie di sezioni (`s`) e una forma (`f`), per esempio `ABCBD`. `q` è la velocità in unità al minuto, `b` le unità per battuta, `k` quelle per battito.
@@ -61,4 +68,4 @@ In `assets/finali.js`: `c` calando (rallenta, si abbassa e l'ultima nota resta a
 In `assets/racconti.js` ogni concerto ha il titolo in giapponese (`j`), il significato (`d`) e una riga di racconto per ogni sezione, nell'ordine in cui si suona (`r`): mentre il brano suona intero, la riga giusta compare sotto lo strumento; ` / ` divide una riga in più momenti. `t` è il consiglio per suonarlo, `v` dice che cosa è storia e che cosa è leggenda. I titoli usano il carattere Yuji Boku ridotto ai soli segni necessari: se ne aggiungi di nuovi, va ritagliato di nuovo con `pyftsubset`.
 
 ## La stanza
-I telefoni si parlano con messaggi MQTT su server pubblici gratuiti (HiveMQ, EMQX ed Eclipse), senza account. Passano solo il soprannome, lo strumento scelto, il brano e gli orari di partenza. L'host manda un orario, non un "via": ogni telefono misura la differenza tra il proprio orologio e quello dell'host e parte da solo.
+I telefoni si parlano con messaggi MQTT su server pubblici gratuiti (HiveMQ, EMQX ed Eclipse), senza account. Passano solo il soprannome, lo strumento scelto, il brano (con le sue note, se l'hai composto tu) e gli orari di partenza. L'host manda un orario, non un "via": ogni telefono misura la differenza tra il proprio orologio e quello dell'host e parte da solo.
