@@ -10,8 +10,8 @@
   "Adattata alle versioni più recenti di Android"
  ],
  "contenuti": {
-  "code": 27,
-  "name": "3.9.1",
+  "code": 28,
+  "name": "3.9.2",
   "notes": [
    "In Crea c'è una chat con l'AI: descrivi la musica che vuoi e ne nasce un brano da ascoltare, cambiare e suonare",
    "Puoi partire da un motivo tuo: suonato sullo schermo, sul tuo handpan vero o scritto nel messaggio",
@@ -19,11 +19,11 @@
    "Da qualunque brano dell'app: Strumenti, Cambialo in chat. Per esempio per aggiungere i tamburi",
    "Due strumenti nuovi, flauto di bambù e campane con gong: li suona l'app, oppure scegli quella parte e la suoni tu",
    "La chat usa Claude, in due modi: con un conto a consumo, pochi centesimi a richiesta e un limite al mese, oppure con l'abbonamento che hai già, copiando e incollando",
-   "Corretti alcuni pulsanti della chat che non rispondevano mentre un brano stava suonando"
+   "Ultimi ritocchi: incolli la risposta di Claude e il brano appare subito, e i pulsanti della chat rispondono anche mentre un brano suona"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?be41080efad8d349",
-  "sha256": "be41080efad8d34961afd5f0208875bad3699e2b57fb0b52cfdc286d71a2ee48",
-  "firma": "fOXYUMEvx/eW1sXQnRqmT02M442lKUQotAIouQ+OkC7y1LN/3SPR3KgxI4INEklqI7kxvL3/JVH9veiqYS9fFKNmv/mFQScZyEs9YxnDOuN1+jqt7ADIiGPdTbbsKo24RfLkwDoHZfZtC65joSq2DfgCp+wY5jrKfenLCZ/jsHVsn08LqznHk/QT0BtdKwzbSNAfiro/mz+pyX9O1eOtZEIJvOpD9WDK19K+rZOYkWYy6tnpbVGtW8k3ibjgYYNd49LetRs7D/vKXOyDhBpHY9yjzTzPIA4JNLOYme0l6IOiBPEJUB5caEypmzREW/bUQSraLSJTpGyDnT0LdcNl+g=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?0ccec8d35374b185",
+  "sha256": "0ccec8d35374b1857e72019d2df5e177be48f8b3202f88e322e8e48a0fd4b13d",
+  "firma": "ijk3d57GlF5WfWGij3QWzw8gMhHFuTOObLg9f5pIBv11oP0JCh2qE6rO16Nsc8HprW+4xtNiK47wwwo3elzWTsXO6wiKHD1Ui7elfuPA0sJSzcD13StcPnSZWGqxYLC8pyzXKYigFNoPHcFwVtZlYeygjl67d4lTqRXD3MOTOAlQb4iQdVwhw6Lj/fCiQ6l8f9MK7+RWRdQmi9PM1b/XPmQlSR0JkISYItdgJugslyXa5teA6CGIBmDArru/isktscqo8XTS7o9YCCuVH3M42hBO66YBUEAZjtTup/LgTJ3BOp7GPt6J9YJjefBQh4foMSDshe1g8Vl5cHkHkw+1JQ=="
  }
 }

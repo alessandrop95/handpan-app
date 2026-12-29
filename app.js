@@ -380,7 +380,7 @@ const ACT={
  ucheck:()=>ucheck(),uget:()=>{if(upd.fuori)return ACT.web({u:upd.fuori});ust='scarica';pc=0;ubox();put('hp-n',upd.name);WEB?N.download():N.prendi(JSON.stringify(upd))},
  export:()=>saveFile('handpan-copia-'+day()+'.json','application/json',new TextEncoder().encode(JSON.stringify({app:'handpan',v:1,S,P,A:PRESE,G:MIEI}))),import:()=>N?N.fileOpen():toast('Disponibile solo nell\'app installata'),
  obnext:()=>{obi++;if(obi>2){S.seen=1;if(!S.area)S.area='h';save();const i=$('intro');delete i.dataset.ob;render();out1(i)}else ob()}};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=ACT[b.dataset.act];if(f){if(b.closest('#sheet')&&/^(task|open)$/.test(b.dataset.act))closeSheet();f(b.dataset,e,b)}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.closest('#sheet')&&!body.classList.contains('sheet'))return;/* un foglio che si sta chiudendo non ascolta più */const f=ACT[b.dataset.act];if(f){if(b.closest('#sheet')&&/^(task|open)$/.test(b.dataset.act))closeSheet();f(b.dataset,e,b)}});
 $('track').addEventListener('click',e=>{if(room())return;const b=e.target.closest('button');if(b)show(+b.dataset.e)});
 // un tocco sceglie la nota, un trascinamento sfoglia il brano
 {const s=$('strip');let id=null,x0=0,y0=0;
