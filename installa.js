@@ -12,7 +12,7 @@ let poi=null;const saluto=()=>`<div class="ob"><div class="in"><div class="enso 
 window.invitoOk=()=>{const c=$('come');if(c)c.innerHTML=come()};
 const CODICE=()=>(location.hash.match(/^#stanza=(\d{4})$/)||[])[1];
 function inStanza(){const c=CODICE();if(!c)return false;history.replaceState(null,'',location.pathname);if(room())return true;const i=$('intro');delete i.dataset.sc;delete i.dataset.ob;if(body.classList.contains('open'))closePlayer();
- if(S.area!=='i'){S.area='i';save();areaLook();buildNav()}stack=[['insieme'],['stanza']];render();out1(i);$('rcode').value=c;AFTER.stanza();ACT.enter();return true}
+ if(S.area!=='i'){S.area='i';save();areaLook();buildNav()}stack=[[root()],['brani'],['stanza']];render();out1(i);$('rcode').value=c;AFTER.stanza();ACT.enter();return true}
 addEventListener('hashchange',()=>inStanza());
 function benvenuto(via){if(inStanza())return;if(CASA()||read('hp-i',0)||S.seen||S.area||!(DOVE.ios||DOVE.android))return via();const i=$('intro');poi=via;i.innerHTML=saluto()}
 Object.assign(ACT,{

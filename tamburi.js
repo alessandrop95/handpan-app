@@ -92,7 +92,7 @@ function weave(pats,parts,len,b,h){const at=new Map,n=Math.ceil(len/b-1e-6);for(
 const vCache={};
 // 'k:brano:tamburi' è un brano per taiko con i tamburi scelti; 'z:brano:parte' un brano per handpan e tamburi
 function virt(id){if(vCache[id])return vCache[id];const[a,k,q]=id.split(':');let L=null;try{L=a==='k'?tkL(k,q):a==='z'?insL(k,q):null}catch(e){L=null}if(L)L.i=id;return vCache[id]=L}
-const tkOf=k=>TK.find(t=>t.i===k)||null,insOf=k=>INS.find(x=>x[0]===k)||(gemello(k)?[k,...insOf(pienoDi(k)).slice(1)]:null),songOf=k=>LES.find(l=>l.i===k)||CON.find(l=>l.i===k)||gemello(k)||null;
+const tkOf=k=>TK.find(t=>t.i===k)||null,insOf=k=>INS.find(x=>x[0]===k)||(gemello(k)?[k,...insOf(pienoDi(k)).slice(1)]:null)||(typeof altroIns==='undefined'?null:altroIns(k)),songOf=k=>LES.find(l=>l.i===k)||CON.find(l=>l.i===k)||gemello(k)||(typeof altroI==='undefined'?null:altroI(k));
 function tkL(k,q){let t=tkOf(k);if(!t)return null;if(t.c==='e'&&t.p==='N'&&(q==='O'||q==='G'))t={...t,p:q,q:q==='G'?Math.round(t.q*.8):t.q,s:t.s.map(x=>[x[0],x[1],{[q]:x[2].N},x[3]])};const ps=sortP(q||t.p[0]).split('').filter(p=>t.p.includes(p));if(!ps.length)return null;const b=t.b||4;
  const mk=p=>t.s.map(x=>[x[0],weave(x[2],p,x[1]*b,b,x[3])]);
  return{n:t.n,c:t.c||'',l:t.l,b,k:t.k||1,q:t.q,t:t.t,s:mk(ps),f:t.f,dr:ps.join(''),base:'k:'+k,all:t.p,acc:[...t.p].filter(p=>!ps.includes(p)).map(p=>({p,s:mk([p]),f:t.f}))}}
@@ -105,10 +105,10 @@ function under(l,p){if(l.s&&l.s[0][2]){const bl=x=>parse(x).reduce((a,k)=>a+k.d,
 const ultima=s=>{let t=0,u=0;for(const k of parse(s)){if(k.n[0]!=='r')u=t;t+=k.d}return u};
 function chiudi(s,p,u){const a=[];let t=0;for(const k of parse(s)){if(k.n[0]!=='r'&&t<u-1e-6)a.push([t,k.n.map(n=>INV[n])]);t+=k.d}a.push([u,[DT[dk(p)][0]]]);const o=a[0][0]>0?['r'+a[0][0]]:[];a.forEach(([x,c],i)=>o.push((c.length>1?'['+c.join('')+']':c[0])+((i<a.length-1?a[i+1][0]:t)-x)));return o.join(' ')}
 // zp: chi suona una versione più facile ha comunque accanto l'accompagnamento completo
-function insL(k,q){const x=insOf(k),l=songOf(k);if(!x||!l)return null;const zp=l.fz||k,pn=l.fz?songOf(zp):l,ps=sortP(q||'H'),all='H'+sortP(x[1]);if(ps.includes('H')){const o={...l,c:'',base:'z:'+k,z:k,zp,all,mine:'H',acc:[...x[1]].map(p=>({p,...under(pn,p)}))};return o}
+function insL(k,q){const x=insOf(k),l=songOf(k);if(!x||!l)return null;const zp=l.fz||k,pn=l.fz?songOf(zp):l,ps=sortP(q||'H'),all='H'+sortP(x[1]);if(ps.includes('H')){const o={...l,c:l.lv?l.c:'',base:'z:'+k,z:k,zp,all,mine:'H',acc:[...x[1]].map(p=>({p,...under(pn,p)}))};return o}
  const mine=[...ps].filter(p=>x[1].includes(p));if(!mine.length)return null;const u=mine.map(p=>under(l,p));let s,f;
  if(u.length===1)({s,f}=u[0]);else{s=[];f='';[...l.f].forEach((_,i)=>{const a=u.map(z=>z.s[z.f.charCodeAt(i)-65]);s.push([a[0][0],merge(a.map(z=>z[1])),0,a[0][3]]);f+=String.fromCharCode(65+i)})}
- return{n:l.n,c:'',l:l.l,b:l.b,k:l.k,q:l.q,t:l.t,s,f,dr:mine.join(''),base:'z:'+k,z:k,zp,fz:l.fz,gr:l.gr,e:l.e,all,mine:mine.join(''),acc:[{p:'H'},...[...x[1]].filter(p=>!mine.includes(p)).map(p=>({p,...under(pn,p)}))]}}
+ return{n:l.n,c:l.lv?l.c:'',l:l.l,b:l.b,k:l.k,q:l.q,t:l.t,s,f,dr:mine.join(''),base:'z:'+k,z:k,zp,fz:l.fz,gr:l.gr,e:l.e,...(l.mio&&{mio:1}),...(l.lv&&{lv:l.lv,es:l.es,gd:l.gd,co:l.co,buio:l.buio,P:l.P}),all,mine:mine.join(''),acc:[{p:'H'},...[...x[1]].filter(p=>!mine.includes(p)).map(p=>({p,...under(pn,p)}))]}}
 function merge(a){const at=new Map;let len=0;for(const s of a){let t=0;for(const k of parse(s)){if(k.n[0]!=='r')at.set(t,(at.get(t)||[]).concat(k.n.map(n=>INV[n])));t+=k.d}len=Math.max(len,t)}const T=[...at.keys()].sort((x,y)=>x-y);if(!T.length)return 'r'+len;const o=T[0]>0?['r'+T[0]]:[];T.forEach((t,i)=>{const c=at.get(t),d=(i<T.length-1?T[i+1]:len)-t;o.push((c.length>1?'['+c.join('')+']':c[0])+d)});return o.join(' ')}
 // quanto è impegnativa una parte: colpi al secondo e quanti ritmi diversi contiene
 function partLv(base,p){const l=virt(base+':'+p);if(!l)return 1;if(p==='H')return l.l||2;let n=0,t=0;for(const c of l.f)for(const k of parse(l.s[c.charCodeAt(0)-65][1])){if(k.n[0]!=='r')n++;t+=k.d}const r=n/(t*60/l.q);return r<1?1:r<2.1?2:r<3.8?3:r<6?4:5}

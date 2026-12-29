@@ -10,17 +10,19 @@
   "Adattata alle versioni più recenti di Android"
  ],
  "contenuti": {
-  "code": 24,
-  "name": "3.7",
+  "code": 25,
+  "name": "3.8",
   "notes": [
-   "Le 11 storie giapponesi per handpan solo si imparano in tre versioni: facile, media e completa. Scegli quale nella pagina della storia, o dal pulsante Versione mentre suoni",
-   "Facile è la melodia, una nota alla volta, con pochi bassi. Media mette insieme melodia e bassi, senza corse. Il racconto e le battute sono gli stessi",
-   "In «Tutti i brani», se scegli Facili o Medi trovi anche le storie in quella versione",
-   "«Ascolta tutti» segue l'ordine in cui vedi i brani"
+   "Insieme ha le stesse sezioni dell'Handpan: Oggi, Brani, Allenati, Crea e Profilo",
+   "Oggi: un percorso in dieci tappe, con prove diverse per chi suona l'handpan e per chi suona i tamburi",
+   "Brani: le raccolte a riquadri, la ricerca, i preferiti, e i brani divisi per quanti siete. Da qui si apre anche la stanza",
+   "Allenati: contare le pause ed entrare al momento giusto, tenere il tuo ritmo mentre gli altri ne suonano un altro, improvvisare sopra i tamburi",
+   "Crea: componi un brano per handpan e tamburi, una battuta alla volta, oppure l'app inventa un ritmo nuovo per gli strumenti che scegli. Si suonano anche nella stanza",
+   "Quando la tua parte tace a lungo, un conto sullo strumento dice fra quanto rientri"
   ],
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?de1c0b06c9c760ae",
-  "sha256": "de1c0b06c9c760ae3c6f8e8ec814adf7f5f76ccf06efcbdb0d40fe88bc1313fd",
-  "firma": "aMSH6FtyxW5VLsoeCwy02N2NXR8zBgctmlqPrVJo9wp5mQZINqtEF7WGzxBJwGQT9RqhWSUIX/wuHJ7bTM6p68h2iHi5TWEvXjEL9IZA5LwQB7O1qdwtMbsJ7XNGkpQQIaiyt3fYEnipacJsOMLz7zGpqZqNB9dCca7JzzTnzIU6q2JcUkbV0EF19FN7n7dHipBZUWtE9VW7J4jHlQfM1GZr8jtgX56VjlkRGHLNmUXqwPlg+h30pOCJGT2YK+NU/1qlWcNbhcKFAyh7AxPxLgL4VTKOUoIAvJFKaf1iwNpMzEi5BA8OPBv1l0p8D3p768iR8WeYny8epAsZh6DDvA==",
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?2ae3556ea384cbdc",
+  "sha256": "2ae3556ea384cbdc5f206c79381dd7fc6e915e6289fca692f3ad5facd7579dd4",
+  "firma": "M324SzFb32ojeDBzPOua/vdew4bHf/aGTdpJeaTvlHRUSZ2Y9CnOVDMcaspPz56pJANUwoxHclgYQzFXI6AmldAnCnOV9LuvNvcH43NLPNI3a1By/VAUYNEP9HHVrU3R7/Qq82+I1MVlotVKj6R3lAoF4m3zgQLJ4tpFxbSQn2WedeuQ/NhvM885od1sYTcIufclzkXxqNphZYVlQQk4xejAYnZWCNE4tL4Y7l2ZjfRm+pC6XoZH91GSlRhrAy7yqQqmLArgx1aVEQ6TfK5aGlYgZ5aZRqwlOcSgVV8S8ez798LMJ8efx7ROv46QFADa2XLmQlqGGynpR8zgxK3BNg==",
   "guscio": 22
  }
 }

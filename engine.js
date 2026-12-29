@@ -12,7 +12,7 @@ const LV=['','Molto facile','Facile','Medio','Difficile','Molto difficile'],LVT=
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
-const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:100,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,rfz:1,vg:1,set:'',bv:1,va:0,pal:0};
+const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:100,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,rfz:1,vg:1,set:'',bv:1,va:0,pal:0,ti:'H',ip:'H',gp:'HNS'};
 const P={fav:{},done:{},path:{},log:{},songs:{},sp:{},imp:{},st:{}};
 let draft={n:[],bar:4,id:'',name:''};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -78,7 +78,7 @@ class Pan{
    const bl=el('ellipse',{rx:p.rx*1.55,ry:p.ry*1.55,fill:'url(#bN)',opacity:0,'pointer-events':'none'},R),ol=el('ellipse',{rx:p.rx,ry:p.ry,fill:'#f3cf73',opacity:0},R),fl=el('ellipse',{rx:p.rx,ry:p.ry,opacity:0},R),rg=el('ellipse',{rx:p.rx,ry:p.ry,fill:'none','stroke-width':5,opacity:0,'pointer-events':'none'},R);
    const t=scritta(g,lab(p.id),d?5:3,d?31:26),u=scritta(g,d?'ding':p.num,d?26:23,16,.8);
    this.F[p.id]={...p,hz:hz(p.id),g,fl,rg,ol,bl,t,u,t0:-9e9,s0:-9e9,sv:0,b:0,hold:0,a:0,lit:0};
-   const tap=e=>{e.preventDefault();if(this.o.press&&this.o.press(p.id,this)===false)return;sound(p.id);this.hit(p.id,p.side||'R');this.o.tap?.(p.id,this)};
+   const tap=e=>{e.preventDefault();if(this.o.press&&this.o.press(p.id,this)===false)return;sound(p.id);this.hit(p.id,p.side||'R');this.o.tap?.(p.id,this,e)};
    g.addEventListener('pointerdown',tap);g.addEventListener('keydown',e=>{if(e.key==='Enter')tap(e)})}
   for(const h of['L','R']){const x=h==='L'?-91:91,g=el('g',{transform:`translate(${x} 0)`,'pointer-events':'none'},s);this.F['x'+h]={id:'x'+h,x,y:0,rx:15,ry:15,fl:el('circle',{r:15,opacity:0},g),rg:el('circle',{r:15,fill:'none','stroke-width':4,opacity:0},g),t0:-9e9,hold:0,a:0}}
   const rg=el('g',{'pointer-events':'none'},s);for(let i=0;i<10;i++)this.rip.push({c:el('circle',{r:1,fill:'none',opacity:0},rg),t0:-9e9,on:0});this.ri=0}
@@ -160,7 +160,7 @@ const songLen=()=>secs(L)*L.q/60,total=()=>TL,whole=()=>!sel.on.length,rate=()=>
 // sq: le mie note più quelle che suona l'app (ax), in ordine di tempo
 function seqq(){ev.forEach((e,i)=>{e.ix=i;e.gp=i+1<ev.length?ev[i+1].t-e.t:4});sq=ax.length?[...ev,...ax].sort((a,b)=>a.t-b.t):ev}
 // in una stanza, o quando la parte è tua, le tue note non suonano dal telefono
-const room=()=>typeof RM!=='undefined'&&RM&&RM.play?RM:null,tacit=()=>S.mute||!!room()||S.mode==='w'&&!!(L.dr||L.z),muto=()=>!!mic&&!S.cuffie,accOn=p=>{const r=room();return r?r.host&&S.rf&&!r.taken(p):!muto()};
+const room=()=>typeof RM!=='undefined'&&RM&&RM.play?RM:null,tacit=()=>S.mute||!!room()||S.mode==='w'&&!!(L.dr||L.z),guidata=t=>!!L.gd&&t<L.gd-1e-6&&!S.mute&&whole(),/* negli esercizi di gruppo le prime battute le fa sentire l'app */muto=()=>!!mic&&!S.cuffie,accOn=p=>{const r=room();return r?r.host&&S.rf&&!r.taken(p):!muto()};
 // ---- frasi. Ogni sezione si taglia in gruppi di battute da circa 5 secondi, preferendo i punti in cui la melodia si ferma;
 // se il brano comincia in levare, le note di slancio passano alla frase che introducono. Messe in fila formano il brano completo; same: la prima frase uguale, se c'è.
 function phrases(L){const x=expand(L),bar=L.b,cut={},E=1e-6;
@@ -205,9 +205,9 @@ function tick(){if(free.on)beat();if(!playing)return;const T=performance.now();i
  for(;;){if(nx>=sq.length||sq[nx].t>=B-1e-6){if(!S.loop)break;const u=B+lap*(B-A);if(u>lim)break;lap++;nx=lbs(A);if(S.up&&S.speed<100&&!room()){const tb=at(u);S.speed=Math.min(100,S.speed+5);b0=u;t0=tb;UI.speed()}UI.lap();continue}
   const e=sq[nx],u=e.t+lap*(B-A);if(u>lim)break;const t=Math.max(ac.currentTime,at(u));if(e.p){nx++;if(accOn(e.p)){const g=e.g*forza(e,e.p!=='H',t)*cala(RI,e.t);e.o.forEach(q=>hit(q.n,t,(q.v||1)*g,e.p,lunga(RI,e.t)))}continue}
   if(L.jam)[...CH[L.jam[Math.floor(e.t/L.b)%L.jam.length]].t].forEach(c=>{osc(hz(avail(TOK[c]))/2,t,.07,L.b/rate()*1.1,.6);osc(hz(avail(TOK[c])),t,.03,L.b/rate()*1.1,.9)});
-  if(!tacit()){const um=forza(e,!!L.dr,t)*cala(RI,e.t)*(L.r&&!L.dr?1+(e.t%L.b<1e-6?.05:0)+(Math.random()-.5)*.13:1);e.o.forEach(q=>hit(q.n,t,um*(q.v||1)*(q.n==='D3'&&e.o.length>1?.8:1),L.dr,lunga(RI,e.t)))}if(J)jAdd(t,e);queue.push({t,e});nx++}
+  if(!tacit()||guidata(e.t)){const um=forza(e,!!L.dr,t)*cala(RI,e.t)*(L.r&&!L.dr?1+(e.t%L.b<1e-6?.05:0)+(Math.random()-.5)*.13:1);e.o.forEach(q=>hit(q.n,t,um*(q.v||1)*(q.n==='D3'&&e.o.length>1?.8:1),L.dr,lunga(RI,e.t)))}if(J)jAdd(t,e);queue.push({t,e});nx++}
  jTick();
- while(ck<=lim){const u=ck,pre=u<from-1e-6;if((room()?S.met||pre&&room().host:!muto()&&(pre||S.met||J))&&(S.loop||u<B-1e-6))click(Math.max(ac.currentTime,at(u)),!pre&&Math.abs(wrap(u)%L.b)<1e-6);ck+=L.k}
+ while(ck<=lim){const u=ck,pre=u<from-1e-6;if((room()?S.met||pre&&room().host:!muto()&&(pre||S.met||J&&!L.es))&&(S.loop||u<B-1e-6))click(Math.max(ac.currentTime,at(u)),!pre&&Math.abs(wrap(u)%L.b)<1e-6);ck+=L.k}
  if(!S.loop&&ac.currentTime>=fineT()){const g=good,b=bad;stop();pos=A;wipe();UI.end(whole(),g,b)}}
 let tk=setInterval(tick,25);
 // in secondo piano tutto si ferma; al ritorno riparte
@@ -247,7 +247,7 @@ function frame(){const T=performance.now();scrubFrame(T);UI.tick&&UI.tick();
   if(document.body.classList.contains('open')){strip(p);UI.progress&&UI.progress(Math.max(0,Math.min(1,(p-A)/(B-A))),playing&&lin()<from?Math.ceil((from-lin())/L.k):0)}
   const lat=ac?ac.currentTime-(ac.outputLatency||0):0;while(queue.length&&queue[0].t<=lat){const{e}=queue.shift();if(playing&&!(J&&S.nofx))e.o.forEach(q=>PP.hit(key(q),q.h,(q.v||1)<=.5||q.n[2]==='d'||q.n[2]==='k',q.y&&SAY(q)))}
   E=E>.004?E*.955:0;if(E!==E0){const a=$('aura').style;a.opacity=(E*.9).toFixed(3);a.transform=`scale(${(.82+E*.3).toFixed(3)})`;E0=E}
-  PP.nxt={};if(playing&&!S.blind){const lead=Math.max(.75*rate(),.01),add=(i,o,mx)=>{for(;i<ev.length&&ev[i].t<mx;i++){const d=ev[i].t+o-p;if(d<0)continue;for(const q of ev[i].o){const k=key(q);if(!PP.nxt[k])PP.nxt[k]=[d/lead,q.h]}}};
+  PP.nxt={};if(playing&&!S.blind&&!(L.buio&&S.mode==='w'&&!guidata(p))){const lead=Math.max(.75*rate(),.01),add=(i,o,mx)=>{for(;i<ev.length&&ev[i].t<mx;i++){const d=ev[i].t+o-p;if(d<0)continue;for(const q of ev[i].o){const k=key(q);if(!PP.nxt[k])PP.nxt[k]=[d/lead,q.h]}}};
    add(lb(Math.max(p,A)),0,Math.min(B-1e-6,p+lead));if(S.loop&&p+lead>B)add(lb(A),B-A,A+p+lead-B)}
   if(L.jam){const c=playing&&p>=A?L.jam[Math.floor(p/L.b)%L.jam.length]:'';PP.lit(c?[...CH[c].t].map(x=>avail(TOK[x])).concat(c==='Dm'?['D3']:[]):null);UI.jam(c,p%L.b/L.b)}}
  for(const q of PANS){if(!q.svg.isConnected){PANS.delete(q);continue}q.frame(T,q.nxt)}
