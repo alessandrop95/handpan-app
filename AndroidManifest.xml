@@ -25,6 +25,19 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- I link dei brani e delle stanze si aprono qui invece che nel browser. Android si fida perché il sito nomina quest'app in alessandrop95.github.io/.well-known/assetlinks.json -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" android:host="alessandrop95.github.io" android:pathPrefix="/handpan-app/b/" />
+            </intent-filter>
         </activity>
+        <!-- Porge all'app scelta l'audio che si sta mandando: chiusa a tutti, si apre un file alla volta -->
+        <provider
+            android:name=".Porta"
+            android:authorities="it.carmen.handpan.mandati"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

@@ -141,7 +141,7 @@ function incollata(t){const c=conv(),j=c.m.length-1,r=c.m[j],e=$('aipe');if(!r||
 
 // ---- salvare e suonare. I brani per handpan solo vanno tra quelli dell'Handpan, gli altri in Insieme
 const soloHx=x=>x.p==='H';
-function salvaX(x,k,n){const y=pulisciS({...x,n:n||x.n||'Il mio brano'}),h=soloHx(y);if(k&&!(h?P.songs[k]:MIEI[k]))k='';k=k||(h?'m':'b')+Date.now().toString(36);if(h){P.songs[k]=soloH(y);keep()}else{const era=MIEI[k];MIEI[k]={...y,t:Date.now()};if(!tieniMiei()){if(era)MIEI[k]=era;else delete MIEI[k];return''}dimentica(k)}return k}
+function salvaX(x,k,n){const y=pulisciS({...x,n:n||x.n||'Il mio brano'}),h=soloHx(y);if(k&&!(h?P.songs[k]:MIEI[k]))k='';k=k||(h?'m':'b')+Date.now().toString(36);if(h){P.songs[k]=soloH(y);keep();rinfresca(k)}else{const era=MIEI[k];MIEI[k]={...y,t:Date.now()};if(!tieniMiei()){if(era)MIEI[k]=era;else delete MIEI[k];return''}dimentica(k)}return k}
 const boz=x=>{tmp={i:'chat',boz:1,...soloH(x)};return'chat'};let cxN=0;
 function apriX(x,k,e){if(soloHx(x)){const i=k&&P.songs[k]&&giaS(k,x)?k:boz(x);return openPlayer(i,{s:i==='chat'?100:0,...xy(e||{})})}if(!(k&&MIEI[k]&&giaS(k,x))){k='cx'+(cxN=cxN%8+1);OSP[k]=x;dimentica(k)}go('parti',['z:'+k])}
 // un brano dell'app, o uno mio, diventa il punto di partenza di una conversazione. sel: battute già scelte

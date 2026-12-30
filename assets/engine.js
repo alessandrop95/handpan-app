@@ -12,7 +12,7 @@ const LV=['','Molto facile','Facile','Medio','Difficile','Molto difficile'],LVT=
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
-const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:100,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,rfz:1,vg:1,set:'',bv:1,va:0,pal:0,paf:0,pat:0,ti:'H',ip:'H',gp:'HNS',cmm:0,shn:8,sha:0,shk:0};// shn: il numero dello shinobue di chi suona (8: quello in Do), sha: l'app si accorda a quel flauto, shk: numeri bassi in giapponese
+const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:100,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,rfz:1,vg:1,set:'',bv:1,va:0,pal:0,paf:0,pat:0,ti:'H',ip:'H',gp:'HNS',cmm:0,nl:0,zt:0,shn:8,sha:0,shk:0};// shn: il numero dello shinobue di chi suona (8: quello in Do), sha: l'app si accorda a quel flauto, shk: numeri bassi in giapponese
 const P={fav:{},done:{},path:{},log:{},songs:{},sp:{},imp:{},st:{}};
 let draft={n:[],bar:4,id:'',name:''};
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
@@ -100,9 +100,9 @@ function miniPan(ids,o={}){const L=layout(o.scale,o.mirror);return `<svg viewBox
 // ---- notazione, armonia, versioni
 const other=h=>h==='L'?'R':'L';
 function parse(str){let def=1;const o=[];for(const k of str.split(/[\s|]+/)){if(!k)continue;if(k[0]==='%'){def=+k.slice(1);continue}
- const m=k.match(/^(\[[^\]]+\]|[A-Za-zα-μа-ц])([<>]?)('?)([\d.]*)$/);if(!m)continue;o.push({n:[...m[1].replace(/[[\]]/g,'')].map(c=>TOK[c]),h:m[2]==='<'?'L':m[2]==='>'?'R':0,d:m[4]?+m[4]:def,...(m[3]&&{v:.5})})}return o}
+ const m=k.match(/^(\[[^\]]+\]|[A-Za-zα-μа-ц])([<>]?)('?)([\d.]*)(?:\^([\d.]+))?$/);if(!m)continue;o.push({n:[...m[1].replace(/[[\]]/g,'')].map(c=>TOK[c]),h:m[2]==='<'?'L':m[2]==='>'?'R':0,d:m[4]?+m[4]:def,...(m[3]&&{v:.5}),...(m[5]&&{a:+m[5]})})}return o}
 function sects(L){if(L.i!=='scala')return L.s;const up=['D3',...SC[S.scale]].map(n=>INV[n]),r=4-up.length%4,p=r<4?' r'+r:' r4';return[['Salita',up.join(' ')+p],['Discesa',[...up].reverse().join(' ')+p]]}
-function expand(L){const ev=[],parts=[],seen={},sc=sects(L),dy=sc.some(x=>vol2(x[3]));let t=0;for(const c of L.f){const i=c.charCodeAt(0)-65,s=t,vv=dy&&(vol2(sc[i][3])||[1,1]),n0=ev.length;for(const k of parse(sc[i][1])){if(k.n[0]!=='r')ev.push({t,d:k.d,o:k.n.map(n=>k.v?{n,v:k.v}:{n}),h:k.h});t+=k.d}if(vv)for(let j=n0;j<ev.length;j++)ev[j].a=+(vv[0]+(vv[1]-vv[0])*(ev[j].t-s)/(t-s)).toFixed(3);if(!seen[i]){seen[i]=1;parts.push([sc[i][0],s,t])}}return{ev,parts,len:t}}
+function expand(L){const ev=[],parts=[],seen={},sc=sects(L),dy=sc.some(x=>vol2(x[3]));let t=0;for(const c of L.f){const i=c.charCodeAt(0)-65,s=t,vv=dy&&(vol2(sc[i][3])||[1,1]),n0=ev.length;for(const k of parse(sc[i][1])){if(k.n[0]!=='r')ev.push({t,d:k.d,o:k.n.map(n=>k.v?{n,v:k.v}:{n}),h:k.h,...(k.a&&{a:k.a})});t+=k.d}if(vv)for(let j=n0;j<ev.length;j++)ev[j].a=+(vv[0]+(vv[1]-vv[0])*(ev[j].t-s)/(t-s)).toFixed(3);if(!seen[i]){seen[i]=1;parts.push([sc[i][0],s,t])}}return{ev,parts,len:t}}
 const PRI={D:{Dm:.7,C:.2,Bb:.3,Am:.15,F:.2,Gm:.15},C:{C:.7,F:.35,Am:.25,Dm:.2,Gs:.15},F:{F:.7,C:.35,Bb:.3,Dm:.25,Gm:.15}};
 function harmony(inb,b,y,last){const root={D:'Dm',C:'C',F:'F'}[y];let best=root,bs=-9;for(const k in PRI[y]){let s=PRI[y][k]*(last&&k===root?5:1);for(const e of inb){const on=e.o.some(q=>q.n==='D3'?CH[k].t.includes('d'):[...CH[k].t].some(c=>TOK[c][0]===q.n[0]));const w=e.d*(e.t===b?1.6:1);s+=on?w:-w*.7}if(s>bs){bs=s;best=k}}return CH[best]}
 function arrange({ev,parts,len},L,v){if(v<2||!L.y)return{ev,parts,len};const o=[],bar=L.b,g=[.25,.5,1,2].find(g=>g*60/L.q>=.21&&(L.q>150||g>=.5)&&(L.k!==3||g===1));let i=0,cy=0;
@@ -156,7 +156,7 @@ const curva=(x,k)=>((1+k*x)**(2/3)-1)/(k*2/3),WF=(f,u)=>!f||!f.r||u<=f.a?u:u>=f.
 function finale(l,prima){if(!l||l===tmp&&!l.boz||l.jam||/[ej]/.test(l.c||''))return null;const tk=l.i.startsWith('k:'),k=tk?l.base:l.z?l.zp:pienoDi(l.i),q=!tk&&!l.z&&l.fz?l.i:k;if(!prima&&!l.own&&!l.boz&&FM[q])return FM[q];
  const r=tk?virt(k+':'+l.all):l.own||l.boz||q!==k?l:songOf(k)||l,p=!tk&&insOf(k),x=[r,...(p?[...p[1]].map(q=>({...r,...under(r,q)})):[])].map(expand),b=Math.max(...x.map(y=>y.ev.length?y.ev[y.ev.length-1].t:0)),T=x[0].len;if(b<=0)return null;
  // i ritmi composti nell'app tengono fino all'ultimo colpo la velocità scelta; i brani scritti per il solo handpan, se durano almeno 25 secondi, si chiudono con un rallentando leggero
- const ai=l.ai||r.ai,o=ai?T*60/l.q<16?TIPO.n:TIPO[l.fin||r.fin]||TIPO.c:r.mio&&!prima?TIPO.n:l.own?T*60/l.q<25?TIPO.n:{...TIPO.c,s:2.6,w:.72,g:.7}:{...TIPO[(FIN[k]||{}).t||(tk?'a':'c')],...FIN[k]},n=o.z?[...r.f.slice(-o.z)].reduce((s,c)=>s+parse(sects(r)[c.charCodeAt(0)-65][1]).reduce((a,z)=>a+z.d,0),0):0;let a=Math.max(b*.5,Math.round((b-o.s*l.q/60)/l.k)*l.k);if(o.w>=1||b-a<1)a=b;const c=o.w**3-1;
+ const ai=l.ai||r.ai||r.cz,o=ai?T*60/l.q<16?TIPO.n:TIPO[l.fin||r.fin]||TIPO.c:r.mio&&!prima?TIPO.n:l.own?T*60/l.q<25?TIPO.n:{...TIPO.c,s:2.6,w:.72,g:.7}:{...TIPO[(FIN[k]||{}).t||(tk?'a':'c')],...FIN[k]},n=o.z?[...r.f.slice(-o.z)].reduce((s,c)=>s+parse(sects(r)[c.charCodeAt(0)-65][1]).reduce((a,z)=>a+z.d,0),0):0;let a=Math.max(b*.5,Math.round((b-o.s*l.q/60)/l.k)*l.k);if(o.w>=1||b-a<1)a=b;const c=o.w**3-1;
  const f={a,b,T,r:b-a,k:c,m:b>a?curva(1,c):1,va:o.z?T-n:Math.max(0,a-(b-a)*.4),g:o.g,l:o.l,coda:o.coda};if(!prima&&!l.own&&!l.boz)FM[q]=f;return f}
 // vale solo quando si suona il brano fino in fondo: non nelle ripetizioni e non in una frase sola. Nella stanza solo se tutti i telefoni lo conoscono (dalla 3.4), altrimenti andrebbero fuori tempo
 const ritma=()=>{const r=room(),q=r&&r.st&&r.st.fi,f=q===1&&L.mio?finale(L,1):FI;RI=f&&!S.loop&&!sel.on.length&&B>=f.T-1e-6&&A<=f.a&&(!r||q)?f:null},pienoVol=()=>{clearTimeout(dz);dz=0;dyn(1)},pronto=()=>{clearTimeout(dz);dz=0;if(!all.some(e=>e.a))dyn(1)};
@@ -167,13 +167,16 @@ function seqq(){ev.forEach((e,i)=>{e.ix=i;e.gp=i+1<ev.length?ev[i+1].t-e.t:4});s
 const room=()=>typeof RM!=='undefined'&&RM&&RM.play?RM:null,tacit=()=>S.mute||!!room()||S.mode==='w'&&!!(L.dr||L.z),guidata=t=>!!L.gd&&t<L.gd-1e-6&&!S.mute&&whole(),/* negli esercizi di gruppo le prime battute le fa sentire l'app */muto=()=>!!mic&&!S.cuffie,accOn=p=>{const r=room();return r?r.host&&S.rf&&!r.taken(p):!muto()};
 // ---- frasi. Ogni sezione si taglia in gruppi di battute da circa 5 secondi, preferendo i punti in cui la melodia si ferma;
 // se il brano comincia in levare, le note di slancio passano alla frase che introducono. Messe in fila formano il brano completo; same: la prima frase uguale, se c'è.
-function phrases(L){const x=expand(L),bar=L.b,cut={},E=1e-6;
- sects(L).forEach((s,i)=>{let t=0;const n=[];for(const k of parse(s[1])){if(k.n[0]!=='r')n.push([t,k.n.some(z=>z!=='x')]);t+=k.d}const N=Math.max(1,Math.ceil(t/bar-E)),best=[0],from=[0];
-  const cost=(a,b)=>{const u=n.filter(e=>e[0]>=a*bar-E&&e[0]<b*bar-E),m=u.filter(e=>e[1]).length,sc=(b-a)*bar/L.q*60,ta=L.dr&&!soloV(L.dr);let c=((sc-(ta?7.6:5))/2.6)**2+(m>(ta?30:14)?((m-(ta?30:14))/5)**2:0)+(m<4?(4-m)*.4:0)+(b-a===3?.5:0);if(u.length&&Math.min(t,b*bar)-u[u.length-1][0]>=.4*bar-E)c-=.7;return c};
-  for(let b=1;b<=N;b++){best[b]=1e9;for(let a=Math.max(0,b-(bar<3?8:4));a<b;a++){const c=best[a]+cost(a,b);if(c<best[b]-E){best[b]=c;from[b]=a}}}
-  const o=[];for(let b=N;b>0;b=from[b])o.unshift([from[b]*bar,Math.min(t,b*bar)]);cut[i]={o,t}});
- let t=0;const q=[];for(const c of L.f){const i=c.charCodeAt(0)-65;for(const[a,b]of cut[i].o)q.push({a:t+a,b:t+b,k:t+a,sec:sects(L)[i][0]});t+=cut[i].t}
- const e=x.ev,p0=e.length&&e[0].t>E?bar-e[0].t%bar:0;
+// in una canzone ogni sezione ha la sua battuta (s[4]). s[5]: 'l' se è stata suonata a tempo libero, e allora si taglia dove c'è più respiro; 's' se è stata suonata su una base, e i colpi possono cadere un filo prima dell'1
+function phrases(L){const x=expand(L),cut={},E=1e-6;
+ sects(L).forEach((s,i)=>{const bar=s[4]||L.b,mx=bar<3||L.mb&&bar*60/L.q<1.2?8:4;let t=0;const n=[];for(const k of parse(s[1])){if(k.n[0]!=='r')n.push([t,k.n.some(z=>z!=='x')]);t+=k.d}const N=Math.max(1,Math.ceil(t/bar-E)),best=[0],from=[0];
+  const cost=(a,b)=>{const u=n.slice(inn(n,a*bar-E),inn(n,b*bar-E)),m=u.filter(e=>e[1]).length,sc=(b-a)*bar/L.q*60,ta=L.dr&&!soloV(L.dr);let c=((sc-(ta?7.6:5))/2.6)**2+(m>(ta?30:14)?((m-(ta?30:14))/5)**2:0)+(m<4?(4-m)*.4:0)+(b-a===3?.5:0);if(u.length&&Math.min(t,b*bar)-u[u.length-1][0]>=.4*bar-E)c-=.7;return c};
+  for(let b=1;b<=N;b++){best[b]=1e9;for(let a=Math.max(0,b-mx);a<b;a++){const c=best[a]+cost(a,b);if(c<best[b]-E){best[b]=c;from[b]=a}}}
+  const o=[];for(let b=N;b>0;b=from[b])o.unshift([from[b]*bar,Math.min(t,b*bar)]);if(s[5]==='l')for(let j=1;j<o.length;j++){const c=o[j][0],w=[];for(let y=1;y<n.length;y++)if(Math.abs(n[y][0]-c)<bar*.6&&n[y][0]>o[j-1][0]+E)w.push([n[y][0]-n[y-1][0]-Math.abs(n[y][0]-c)*.1,n[y][0]]);if(w.length)o[j-1][1]=o[j][0]=w.sort((a,b)=>b[0]-a[0])[0][1]}cut[i]={o,t}});
+ let t=0;const q=[];for(const c of L.f){const i=c.charCodeAt(0)-65;const s5=['s','f'].includes(sects(L)[i][5])?.06*L.q/60:0;for(const[a,b]of cut[i].o){const k=t+a,d=k>s5?s5:0;if(d&&q.length)q[q.length-1].b=k-d;q.push({a:k-d,b:t+b,k,sec:sects(L)[i][0],fz:sects(L)[i][5]==='f'})}t+=cut[i].t}
+ // i ritmi brevi di una canzone, quando tornano di fila, si studiano insieme: una frase di un secondo non serve a nessuno
+ if(L.zb){const Z=L.zb,di=u=>{let j=0;while(j<Z.length-1&&Z[j+1][0]<=u+E)j++;return Z[j]&&Z[j][2]};for(let j=1;j<q.length;)if(q[j].fz||(q[j].b-q[j-1].a)*60/L.q<=5.6&&di(q[j].k)===di(q[j-1].k)){q[j-1].b=q[j].b;q.splice(j,1)}else j++}
+ const e=x.ev,bar=L.b,p0=!L.mb&&e.length&&e[0].t>E?bar-e[0].t%bar:0;
  if(p0&&p0<=bar/2+E)for(let j=1;j<q.length;j++){const B=q[j].k,w=e.filter(z=>z.t>=q[j-1].k-E&&z.t<B-E),u=w.findIndex(z=>Math.abs(z.t-(B-p0))<E);let c=u>=0?u:-1;
   if(c<0){let g=0;for(let i=1;i<w.length;i++)if(w[i].t>B-bar/2-E){const d=w[i].t-w[i-1].t,m=(B-w[i].t)/(w.length-i);if(d>=1.9*m&&d>=.3*bar&&d>g){g=d;c=i}}}
   if(c>=0)q[j-1].b=q[j].a=w[c].t}
@@ -187,29 +190,39 @@ const missing=()=>[...new Set(all.map(e=>e.sub).filter(Boolean))];
 // Cosa si studia: tutto il brano, oppure una o più unità ('p' parti, 'f' frasi) messe in fila su una linea del tempo nuova.
 // Ogni pezzo mantiene il suo posto nella battuta, così metronomo e ripetizione restano a tempo.
 const units=u=>u==='p'?parts:phr;
-function setPick(u,on){stop();const U=units(u),b=L.b,E=1e-6;on=[...new Set(on)].filter(i=>i>=0&&i<U.length).sort((x,y)=>x-y);sel={u,on};
+function setPick(u,on){stop();const U=units(u),b=L.b,E=1e-6;on=[...new Set(on)].filter(i=>i>=0&&i<U.length).sort((x,y)=>x-y);sel={u,on};BT=L.mb||null;
  if(!on.length){ev=all;ax=acc0;A=0;B=TL=songLen();SM=SG[0];FS=SG[1]}
- else{ev=[];ax=[];SM=[];FS=[];let c=0;for(const i of on){const q=U[i],f=q.a%b,s=SM.length?c+((f-c%b)%b+b+E)%b-E:f;for(const e of all)if(e.t>=q.a-E&&e.t<q.b-E)ev.push({...e,t:e.t-q.a+s,z:e.t});for(const e of acc0)if(e.t>=q.a-E&&e.t<q.b-E)ax.push({...e,t:e.t-q.a+s});SM.push([s,q.n]);FS.push(s);if(SM.length===1)A=s;c=s+q.b-q.a}B=TL=A+Math.ceil((c-A)/b-E)*b}
+ else{ev=[];ax=[];SM=[];FS=[];let c=0;const M=[];for(const i of on){const q=U[i],f=q.a%b,s=BT?c:SM.length?c+((f-c%b)%b+b+E)%b-E:f;if(BT)M.push(...pezzoB(q.a,q.b,s));for(const e of all)if(e.t>=q.a-E&&e.t<q.b-E)ev.push({...e,t:e.t-q.a+s,z:e.t});for(const e of acc0)if(e.t>=q.a-E&&e.t<q.b-E)ax.push({...e,t:e.t-q.a+s});SM.push([s,q.n]);FS.push(s);if(SM.length===1)A=s;c=s+q.b-q.a}if(BT){BT=M;B=TL=c}else B=TL=A+Math.ceil((c-A)/b-E)*b}
  seqq();ritma();pos=A;cur=-1;wipe();sLo=1;sHi=0}
 // un tratto qualsiasi del brano, uguale per tutti i telefoni della stanza
-function setRange(a,b){stop();sel={u:'f',on:[]};ev=all;ax=acc0;TL=songLen();A=a;B=b;SM=SG[0];FS=SG[1];seqq();ritma();pos=A;cur=-1;wipe();sLo=1;sHi=0}
+function setRange(a,b){stop();sel={u:'f',on:[]};BT=L.mb||null;ev=all;ax=acc0;TL=songLen();A=a;B=b;SM=SG[0];FS=SG[1];seqq();ritma();pos=A;cur=-1;wipe();sLo=1;sHi=0}
 function wipe(){PP&&PP.clear();queue=[]}
 const waitOn=()=>S.mode==='w'&&!L.jam&&!L.dr&&!L.z;
 // dove cade un battito: ogni L.k dall'inizio del brano, oppure dove dice L.bt se i battiti non durano tutti uguale (un sette fatto di due, due e tre).
 // batte: il primo battito da u in poi. dopoB: quello dopo. restano: quanti ne mancano all'attacco, compreso quello che sta suonando
-const batte=u=>{if(!L.bt)return Math.ceil(u/L.k-1e-6)*L.k;const a=Math.floor(u/L.b+1e-6)*L.b;for(const x of L.bt)if(a+x>=u-1e-6)return a+x;return a+L.b},dopoB=u=>L.bt?batte(u+.01):u+L.k,
+// Una canzone (canzoni.js) mette in fila ritmi con metri e velocità diversi. L.mb elenca le sue battute: [inizio, durata, dove batte il metronomo]. BT sono quelle del tratto aperto; di solito manca, e le battute durano tutte L.b.
+let BT=null;const inn=(n,x)=>{let l=0,h=n.length;while(l<h){const m=l+h>>1;n[m][0]<x?l=m+1:h=m}return l},battN=(u,M=BT)=>Math.max(0,inn(M,u+1e-6)-1),
+ // le battute tra a e b, spostate in modo che a cada in s. Se a è a metà di una battuta, ne resta la coda
+ pezzoB=(a,b,s)=>{const M=L.mb,z=M[battN(a,M)],o=z[0]<a-1e-6?[[s,z[0]+z[1]-a,z[2].map(y=>y+z[0]-a).filter(y=>y>=-1e-6)]]:[];for(const m of M)if(m[0]>=a-1e-6&&m[0]<b-1e-6)o.push([m[0]-a+s,m[1],m[2]]);return o},
+ // come si conta prima di partire da una battuta: quanto dura il giro, dove batte, quanti giri. Dove si è suonato a tempo libero: tre, due, uno
+ giroC=(m,q)=>{if(!m[2].length)return[.65*q/60,[0],3];const s=m[1]*60/q;return[m[1],m[2],s<1.501?s<.48?8:Math.max(2,Math.min(4,Math.ceil(1.9/s))):m[2].length>2||s>1.9?1:2]},contaM=(M,p,q)=>{const[d,,n]=giroC(M[battN(p,M)],q);return d*n};
+function batteM(u){if(u<from-1e-6){const m=BT[battN(from)],[d,c]=giroC(m,L.q),a=m[2].length?m[0]:from;for(let i=Math.floor((u-a)/d-1e-9);;i++)for(const x of c){const t=a+i*d+x;if(t>=from-1e-6)return batteM(from);if(t>=u-1e-6)return t}}
+ const g=B-A,l=S.loop&&u>=B-1e-6?Math.floor((u-A)/g+1e-9):0,x=u-l*g,E=1e-6;for(let i=battN(x);i<BT.length&&BT[i][0]<B-E;i++)for(const y of BT[i][2]){const t=BT[i][0]+y;if(t>=x-E&&t>=A-E&&t<B-E)return t+l*g}
+ return S.loop&&BT.some(m=>m[2].some(y=>m[0]+y>=A-E&&m[0]+y<B-E))?batteM(A+(l+1)*g):1e9}
+const batte=u=>{if(BT)return batteM(u);if(!L.bt)return Math.ceil(u/L.k-1e-6)*L.k;const a=Math.floor(u/L.b+1e-6)*L.b;for(const x of L.bt)if(a+x>=u-1e-6)return a+x;return a+L.b},dopoB=u=>BT||L.bt?batte(u+.01):u+L.k,
  restano=u=>{let x=batte(b0),n=0;while(dopoB(x)<=u+1e-6)x=dopoB(x);for(;x<from-1e-6;x=dopoB(x))n++;return n};
 // quante unità si contano prima di partire. unaB: quelle che conta ogni versione dell'app
-const unaB=(l=L)=>l.k===3||l.b/l.k>=3?l.b:l.b*2,conta0=()=>L.cn||unaB();
+const unaB=(l=L)=>l.mb?contaM(l.mb,0,l.q):l.k===3||l.b/l.k>=3?l.b:l.b*2,contaL=(l,p=0)=>l.mb?contaM(l.mb,p,l.q):l.cn||unaB(l),conta0=(p=pos)=>BT?contaM(BT,p,L.q):L.cn||unaB();
 // quick: riparte subito, senza i battiti di attesa. Se i suoni del brano stanno ancora arrivando, parte appena ci sono
 let quick0=0;
 function start(quick){scrub=null;UI.seek(null);audio();const pr=prime(L);if(pr&&!quick0){quick0=1;pr.then(()=>{if(quick0&&!playing&&!waiting)start(quick)});return}quick0=0;clearTimeout(wt);wipe();UI.say('');pronto();if(pos>=B-1e-6)pos=A;good=bad=0;if(waitOn()){waiting=true;wi=lb(pos);UI.state();ask();return}
- playing=true;lap=0;cur=-1;J=null;if(judging())jStart();b0=quick?pos:pos-conta0();t0=ac.currentTime+.12;nx=lbs(pos);ck=batte(quick?pos:b0);from=pos;UI.state();tick()}
+ playing=true;lap=0;cur=-1;J=null;if(judging())jStart();from=pos;b0=quick?pos:pos-conta0();t0=ac.currentTime+.12;nx=lbs(pos);ck=batte(quick?pos:b0);UI.state();tick()}
 // parte a un istante preciso dell'orologio audio, anche già passato: serve alla stanza
 function startAt(p0,at,cnt){scrub=null;UI.seek(null);audio();wipe();UI.say('');pronto();J=null;playing=true;waiting=false;cur=-1;b0=p0-cnt;t0=at;from=p0;const l=lin();lap=0;if(l<=p0)nx=lbs(p0);else{if(l>=B&&S.loop)lap=Math.floor((l-A)/(B-A));nx=lbs(wrap(l))}ck=batte(Math.max(l,b0));UI.state();tick()}
 function stop(){quick0=0;if(scrub){scrub=null;pos=Math.min(B,Math.max(A,pos));UI.seek(null);UI.state()}const was=playing||waiting;if(playing){playing=false;pos=Math.min(B,Math.max(A,now()));if(pos>=B-1e-6)pos=A}if(waiting){waiting=false;wipe()}if(was){clearTimeout(dz);dz=setTimeout(pienoVol,3600)}clearTimeout(wt);if(was){if(typeof taci!=='undefined')taci();flush();UI.state()}}
 // posizione lineare: cresce anche oltre B; ogni giro vale B-A
 const durS=(e,u)=>(at(u+e.d)-at(u))*(e.fr?-1:1),/* quanto dura la nota; negativo se dopo c'è silenzio */lin=()=>WI(RI,WF(RI,b0)+(ac.currentTime-t0)*rate()),wrap=u=>u<B?u:S.loop?A+(u-A)%(B-A):B,now=()=>wrap(lin()),at=u=>t0+(WF(RI,u)-WF(RI,b0))/rate(),fineT=()=>RI?Math.max(at(B)+.15,at(RI.b)+RI.coda):at(B)+.4;
+const uno=u=>BT?Math.abs(BT[battN(u)][0]-u)<1e-6:Math.abs(u%L.b)<1e-6;// un battito che è anche un 1
 let lt=0,ss=0;
 function tick(){if(free.on)beat();if(!playing)return;const T=performance.now();if(lt)tally((T-lt)/1000);lt=T;const lim=lin()+(FIATI?.2:.14)*rate();/* un flauto non può arrivare tardi: il buco tra due note legate si sente */
  for(;;){if(nx>=sq.length||sq[nx].t>=B-1e-6){if(!S.loop)break;const u=B+lap*(B-A);if(u>lim)break;lap++;nx=lbs(A);if(S.up&&S.speed<100&&!room()){const tb=at(u);S.speed=Math.min(100,S.speed+5);b0=u;t0=tb;UI.speed()}UI.lap();continue}
@@ -217,7 +230,7 @@ function tick(){if(free.on)beat();if(!playing)return;const T=performance.now();i
   if(L.jam)[...CH[L.jam[Math.floor(e.t/L.b)%L.jam.length]].t].forEach(c=>{osc(hz(avail(TOK[c]))/2,t,.07,L.b/rate()*1.1,.6);osc(hz(avail(TOK[c])),t,.03,L.b/rate()*1.1,.9)});
   if(!tacit()||guidata(e.t)){const um=forza(e,!!L.dr,t)*cala(RI,e.t)*(L.r&&!L.dr?1+(e.t%L.b<1e-6?.05:0)+(Math.random()-.5)*.13:1);const du=durS(e,u);e.o.forEach(q=>hit(q.n,t,um*(q.v||1)*(q.n==='D3'&&e.o.length>1?.8:1),L.dr,lunga(RI,e.t),du))}if(J)jAdd(t,e);queue.push({t,e});nx++}
  jTick();
- while(ck<=lim){const u=ck,pre=u<from-1e-6;if((room()?S.met||pre&&room().host:!muto()&&(pre||S.met||J&&!L.es))&&(S.loop||u<B-1e-6))click(Math.max(ac.currentTime,at(u)),!pre&&Math.abs(wrap(u)%L.b)<1e-6);ck=dopoB(ck)}
+ while(ck<=lim){const u=ck,pre=u<from-1e-6;if((room()?S.met||pre&&room().host:!muto()&&(pre||S.met||J&&!L.es))&&(S.loop||u<B-1e-6))click(Math.max(ac.currentTime,at(u)),!pre&&uno(wrap(u)));ck=dopoB(ck)}
  if(!S.loop&&ac.currentTime>=fineT()){const g=good,b=bad;stop();pos=A;wipe();UI.end(whole(),g,b)}}
 let tk=setInterval(tick,25);
 // in secondo piano tutto si ferma; al ritorno riparte
@@ -244,7 +257,7 @@ function struck(i,pop){$('track').querySelectorAll(`[data-e="${i}"]`).forEach(b=
 // il segno di una nota: le classi (mano e forma) e quello che c'è scritto. Li usano la striscia e la pagina Note e segni, così sono sempre uguali
 const segnoC=q=>q.h+(soloV(q.n[0])&&q.n[1]==='.'?(eF(q.n)?' fl':' cm')+((q.v||1)<=.5?' q':''):q.y?` d${DL[q.n[0]]||0}${/[Kk]/.test(q.n[2])?' ka':''}${/[dk]/.test(q.n[2])?' sf':''}`:q.n==='x'?' x':(q.v||1)<=.5?' q':''),segnoT=q=>q.y?q.n[0]==='B'&&q.n[1]==='.'?numS(q.n):eF(q.n)?`${q.y}<small>${iV(q.n)+1}</small>`:SAY(q):lab(q.n)+(q.n==='x'?'':`<small>${q.n==='D3'?'ding':num(q.n)}</small>`);
 function strip(p){const box=$('strip'),W=box.clientWidth;if(!W)return;const w=W/px;if(p-w*.3<sLo&&sLo>0||p+w>sHi&&sHi<total()+1||sHi<=sLo){sLo=Math.max(0,p-w);sHi=p+w*2.5;let h='';
-  for(let b=Math.ceil(sLo/L.b)*L.b;b<=sHi&&b<=total()+.01;b+=L.b)h+=`<i style="left:${(b-sLo)*px-25}px"></i>`;
+  const riga=b=>h+=`<i style="left:${(b-sLo)*px-25}px"></i>`;if(BT){for(let i=inn(BT,sLo);i<BT.length&&BT[i][0]<=sHi;i++)riga(BT[i][0])}else for(let b=Math.ceil(sLo/L.b)*L.b;b<=sHi&&b<=total()+.01;b+=L.b)riga(b);
   for(const f of FS)if(f>=sLo&&f<=sHi)h+=`<i class="f" style="left:${(f-sLo)*px-26}px"></i>`;
   for(let i=lb(sLo);i<ev.length&&ev[i].t<=sHi;i++)for(const q of ev[i].o)h+=`<button class="${segnoC(q)}${ev[i].t<p-.02?' p':''}" data-e="${i}" style="left:${(ev[i].t-sLo)*px}px${eF(q.n)?`;width:${Math.max(40,ev[i].d*px-5).toFixed(0)}px`:''}" tabindex="-1">${segnoT(q)}</button>`;
   $('track').innerHTML=h;sPi=lb(p-.02)}
@@ -301,25 +314,3 @@ function feed(x,at){const m=mic;if(!m)return;let r=0;for(const v of x)r+=v*v;r=M
  // l'intonazione si misura con calma, quando la nota ha suonato per quasi mezzo secondo
  const e=m.tune;if(e&&m.ear.nl/m.ear.ds>=e.lt+.46){m.tune=null;const n=e.notes[0],[f]=m.ear.freq(m.ear.f0[n],e.lt+.03,e.lt+.45);UI.tuned(n,Math.round(1200*Math.log2(f/hz(n))))}}
 function heard(e){const n=e.notes[0];UI.heard(n);if(!waiting)return;const good=e.notes.filter(k=>need.has(k));if(good.length){okAt=performance.now();good.forEach(k=>{PP.hit(k,'');input(k)})}else if(performance.now()-okAt>240){PP.hit(n,'');input(n,1)}}
-
-// ---- audio da salvare
-// L'audio da salvare si calcola a finestre di 15 secondi: tutto insieme, in un brano lungo, resterebbero accese migliaia di voci e non finirebbe mai.
-// Ogni finestra riparte 3.6 secondi prima (o prima dell'ultima nota, che suona più a lungo: è u), per avere le code e il compressore già assestati, e sfuma nella precedente. ev: [istante, funzione che suona a quell'istante].
-// Il caso è ripetibile, colpo per colpo: nelle due finestre che si toccano lo stesso colpo suona uguale
-async function finestre(T,sr,ev,tam,dico,u=1e9,P=3.6){const W=15,X=.04,y=new Float32Array(Math.ceil(T*sr));
- for(let a=0;a<T;a+=W){const z=Math.max(0,a>u?u-P:a-P),b=Math.min(T,a+W+X),oc=new OfflineAudioContext(1,Math.ceil((b-z)*sr),sr),sa=ac,so=out,mr=Math.random;let s=1;ac=oc;Math.random=()=>(s=s*16807%2147483647)/2147483647;
-  try{out=chain(oc);if(tam)via('N');ev.forEach(([t,f],i)=>{if(t<z||t>=b)return;s=1+i*7919%2147483646;f(t-z)})}finally{ac=sa;out=so;Math.random=mr}
-  const d=(await oc.startRendering()).getChannelData(0),i0=Math.round(a*sr),k0=Math.round((a-z)*sr),n=Math.min(d.length-k0,y.length-i0),m=a?Math.round(X*sr):0;for(let i=0;i<n;i++){const u=i<m?i/m:1;y[i0+i]=y[i0+i]*(1-u)+d[k0+i]*u}
-  if(dico)dico(Math.min(100,Math.round((a+W)/T*100)))}
- return y}
-// le note dell'handpan si calcolano una volta per ogni forza e poi si riusano: ognuna è fatta di cinque oscillatori
-async function pronte(ks,sr){const o={};for(const k of ks){const[n,v,l]=k.split('|'),c=new OfflineAudioContext(1,Math.ceil(3.8*(l||1)*sr),sr),sa=ac,so=out;ac=c;out=c.createGain();out.connect(c.destination);try{hit(n,0,+v,'',+l||1)}finally{ac=sa;out=so}o[k]=await c.startRendering()}return o}
-async function wav(dico){await prime(L);const sr=L.dr||L.acc?44100:22050,rt=rate(),ev=[],K=new Set,mie=!L.dr;let B={};
- const f=FI,T0=u=>.1+WF(f,u)/rt,una=(q,t,v,p,c,l,du)=>{if(p)return hit(q.n,t,v*c,p,l,du);const s=ac.createBufferSource();s.buffer=B[q.n+'|'+v+(l>1?'|'+l:'')];if(c<1){const g=ac.createGain();g.gain.value=c;s.connect(g);g.connect(out)}else s.connect(out);s.start(t)};
- for(const e of all){const l=lunga(f,e.t),z=l>1?'|'+l:'';if(mie)for(const q of e.o)K.add(q.n+'|'+(q.v||1)+z);ev.push([T0(e.t),t=>{const g=forza(e,!mie,t);for(const q of e.o)una(q,t,(q.v||1)*g,L.dr,cala(f,e.t),l,(T0(e.t+e.d)-T0(e.t))*(e.fr?-1:1))}])}
- for(const e of acc0){const h=e.p==='H',l=lunga(f,e.t),z=l>1?'|'+l:'';if(h)for(const q of e.o)K.add(q.n+'|'+(q.v||1)*e.g+z);ev.push([T0(e.t),t=>{const g=e.g*forza(e,!h,t);for(const q of e.o)una(q,t,(q.v||1)*g,h?'':e.p,cala(f,e.t),l,(T0(e.t+e.d)-T0(e.t))*(e.fr?-1:1))}])}
- B=await pronte(K,sr);return wavDi(await finestre(Math.max(T0(songLen())+.6,T0(f?f.b:0)+(f?f.coda+1.6:0),f?0:songLen()/rt+3),sr,ev,sr===44100,dico,f?T0(f.b):1e9,drOf(L).some(soloV)?8.4:3.6),sr)}
-// un canale di suono in un file WAV
-function wavDi(d,sr){const n=d.length,v=new DataView(new ArrayBuffer(44+n*2)),w=(o,s)=>[...s].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));
- w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
- for(let i=0;i<n;i++)v.setInt16(44+i*2,Math.max(-1,Math.min(1,d[i]))*32767,true);return new Uint8Array(v.buffer)}

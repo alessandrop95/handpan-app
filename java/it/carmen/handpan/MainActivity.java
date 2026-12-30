@@ -2,6 +2,7 @@ package it.carmen.handpan;
 
 import android.Manifest;
 import android.app.Activity;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
@@ -70,6 +71,8 @@ public class MainActivity extends Activity {
     private Contenuti contenuti;
     private int guscio = 1;
     private boolean visibile, spenta, fermata;
+    /** Il link con cui si è aperta l'app: la pagina lo prende una volta sola. */
+    private volatile String link = "";
     private final Handler dopo = new Handler(Looper.getMainLooper());
     private final Risveglio risveglio = new Risveglio(new Risveglio.Casa() {
         @Override public void chiama() { if (web != null) web.evaluateJavascript("window.awake&&awake()", null); }
@@ -120,12 +123,29 @@ public class MainActivity extends Activity {
         contenuti = new Contenuti(new File(getNoBackupFilesDir(), "contenuti"), guscio, nome, Base64.decode(CHIAVE, Base64.DEFAULT));
         File[] resti = getCacheDir().listFiles(); // scaricamenti interrotti; il file da salvare può servire ancora
         if (resti != null) for (File f : resti) if (f.isFile() && !f.equals(temp())) f.delete();
+        File[] mandati = Porta.cartella(this).listFiles(); // l'audio già mandato: chi lo riceve se ne è fatto una copia
+        if (mandati != null) for (File f : mandati) if (System.currentTimeMillis() - f.lastModified() > 86400000L) f.delete();
         casa = new FrameLayout(this);
         casa.setBackground(fondo);
         setContentView(casa);
         if (Build.VERSION.SDK_INT >= 35) Bordi.prepara(this, casa, fondo);
         if (Build.VERSION.SDK_INT >= 33) Indietro.ascolta(this);
+        if (state == null) arriva(getIntent());
         apri(state != null ? "" : null);
+    }
+
+    /** Un link di Ensō toccato in un messaggio (vedi AndroidManifest). Riaprendo l'app dalle recenti non conta: era già stato aperto. */
+    private boolean arriva(Intent i) {
+        Uri u = i != null && Intent.ACTION_VIEW.equals(i.getAction()) && (i.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) == 0 ? i.getData() : null;
+        if (u == null || !"https".equals(u.getScheme()) || !"alessandrop95.github.io".equals(u.getHost())) return false;
+        link = u.toString();
+        return true;
+    }
+
+    @Override protected void onNewIntent(Intent i) {
+        super.onNewIntent(i);
+        setIntent(i);
+        if (arriva(i)) send("link", "1");
     }
 
     static FrameLayout.LayoutParams pieno() {
@@ -421,6 +441,32 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface public void fileEnd(final String name, final String mime) {
             open(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name), REQ_SAVE);
+        }
+
+        /** Manda a qualcuno il file appena preparato (l'audio di un brano) con il pannello di condivisione. */
+        @JavascriptInterface public void fileShare(String name, final String mime) {
+            File d = Porta.cartella(MainActivity.this);
+            File[] prima = d.listFiles();
+            if (prima != null) for (File f : prima) f.delete();
+            final File f = new File(d, Porta.nome(name));
+            if (!d.isDirectory() && !d.mkdirs() || !temp().renameTo(f)) { send("saved", "{\"ok\":false}"); return; }
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try {
+                        Uri u = Porta.indirizzo(f);
+                        Intent i = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                        i.setClipData(ClipData.newRawUri(f.getName(), u)); // con questo il permesso di leggere arriva anche all'anteprima
+                        startActivity(Intent.createChooser(i, "Manda l'audio"));
+                    } catch (Exception e) { send("saved", "{\"ok\":false}"); }
+                }
+            });
+        }
+
+        /** Il link con cui si è aperta l'app, se ce n'è uno ancora da aprire. */
+        @JavascriptInterface public String link() {
+            String l = link;
+            link = "";
+            return l;
         }
 
         @JavascriptInterface public void fileOpen() {

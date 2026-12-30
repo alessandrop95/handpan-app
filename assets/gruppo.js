@@ -26,16 +26,16 @@ function montaI(k,x){const M=METRI[x.m],u=M.b/M.s,ps=[...x.p].filter(p=>x.B.some
  const n=x.B.length,r=x.r||1;return{i:k,n:x.n||'Senza titolo',c:'',l:livI(x),b:M.b,k:M.k,q:x.q,...battI(x),t:'',s,f:s.map((_,i)=>String.fromCharCode(65+i)).join('').repeat(r),mio:1,tam:ps.filter(p=>p!=='H').join(''),noH:!ps.includes('H'),
   d:`${n===1?'Una battuta':n+' battute'} in ${M.n}${r>1?`, ripetut${n===1?'a':'e'} ${['','','due','tre','quattro','','','','otto'][r]} volte`:''}`}}
 // quello che i brani già pronti tengono in memoria si butta quando un brano cambia
-function dimentica(k){delete MB[k];for(const c of[vCache,rphC,FM,PHC,VSC,pick1])for(const i in c)if(i===k||i.startsWith('z:'+k+':')||i==='z:'+k)delete c[i]}
+function dimentica(k){delete MB[k];for(const c of[vCache,rphC,FM,PHC,VSC,pick1])for(const i in c)if(i===k||i.startsWith('z:'+k+':')||i==='z:'+k)delete c[i];if(MIEI[k]&&MIEI[k].v!==4)rinfresca(k)}
 // un brano della griglia per la chat. Quando le battute sono brevi, sullo spartito ognuna diventa un battito: a 120 si legge 120, e chi lo cambia lo vede scritto come si sente
 function spartI(x){const M=METRI[x.m],v=velB(x);if(v<48||M.s===7)return null;const n=x.B.length,r=x.r||1,g=[4,3,2].find(g=>n%g===0)||[4,3,2].find(g=>n*r%g===0)||4,intero=n%g===0,B=intero?x.B:Array(r).fill(x.B).flat(),Z=[],nb=Math.ceil(B.length/g);
  for(let a=0;a<nb;a+=4){const T={};for(const p of x.p)T[p]=[...Array(Math.min(4,nb-a))].map((_,i)=>[...Array(g)].map((_,j)=>{const b=(B[(a+i)*g+j]||{})[p];return p==='H'?(b||[]).map(c=>!c?'-':c.replace("'",'').length>1?'['+c.replace("'",'')+']'+(c.includes("'")?"'":''):c).join('')||'-':b||'-'}).join(' ')).join(' | ');Z.push([nb>4?`Parte ${a/4+1}`:'Brano',1,T])}
  return{g,x:{v:2,n:x.n||'Senza titolo',d:'',m:[g,1],q:v,p:x.p,Z,f:Array(intero?r:1).fill(Z.map((_,i)=>i)).flat(),fin:'c'}}}
 // un brano che arriva dalla rete si controlla lettera per lettera prima di usarlo
-function pulisci(x){if(x&&(x.v===2||x.v===3))return pulisciS({...x,v:2});/* i brani scritti con lo spartito, dalla chat */if(x&&+x.m>10)x={...x,m:x.m-10};if(!x||typeof x!=='object'||![4,3,6,7].includes(+x.m)||!Array.isArray(x.B)||!x.B.length||x.B.length>BMAX||typeof x.p!=='string'||!/^[HGNOS]{1,5}$/.test(x.p))return null;const s=METRI[x.m].s,p=sortP(x.p);
+function pulisci(x){if(x&&x.v===4)return pulisciZ(typeof x.z==='string'?svolgi(x.z):x);/* le canzoni, canzoni.js */if(x&&(x.v===2||x.v===3))return pulisciS({...x,v:2});/* i brani scritti con lo spartito, dalla chat */if(x&&+x.m>10)x={...x,m:x.m-10};if(!x||typeof x!=='object'||![4,3,6,7].includes(+x.m)||!Array.isArray(x.B)||!x.B.length||x.B.length>BMAX||typeof x.p!=='string'||!/^[HGNOS]{1,5}$/.test(x.p))return null;const s=METRI[x.m].s,p=sortP(x.p);
  return{n:String(x.n||'').slice(0,40),m:+x.m,q:Math.max(30,Math.min(VMAX*METRI[x.m].b,+x.q||90)),p,r:[1,2,4,8].includes(x.r)?x.r:1,B:x.B.map(b=>{const o={};for(const i of p){const v=b&&b[i];if(i==='H'){if(Array.isArray(v))o.H=Array.from({length:s},(_,j)=>typeof v[j]==='string'&&/^[DabcdefgACx]{1,2}'?$/.test(v[j])?v[j]:'')}else if(typeof v==='string'&&v.length===s&&/^[DdKk-]+$/.test(v))o[i]=v}return o})}}
 // come un brano viaggia nella stanza. Fino alla 4.0 i telefoni non andavano oltre una certa velocità: i brani più svelti partono con un segno che loro non leggono, così chiedono di aggiornare invece di suonare fuori tempo
-const perRete=x=>{const y=pulisci(x);return!y?y:y.v===2?y.q>600?{...y,v:3}:y:y.q>480?{...y,m:y.m+10}:y};
+const perRete=x=>{const y=pulisci(x);return!y?y:y.v===4?{v:4,z:riduci(y)}:y.v===2?y.q>600?{...y,v:3}:y:y.q>480?{...y,m:y.m+10}:y};
 function accogliI(song,x){const k=String(song).slice(2);if(MIEI[k]||GEN&&GEN.i===k)return;const y=pulisci(x);if(!y)return;const s=JSON.stringify(y);if(OSP[k]&&JSON.stringify(OSP[k])===s)return;OSP[k]=y;dimentica(k)}
 
 // ---- esercizi. Il nome dice tutto: 'er2N' è il secondo livello di «Tieni il ritmo» per il nagado, 'ee' le Entrate, 'ej' le basi per improvvisare
@@ -84,7 +84,7 @@ function eserc(t,lv,P,k){const x=ELENCHI[t][lv];if(!x||t==='j'&&P!=='H')return n
  const u={};s.forEach(z=>{const q=z.slice(1).map(y=>JSON.stringify(y)).join();if(!(q+z[0] in u))u[q+z[0]]=Object.keys(u).length;L.f+=String.fromCharCode(65+u[q+z[0]])});const v=[];s.forEach(z=>{const i=u[z.slice(1).map(y=>JSON.stringify(y)).join()+z[0]];v[i]=z});
  return{...L,s:v,tam:sortP([P,...al].filter(p=>p!=='H').join(''))}}
 // tutto quello che non sta negli elenchi fissi: brani miei, ritmi inventati, brani degli ospiti, esercizi
-function altroI(k){if(typeof k!=='string')return null;const z=SOFFI.find(l=>l.i===k);if(z)return z;const x=datiI(k);if(x)return MB[k]||(MB[k]=x.v===2?montaS(k,x):montaI(k,x));const m=/^e([rej])(\d)([HNSOG])$/.exec(k);return m?EXC[k]||(EXC[k]=eserc(m[1],+m[2],m[3],k)):null}
+function altroI(k){if(typeof k!=='string')return null;const z=SOFFI.find(l=>l.i===k);if(z)return z;const x=datiI(k);if(x)return MB[k]||(MB[k]=x.v===4?montaZ(k,x):x.v===2?montaS(k,x):montaI(k,x));const m=/^e([rej])(\d)([HNSOG])$/.exec(k);return m?EXC[k]||(EXC[k]=eserc(m[1],+m[2],m[3],k)):null}
 const altroIns=k=>{const l=altroI(k);return l?[k,l.tam,l.d,l.noH?1:0]:null};
 const idE=(t,lv,P)=>`z:e${t}${lv}${P}:${P}`;
 
