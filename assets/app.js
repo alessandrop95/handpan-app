@@ -419,7 +419,8 @@ function again(){let r=null;if(location.hash==='#ritorno'&&(S.seen||S.area&&S.ar
 function boot(){areaLook();buildNav();stack=[[root()]];theme();render();requestAnimationFrame(frame);
  // chi arriva da un link vuole quel brano: il logo si fa vedere appena
  const lk=prendiL();if(!again()){const i=$('intro');i.classList.add('on');i.innerHTML=logo();const via=()=>{if(!S.area)scelta();else if(S.area==='h'&&!S.seen)ob();else out1(i)};setTimeout(()=>{if(lk&&daLink(lk))return;WEB?benvenuto(via):via()},still()?350:lk?800:1900)}else if(lk)setTimeout(()=>daLink(lk),60);
- if(read('hp-n','')===INFO.name)setTimeout(()=>toast('Ensō è aggiornata alla versione '+INFO.name),still()?600:900);put('hp-n','');
- if(N&&S.auto&&Date.now()-(read('hp-u',0)||0)>72e6)setTimeout(()=>ucheck(1),2500);
+ const nuova=read('hp-n','')===INFO.name;if(nuova)setTimeout(()=>toast('Ensō è aggiornata alla versione '+INFO.name),still()?600:900);put('hp-n','');
+ // appena aggiornata ricontrolla subito: così dice anche se c'è una parte Android più nuova
+ if(N&&S.auto&&(nuova&&!WEB||Date.now()-(read('hp-u',0)||0)>72e6))setTimeout(()=>ucheck(1),2500);
  // partita fino in fondo: il guscio Android tiene le schermate nuove solo dopo questo segnale
  requestAnimationFrame(()=>requestAnimationFrame(()=>{if(N&&N.partita)N.partita()}))}
