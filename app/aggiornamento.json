@@ -1,28 +1,27 @@
 {
- "code": 22,
- "name": "3.5",
+ "code": 33,
+ "name": "4.2",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "01706c5ab57d036c9898c788960e2a0fe1b6dd2f3440fe4ac9e528a4a8738ed7",
+ "sha256": "2968af2cd85c3549fe2f41da9934aa91b5eb167e768bf2ad81a6fe8a8918ca95",
  "notes": [
-  "L'app non chiede più il permesso di installare altre app: era la causa più probabile dell'avviso di Google",
-  "Gli aggiornamenti arrivano dentro l'app: tocchi Aggiorna e si riapre già aggiornata, senza installare niente",
-  "Se una versione nuova non parte, l'app torna da sola a quella di prima",
-  "Adattata alle versioni più recenti di Android"
+  "I link di brani e stanze si aprono direttamente nell'app",
+  "Mandi l'audio MP3 di un brano a chi vuoi, senza salvarlo prima",
+  "Dentro ci sono già tutte le novità fino alla 4.2",
+  "Brani, canzoni e progressi restano"
  ],
  "contenuti": {
-  "code": 32,
-  "name": "4.1",
+  "code": 33,
+  "name": "4.2",
   "notes": [
-   "Componi un brano: la velocità adesso conta le battute, come un metronomo che batte sull'1. A 120 una battuta in 4/4 e una in 3/4 durano uguale, cambia solo in quante parti si dividono",
-   "Metronomo del compositore: solo sull'1, oppure anche sugli altri numeri, più piano",
-   "La velocità si può trovare battendo l'1 con il dito",
-   "I brani che hai già composto suonano come prima, cambia solo il numero: 160 di prima, in 4/4, adesso si legge 40",
-   "Otto brani nuovi per handpan, shinobue e odaiko, due per ogni difficoltà. Sono in Insieme, Brani, Con lo shinobue",
-   "I quattro più difficili raccontano miti e leggende: Hagoromo, Shiratori, Kurama Tengu e Yamata no Orochi. Hanno anche la versione media e quella facile"
+   "Condividi qualunque brano con l'icona accanto al titolo: chi tocca il link lo apre subito, anche su iPhone e senza avere l'app",
+   "I ritmi, i brani e le registrazioni che hai creato viaggiano dentro il link: chi li riceve li ascolta, li salva tra i suoi e li cambia come vuole",
+   "Audio MP3 di ogni brano: scegli quali strumenti si sentono e a che velocità, poi lo mandi o lo salvi. Se togli il tuo strumento hai la base per suonarci sopra",
+   "Canzoni: in Crea, «Fai una canzone» unisce i tuoi ritmi. Li metti in fila, li ripeti e ne fai suonare più di uno insieme",
+   "In una canzone ogni ritmo tiene la sua velocità, oppure ne scegli una per tutti. Ci vanno handpan, tamburi, flauti e registrazioni"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?1c3eaaeff7638f11",
-  "sha256": "1c3eaaeff7638f1118c18dbedbc689fb22eef8bcaad2334d52243f77b04a5172",
-  "firma": "ELImZTil7WfFH71/2mZMiM0XuF0cN2CoaB70OtEcjWbD2lN3+kN2ZmkebLjvOHT/QK1ojDi9kMS4Dz2f5dIJQ9CT78BMDoWrzfhMFQdCRNYJQo220g6FYEyqqdlIBCFvuPdcE3S+nbGEsOcbsLIn1Ek6ssh4/IS1Sm7lU2Y7V328cy4lbsk/wR7BnPvuqATzB2BpHSnJCqCKCFUOJ6A+9x3JItRQL25fAurN9+LrjQSzIhdlSkgEfOc34haDywN3MVgSCy5V80qLTv7xXMUln6mnxORE0xjaQn254VFDKrYPLc3WLw3CkttJNX6HtfHPPNw3Vjzx0VzYVevCYOFq0Q=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?9ff8f8371ca4d963",
+  "sha256": "9ff8f8371ca4d963251521de76657f34a82b347b17faeb5cbb831e8036456f83",
+  "firma": "T3VUCWsbiyhS+KBWPKFLTbq6tZdkE3YhkffoJZYcBwLhg/U05Zao8iJrHcR9O+vRZbzWNKB0wvJLvJ6s2pSXQhnDAFOxZDuGx4Zwxps7KXTL/LRjEyvMlBpIruMjC87ZG4v22tLxYFjXX8Fj98gSFBRSWkoWkm9a8Wc1KGdy16bXQ51b/mbnL2hDRrx8hz2USnIHaPXZrJ/B42xwybqD4Rbt7pvOJrl3I7ObOiuYeT7HgCfhOMAb6Uuv6JD/SsE75laN1Jf7v/t26vgRwBInG8j5cmmayit7rxZmLMmHkT+X8CMTEe/8++QYsNhuj2/w1PnQje9I3q1Oa4soU30xeQ=="
  }
 }

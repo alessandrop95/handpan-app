@@ -43,7 +43,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)lampada()}
 // il gesto "indietro" del telefono chiude il foglio o la schermata, non l'app
 let argine=false;const alza=()=>{if(!argine){history.pushState({enso:1},'');argine=true}};
 addEventListener('click',alza,true);
-addEventListener('popstate',()=>{if(/^#stanza=/.test(location.hash))return;if(!argine)return;argine=false;if(window.onBack&&onBack())alza();else history.back()});
+addEventListener('popstate',()=>{if(/^#(x\d|b=|stanza=)/.test(location.hash))return;if(!argine)return;argine=false;if(window.onBack&&onBack())alza();else history.back()});
 // installazione su Android e computer: il browser avvisa quando si può
 window.INVITO=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.INVITO=e;window.invitoOk&&invitoOk()});
 addEventListener('appinstalled',()=>{window.INVITO=null;toast('Ensō è installata: la trovi tra le tue app')});

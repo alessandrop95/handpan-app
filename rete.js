@@ -33,7 +33,7 @@ class Rete{// i server insieme; ogni messaggio ha un'impronta e si legge una vol
 // i finali che conosce questa versione: 1 dalla 3.4, 2 dalla 3.9.3 (i ritmi composti nell'app non rallentano). Nella stanza vale il numero più basso tra tutti i telefoni
 const FIN_V=2,BASE='handpan-app/stanza/1/',ONE='HBFCTG';// handpan, flauti, campane, gong e odaiko sono uno solo; gli altri tamburi si possono suonare anche in due o tre
 const rphC={};// le frasi della stanza, uguali per tutti: nascono dalla parte principale e cadono sempre a inizio battuta
-function rph(base){if(rphC[base])return rphC[base];const p=virt(base+':'+partsOf(base)[0]);if(!p)return[];const n=Math.ceil(secs(p)*p.q/60/p.b-1e-6)*p.b,c=[...new Set([0,...phrases(p).o.map(f=>Math.round(f.k/p.b)*p.b)])].filter(x=>x<n).sort((a,b)=>a-b);// in gruppo servono tratti più lunghi: almeno 9 secondi, al massimo sedici in tutto
+function rph(base){if(rphC[base])return rphC[base];const p=virt(base+':'+partsOf(base)[0]);if(!p)return[];const n=p.mb?secs(p)*p.q/60:Math.ceil(secs(p)*p.q/60/p.b-1e-6)*p.b,c=[...new Set([0,...(p.zb?p.zb.map(z=>z[0]):phrases(p).o.map(f=>Math.round(f.k/p.b)*p.b))])].filter(x=>x<n).sort((a,b)=>a-b);// in gruppo servono tratti più lunghi: almeno 9 secondi, al massimo sedici in tutto
  const min=Math.max(9*p.q/60,n/16);for(let i=1;i<c.length;)if(c[i]-c[i-1]<min-1e-6)c.splice(i,1);else i++;if(c.length>1&&n-c[c.length-1]<min*.6)c.pop();return rphC[base]=c.map((a,i)=>[a,i<c.length-1?c[i+1]:n])}
 const partsOf=base=>{const[a,k]=base.split(':');if(a==='z'){const x=insOf(k);return x?[...(x[3]?[]:['H']),...sortP(x[1])]:[]}const t=tkOf(k);return t?[...t.p]:[]};
 // le parti che si possono scegliere in una stanza. Un host con la versione 3.9 o prima non conosce shinobue e gong (pv manca): lì non si offrono
@@ -55,7 +55,7 @@ class Stanza{
  send(){if(!this.host||!this.code)return;this.rev++;const p=[[this.me,this.name,this.part],...Object.entries(this.ps).map(([u,x])=>[u,x.n,x.p])];const x=datiI(this.S.song.slice(2));/* un brano composto qui viaggia con la stanza */this.st={v:1,pv:2,id:this.id,h:this.me,hn:this.name,t:Math.round(clock()),rev:this.rev,p,...this.S,...(x&&{x:perRete(x)})};this.r.pub(this.tp('s'),this.st,1);this.last=clock()}
  set(o){Object.assign(this.S,o);this.send();this.apply()}
  // fa partire tutti dalla frase k: prima l'orario, poi i battiti di attesa
- go(k=this.S.k){const L=virt(this.S.song+':'+this.part),f=rph(this.S.song);k=Math.max(0,Math.min(f.length-1,k));this.set({k,st:'run',pos:f[k][0],at:Math.round(clock()+1500+(L&&L.cn?(L.cn-unaB(L))/L.q*6e6/this.S.sp:0)),fi:Math.min(FIN_V,...Object.values(this.ps).map(x=>x.f||0))})}
+ go(k=this.S.k){const L=virt(this.S.song+':'+this.part),f=rph(this.S.song);k=Math.max(0,Math.min(f.length-1,k));this.set({k,st:'run',pos:f[k][0],at:Math.round(clock()+1500+(L?Math.max(0,contaL(L,f[k][0])-unaB(L))/L.q*6e6/this.S.sp:0)),fi:Math.min(FIN_V,...Object.values(this.ps).map(x=>x.f||0))})}
  halt(){this.set({st:'pause',k:this.kNow()})}
  kNow(){const f=rph(this.S.song);const p=playing?Math.max(from,now()):pos;let k=0;while(k<f.length-1&&f[k+1][0]<=p+1e-6)k++;return k}
  // ---- tutti
@@ -80,7 +80,7 @@ class Stanza{
   else{if(this.st&&(this.try.length<10||this.n%4===0))this.ping();if(this.st&&this.n%4===0)this.r.pub(this.tp('a'),{u:this.me,n:this.name,p:this.part,k:'h',f:FIN_V});if(!this.st&&t-this.t0>9000&&!this.none){this.none=1;UI.room&&UI.room()}const l=this.st&&t-this.seen>14000;if(l!==this.lost){this.lost=l;UI.room&&UI.room()}}}
  // porta questo telefono dove dice lo stato
  apply(){if(this===RM)UI.roomApply&&UI.roomApply(this)}
- share(){return`Suoniamo insieme con Ensō: ${LINK}#stanza=${this.code} Se hai già l'app: Insieme, Brani, Stanza, e scrivi il codice ${this.code}.`}
+ share(){return`Suoniamo insieme con Ensō: ${LINK}b/stanza#${this.code} Se non si apre da sola: Insieme, Brani, Stanza, e scrivi il codice ${this.code}.`}
  leave(){this.gone=true;clearInterval(this.iv);clearTimeout(this.pt);if(this.host&&this.code){this.S.st='end';this.rev++;const o={v:1,id:this.id,st:'end',rev:this.rev,t:Math.round(clock())};this.r.pub(this.tp('s'),o,0);this.r.pub(this.tp('s'),null,1)}else if(!this.host)this.r.pub(this.tp('a'),{u:this.me,k:'x'});const r=this.r;setTimeout(()=>r.close(),400);RM=null}}
 // dall'ora dell'host all'orologio audio di questo telefono. L'orologio audio avanza a scatti: conta il valore più avanti visto di recente
 let aOff=null;function audioClock(){if(!ac)return;const o=ac.currentTime-performance.now()/1000;aOff=aOff===null||o>aOff||aOff-o>.25?o:aOff-2e-5}

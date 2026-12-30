@@ -114,13 +114,14 @@ let PRESE=read('hp-a',[]);if(!Array.isArray(PRESE))PRESE=[];
 let RG=null,SU=null,PL=null,pTk=0;// RG: registrazione in corso; SU: riascolto; PL: il palco aperto
 const DURMAX=600,tieniPrese=()=>{try{localStorage.setItem('hp-a',JSON.stringify(PRESE));return true}catch{return false}};
 function annota(){if(!RG)return;const t=Math.max(TM.lim,ac.currentTime);RG.c.push([Math.max(0,Math.round((t-RG.t0)*1000)),TM.base?TM.base.i:'',S.bpm,+tU(t).toFixed(4),TM.bu])}
-function regParti(){audio();if(SU)riFerma();RG={t0:ac.currentTime,e:[],c:[],set:PL.set,scale:S.scale,tr:TRS};if(TM.base)annota();barra()}
+// con il solo metronomo si segna dove cade un 1: così la registrazione, messa in una canzone, sta sulle sue battute
+function regParti(){audio();if(SU)riFerma();RG={t0:ac.currentTime,e:[],c:[],set:PL.set,scale:S.scale,tr:TRS};if(TM.base)annota();else if(TM.met)RG.mt=[S.bpm,Math.round((tT(TM.bu)-RG.t0)*1000)];barra()}
 // torna la riga scritta: chi suona il flauto ci aggiunge la durata quando lascia la nota
 function regColpo(z,t){if(!RG)return;const e=[Math.max(0,Math.round((t-RG.t0)*1000)),z.o.p+z.o.k,z.z,Math.round(z.x*100),Math.round(z.y*100)];RG.e.push(e);if(RG.e.length>9000)regFine();return e}
 function regFine(muto){const r=RG;if(!r)return;RG=null;const d=Math.round((ac.currentTime-r.t0)*1000);barra();if(!r.e.length){if(!muto)toast('Non hai suonato niente: non l\'ho salvata');return}
  // senza base si toglie l'attesa prima del primo colpo
  for(const e of r.e)if((e[1][0]==='B'||e[1][0]==='F')&&!e[5])e[5]=Math.max(60,d-e[0]);
- const s=r.c.length?0:Math.max(0,r.e[0][0]-250);r.e.forEach(e=>e[0]-=s);const o=new Date(),p={i:'a'+Date.now().toString(36),n:o.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+', '+o.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),t:Date.now(),s:r.set,sc:r.scale,d:Math.max(r.e[r.e.length-1][0]+600,Math.min(d-s,r.e[r.e.length-1][0]+(r.e[r.e.length-1][5]||0)+2500)),e:r.e,c:r.c,...(r.tr&&{tr:r.tr})};
+ const s=r.c.length?0:Math.max(0,r.e[0][0]-250);r.e.forEach(e=>e[0]-=s);const o=new Date(),p={i:'a'+Date.now().toString(36),n:o.toLocaleDateString('it-IT',{day:'numeric',month:'long'})+', '+o.toLocaleTimeString('it-IT',{hour:'2-digit',minute:'2-digit'}),t:Date.now(),s:r.set,sc:r.scale,d:Math.max(r.e[r.e.length-1][0]+600,Math.min(d-s,r.e[r.e.length-1][0]+(r.e[r.e.length-1][5]||0)+2500)),e:r.e,c:r.c,...(r.tr&&{tr:r.tr}),...(r.mt&&!r.c.length&&TM.met&&{mt:[r.mt[0],r.mt[1]-s]})};
  PRESE.unshift(p);if(!tieniPrese()){PRESE.shift();toast('Memoria piena: elimina qualche registrazione e riprova');return}if(!muto)presaFoglio(p,1)}
 const presaDi=i=>PRESE.find(p=>p.i===i);
 // tutti i suoni di una registrazione, in ordine: i colpi e la base com'era in quel momento
@@ -130,9 +131,7 @@ function riParti(p){audio();if(RG)regFine(1);riFerma();if(inMoto()){TM.met=0;TM.
 const drPresa=p=>[...new Set([...p.s.replace('H',''),...p.c.flatMap(c=>{const B=baseDi(c[1]);return B?[...'GNOS'].filter(x=>B[x]):[]})])].join('');
 function riFerma(){SU=null;barra()}
 function riBatti(){if(!SU)return;const lim=ac.currentTime+.15;while(SU.i<SU.l.length&&SU.t0+SU.l[SU.i].t<lim){const e=SU.l[SU.i++],t=Math.max(ac.currentTime,SU.t0+e.t);if(e.b)suonaBase(e.b,t);else{const o=PL.di(e.k)||fintaCopia(e.k,SU.p.s);vocePalco(o,e.z,t,.95,e.du);SU.q.push([t,e])}}
- if(ac.currentTime>SU.t0+SU.p.d/1000+.5){const p=SU.p;riFerma();presaFoglio(p)}}
-// l'audio da salvare: si suona tutto in silenzio, più in fretta che dal vero
-async function presaWav(p,dico){conFiati(p.s);await tamLoad(drPresa(p));const sr=44100,ev=[];for(const e of sequenza(p))ev.push([.1+e.t,t=>{const k=TRS;TRS=p.tr||0;if(e.b)suonaBase(e.b,t);else vocePalco(fintaCopia(e.k,p.s),e.z,t,.95,e.du);TRS=k}]);return wavDi(await finestre(p.d/1000+3,sr,ev,1,dico),sr)}
+ if(ac.currentTime>SU.t0+SU.p.d/1000+.5){const p=SU.p;riFerma();if(p.i)presaFoglio(p)}}
 
 // ---- il palco a tutto schermo
 const PC=document.createElement('section');PC.id='palco';PC.hidden=true;PC.setAttribute('aria-label','Allenamento');PC.innerHTML=`<div class="pbar"><button class="ib" data-act="pchiudi" aria-label="Chiudi">${ic('down')}</button><div class="ptm" role="group" aria-label="Metronomo"><button data-vel="-2" aria-label="Più lento">${ic('meno')}</button><button data-act="pmetro" id="pmetro" aria-pressed="false">${ic('tempo')}<b id="pbpm"></b></button><button data-vel="2" aria-label="Più veloce">${ic('piu')}</button></div><button class="pbs" data-act="pbase" id="pbase" aria-pressed="false">${ic('base')}<span></span></button><button class="prc" data-act="prec" id="prec" aria-pressed="false"><i></i><b></b></button><div class="psu"><span><b></b><i><em></em></i></span><button data-act="pferma">${ic('pause')}Ferma</button></div></div><div class="tav" id="tav"></div>`;
@@ -165,8 +164,8 @@ function cambia(p,d){const n=conta(S.set,p);if(d>0){if(n>=PMAX[p])return;if(S.se
 
 // ---- pagina delle registrazioni
 const presaMeta=p=>`${mmss(p.d/1000)}${(b=>b.length?', con '+b.join(' e '):'')([...new Set(p.c.map(c=>baseDi(c[1])).filter(Boolean).map(b=>b.n))])}`;
-R.prese=()=>`<div class="w">${pillar()}<h1 class="big">Registrazioni</h1>${PRESE.length?`<ul class="rows prs">${PRESE.map(p=>`<li><button class="row" data-act="presa" data-i="${p.i}"><span class="pile">${[...new Set(p.s)].slice(0,3).map(x=>img(x,34)).join('')}</span><span><b>${esc(p.n)}</b><small>${esc(presaMeta(p))}</small></span></button><button class="ib" data-act="presaopt" data-i="${p.i}" aria-label="Altro su ${esc(p.n)}">${ic('altro')}</button></li>`).join('')}</ul><p class="sub sm" style="margin-top:14px">Sono salvate solo su questo telefono. La Copia di sicurezza del Profilo le comprende.</p>`:`<p class="sub">Qui trovi quello che registri. Apri il palco, tocca il cerchio rosso e suona.</p><div class="acts"><button class="btn" data-act="tab" data-n="palco">Scegli gli strumenti</button></div>`}</div>`;
-function presaFoglio(p,nuova){sheet(`<h2>${esc(p.n)}</h2><p class="sub">${nuova?'Registrazione salvata, ':''}${esc(presaMeta(p))}</p><div class="acts"><button class="btn" data-act="presa" data-i="${p.i}">${ic('play')}${nuova?'Riascolta':'Ascolta'}</button><button class="btn alt" data-act="presanome" data-i="${p.i}">Cambia nome</button><button class="btn alt" data-act="presawav" data-i="${p.i}">${ic('dl')}Salva l'audio</button><button class="btn alt" data-act="presavia" data-i="${p.i}">Elimina</button></div>`)}
+R.prese=()=>`<div class="w">${pillar()}<h1 class="big">Registrazioni</h1>${PRESE.length?`<ul class="rows prs">${PRESE.map(p=>`<li><button class="row" data-act="presa" data-i="${p.i}"><span class="pile">${[...new Set(p.s)].slice(0,3).map(x=>img(x,34)).join('')}</span><span><b>${esc(p.n)}</b><small>${esc(presaMeta(p))}</small></span></button><button class="ib" data-act="presaopt" data-i="${p.i}" aria-label="Altro su ${esc(p.n)}">${ic('altro')}</button></li>`).join('')}</ul><p class="sub sm" style="margin-top:14px">Sono salvate solo su questo telefono. La Copia di sicurezza del Profilo le comprende.</p>${rigaLink()}`:`<p class="sub">Qui trovi quello che registri. Apri il palco, tocca il cerchio rosso e suona.</p><div class="acts"><button class="btn" data-act="tab" data-n="palco">Scegli gli strumenti</button></div>`}</div>`;
+function presaFoglio(p,nuova){sheet(`<h2>${esc(p.n)}</h2><p class="sub">${nuova?'Registrazione salvata, ':''}${esc(presaMeta(p))}</p><div class="acts"><button class="btn" data-act="presa" data-i="${p.i}">${ic('play')}${nuova?'Riascolta':'Ascolta'}</button></div><div class="tri due2">${[['manda','share','Condividi'],['presaz','insieme','In una canzone'],['presanome','matita','Cambia nome'],['presavia','cestino','Elimina']].map(([a,i,t])=>`<button data-act="${a}" data-i="${p.i}" data-id="${p.i}">${ic(i)}${t}</button>`).join('')}</div>`)}
 const presaAgg=()=>{if(stack[stack.length-1][0]==='prese'){const y=view.scrollTop;render();view.scrollTop=y}};
 
 Object.assign(ACT,{
@@ -175,8 +174,8 @@ Object.assign(ACT,{
  pvol:(d,e,b)=>{S.bv=+d.v;save();segSet(b)},pb:d=>{closeSheet();tBase(baseDi(d.v))},
  presa:(d,e)=>{const p=presaDi(d.i);if(!p)return;closeSheet();if(PC.hidden)palcoApri(p.s,xy(e),p);else riParti(p)},presaopt:d=>{const p=presaDi(d.i);if(p)presaFoglio(p)},
  presanome:d=>{const p=presaDi(d.i);if(!p)return;sheet(`<h2>Cambia nome</h2><input class="field" id="prn" maxlength="40" aria-label="Nome della registrazione" value="${esc(p.n)}"><div class="acts"><button class="btn" data-act="presaok" data-i="${p.i}">Salva</button></div>`);setTimeout(()=>{const i=$('prn');if(i){i.focus();i.select()}},350)},
- presaok:d=>{const p=presaDi(d.i),v=$('prn').value.trim();if(p&&v){p.n=v;tieniPrese()}document.activeElement&&document.activeElement.blur();closeSheet();presaAgg()},
- presawav:async d=>{const p=presaDi(d.i);if(!p)return;closeSheet();toast('Preparo l\'audio…');try{const u=await presaWav(p,k=>k<100&&toast(`Preparo l'audio… ${k}%`));saveFile('Ensō, '+p.n.replace(/[^\p{L}\d ]/gu,'')+'.wav','audio/x-wav',u)}catch{toast('Audio non riuscito')}},
+ presaok:d=>{const p=presaDi(d.i),v=$('prn').value.trim();if(p&&v){p.n=v;tieniPrese();rinfresca(p.i)}document.activeElement&&document.activeElement.blur();closeSheet();presaAgg()},
+ presaz:d=>{closeSheet();if(!PC.hidden)palcoChiudi();zMetti(d.i)},
  presavia:d=>{const p=presaDi(d.i);if(p)sheet(`<h2>Eliminare "${esc(p.n)}"?</h2><p class="sub">Non si può recuperare.</p><div class="acts"><button class="btn" data-act="presavia2" data-i="${p.i}">Elimina</button><button class="btn alt" data-act="closesheet">Tienila</button></div>`)},
  presavia2:d=>{PRESE=PRESE.filter(p=>p.i!==d.i);tieniPrese();closeSheet();presaAgg();toast('Eliminata')}});
 

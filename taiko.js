@@ -58,11 +58,12 @@ function synHit(n,t,v=1){const p=n[0],k=n[2],soft=k==='d'||k==='k',s=ac.createBu
  if(soft){const f=ac.createBiquadFilter();f.type='lowpass';f.frequency.value={N:700,O:900,G:420,S:3200}[p]*(k==='k'?3:1);s.connect(f);f.connect(g)}else s.connect(g);g.connect(out);s.start(t)}
 
 // ---- mani e sillabe. La destra sta sui battiti, la sinistra in mezzo; se ci sono solo battiti, o gruppi di tre, le mani si alternano
-function dhands(ev,L){let u=9;for(let i=1;i<ev.length;i++)u=Math.min(u,ev[i].t-ev[i-1].t||9);const alt=u>=L.k-1e-6||L.k===3||L.b%2===1&&L.k===1;let h='L',pt=-9;
+// poi: quando torna ogni tamburo dopo l'ultimo colpo, se il ritmo non finisce qui
+function dhands(ev,L,poi){if(L.mz)return maniZ(ev,L);let u=9;for(let i=1;i<ev.length;i++)u=Math.min(u,ev[i].t-ev[i-1].t||9);const alt=u>=L.k-1e-6||L.k===3||L.b%2===1&&L.k===1;let h='L',pt=-9;
  for(const e of ev){const gap=e.t-pt;if(e.h)h=e.h;else if(alt)h=gap>=2*L.k-1e-6?'R':other(h);else h=Math.round(e.t/u)%2?'L':'R';e.o=e.o.map((q,i)=>({...q,v:1,h:i?other(h):h}));pt=e.t}
  // sillabe, tamburo per tamburo
  const by={};ev.forEach(e=>e.o.forEach(q=>(by[q.n[0]]=by[q.n[0]]||[]).push([e.t,q])));const sh=L.k===3?1:L.k/2;
- for(const p in by)by[p].forEach(([t,q],i,a)=>{const g=(i<a.length-1?a[i+1][0]:t+4)-t,b=i?t-a[i-1][0]:9,s=g<=sh+1e-6,l=q.h==='L'&&b<=sh+1e-6,k=q.n[2];q.y=k==='D'?p==='S'?l?'ke':s?'te':'ten':l?s?'ko':'kon':s?'do':'don':k==='d'?q.h==='L'?'ku':'tsu':l?'ra':'ka'});return ev}
+ for(const p in by)by[p].forEach(([t,q],i,a)=>{const g=(i<a.length-1?a[i+1][0]:poi&&poi[p]||t+4)-t,b=i?t-a[i-1][0]:9,s=g<=sh+1e-6,l=q.h==='L'&&b<=sh+1e-6,k=q.n[2];q.y=k==='D'?p==='S'?l?'ke':s?'te':'ten':l?s?'ko':'kon':s?'do':'don':k==='d'?q.h==='L'?'ku':'tsu':l?'ra':'ka'});return ev}
 const SAY=q=>soloV(q.n[0])?q.y:q.n[2]==='D'?/^(don|ten|kon)$/.test(q.y)?q.y.toUpperCase():q.y:q.n[2]==='K'?q.y.toUpperCase():q.y;
 // le parti che suona l'app
 const mkAcc=L=>(L.acc||[]).flatMap((a,_,A)=>{let e,g;if(a.p==='H'){const l=songOf(L.zp||L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{const x=expand({...L,s:a.s,f:a.f}).ev;e=soloV(a.p)?maniV(x):dhands(x,L);g=(L.z?{S:.46,N:.72,O:.7,G:L.all==='HG'?1:.88,F:.92,B:/[GNOSQ]/.test((L.dr||'')+A.map(x=>x.p).join(''))?1.02:.9,C:.9,T:1.1}:{S:.6,N:.85,O:.85,G:.95,F:.95,B:.95,C:.95,T:1.15})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
