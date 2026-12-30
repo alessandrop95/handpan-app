@@ -10,20 +10,19 @@
   "Adattata alle versioni più recenti di Android"
  ],
  "contenuti": {
-  "code": 28,
-  "name": "3.9.2",
+  "code": 29,
+  "name": "3.9.3",
   "notes": [
-   "In Crea c'è una chat con l'AI: descrivi la musica che vuoi e ne nasce un brano da ascoltare, cambiare e suonare",
-   "Puoi partire da un motivo tuo: suonato sullo schermo, sul tuo handpan vero o scritto nel messaggio",
-   "Tocchi il disegno del brano e chiedi di cambiare solo quel punto. Confronti prima e dopo, e tieni la versione che preferisci",
-   "Da qualunque brano dell'app: Strumenti, Cambialo in chat. Per esempio per aggiungere i tamburi",
-   "Due strumenti nuovi, flauto di bambù e campane con gong: li suona l'app, oppure scegli quella parte e la suoni tu",
-   "La chat usa Claude, in due modi: con un conto a consumo, pochi centesimi a richiesta e un limite al mese, oppure con l'abbonamento che hai già, copiando e incollando",
-   "Ultimi ritocchi: incolli la risposta di Claude e il brano appare subito, e i pulsanti della chat rispondono anche mentre un brano suona"
+   "Componi un brano: la velocità conta i numeri sopra le caselle, adesso anche in 6/8 e 7/8. Il numero si accende mentre suona",
+   "Nel compositore c'è il metronomo: tocca la velocità in alto e accendilo",
+   "I brani che componi tengono la stessa velocità fino all'ultimo colpo. Prima, una volta salvati, rallentavano alla fine",
+   "La velocità arriva a 240, 160 in 6/8, e cambia da sola se tieni premuto + o −",
+   "Nel lettore il metronomo resta a tempo anche dopo una pausa, o se parti da una nota a metà battito",
+   "Dalla 3.9, in Crea: la chat con l'AI per comporre e cambiare i brani, il flauto di bambù e le campane con il gong"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?0ccec8d35374b185",
-  "sha256": "0ccec8d35374b1857e72019d2df5e177be48f8b3202f88e322e8e48a0fd4b13d",
-  "firma": "ijk3d57GlF5WfWGij3QWzw8gMhHFuTOObLg9f5pIBv11oP0JCh2qE6rO16Nsc8HprW+4xtNiK47wwwo3elzWTsXO6wiKHD1Ui7elfuPA0sJSzcD13StcPnSZWGqxYLC8pyzXKYigFNoPHcFwVtZlYeygjl67d4lTqRXD3MOTOAlQb4iQdVwhw6Lj/fCiQ6l8f9MK7+RWRdQmi9PM1b/XPmQlSR0JkISYItdgJugslyXa5teA6CGIBmDArru/isktscqo8XTS7o9YCCuVH3M42hBO66YBUEAZjtTup/LgTJ3BOp7GPt6J9YJjefBQh4foMSDshe1g8Vl5cHkHkw+1JQ=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?ba404a80225c5b39",
+  "sha256": "ba404a80225c5b398a5f427956bcf4b7a1a4e62aaa273d1bd499dff8d797a6b9",
+  "firma": "IsnAhQXIkNTgItjrfsQbLdgLegbPnJTRvZCOOxe1fZnAAWzyznHxU7IF19DbGBxpNTvrni4SoBLz6t4dlUaUbvZhQ9hq4L56xJgSxaNQ6LUtK8ROAwonZUjvYuq6pBXJb3hMNWR4WiZdMCj0ajQILL7qnuFSfCacmFSSxOWbb2XJxk3j4uBg6vks5bgcHnKgeeQ3pRXZZsp6FKmPT/QZVBB6trUlW1r6g5ZjlbgA6vhTu+HPt48RLWhBZ7jjzAmXE4jFypkBh5gXQ9ImJ0x/1aiah4OXIvHYXtLVarGxn0k0u1Kh5OmrBFQfE2nEXt4Ak17otTX4O0KjpZetmmhf1Q=="
  }
 }

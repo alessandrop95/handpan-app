@@ -4,7 +4,8 @@
 
 // ---- brani composti per handpan e tamburi. Uno: {n, m metro, q unità al minuto, p strumenti, B battute, r quante volte, t quando}.
 // Una battuta ha una riga per strumento: lettere per i tamburi ('D-dd----'), una lista per l'handpan (['D','','af',"d'"]: due lettere sono due note insieme, l'apostrofo vuol dire piano)
-const METRI={4:{n:'4/4',b:4,k:1,s:8,f:1,g:[4,4]},3:{n:'3/4',b:3,k:1,s:6,f:1,g:[2,2,2]},6:{n:'6/8',b:6,k:3,s:6,f:3,g:[3,3]},7:{n:'7/8',b:7,k:1,s:7,f:2,g:[2,2,3]}};
+// s: caselle in una battuta. a: le caselle su cui cade un battito, quelle che hanno il numero sopra: 160 vuol dire 160 di queste al minuto, le altre stanno in mezzo. f: quante unità di q fanno un battito
+const METRI={4:{n:'4/4',b:4,k:1,s:8,f:1,g:[4,4],a:[0,2,4,6]},3:{n:'3/4',b:3,k:1,s:6,f:1,g:[2,2,2],a:[0,2,4]},6:{n:'6/8',b:6,k:3,s:6,f:3,g:[3,3],a:[0,3]},7:{n:'7/8',b:7,k:1,s:7,f:2,g:[2,2,3],a:[0,2,4]}};
 const BMAX=16,MB={},OSP={};// OSP: brani arrivati da un altro telefono nella stanza
 // quello che non si riesce a leggere si salta: un brano rovinato non deve fermare gli altri
 let MIEI={},GEN={};{const a=read_('hp-g'),g=read_('hp-ge'),ok=k=>typeof k==='string'&&/^\w{2,20}$/.test(k);for(const k in a){const x=ok(k)&&pulisci(a[k]);if(x)MIEI[k]={...x,t:+a[k].t||0}}const x=ok(g.i)&&pulisci(g);if(x)GEN={...x,i:g.i}}
@@ -18,7 +19,7 @@ function montaI(k,x){const M=METRI[x.m],u=M.b/M.s,ps=[...x.p].filter(p=>x.B.some
  for(let a=0;a<x.B.length;a+=4){const B=x.B.slice(a,a+4),T=B.length*M.s,ev=[],d={};B.forEach((b,i)=>(b.H||[]).forEach((c,j)=>c&&ev.push([i*M.s+j,c])));
   const h=ev.length?(ev[0][0]?'r'+ev[0][0]*u+' ':'')+ev.map(([t,c],i)=>{const n=c.replace("'",''),z=(i<ev.length-1?ev[i+1][0]:T)-t;return(n.length>1?'['+n+']':n)+(c.includes("'")?"'":'')+z*u}).join(' '):'r'+T*u;
   for(const p of ps)if(p!=='H')d[p]=B.map(b=>b[p]||vuota(x.m,p)).join('|');s.push([x.B.length>4?`Battute ${a+1}-${a+B.length}`:'Brano',h,d])}
- const n=x.B.length,r=x.r||1;return{i:k,n:x.n||'Senza titolo',c:'',l:livI(x),b:M.b,k:M.k,q:x.q,t:'',s,f:s.map((_,i)=>String.fromCharCode(65+i)).join('').repeat(r),mio:1,tam:ps.filter(p=>p!=='H').join(''),noH:!ps.includes('H'),
+ const n=x.B.length,r=x.r||1;return{i:k,n:x.n||'Senza titolo',c:'',l:livI(x),b:M.b,k:M.k,q:x.q,...(M.g.every(z=>z===M.g[0])?{}:{bt:M.a.map(c=>c*u)}),t:'',s,f:s.map((_,i)=>String.fromCharCode(65+i)).join('').repeat(r),mio:1,tam:ps.filter(p=>p!=='H').join(''),noH:!ps.includes('H'),
   d:`${n===1?'Una battuta':n+' battute'} in ${M.n}${r>1?`, ripetut${n===1?'a':'e'} ${['','','due','tre','quattro','','','','otto'][r]} volte`:''}`}}
 // quello che i brani già pronti tengono in memoria si butta quando un brano cambia
 function dimentica(k){delete MB[k];for(const c of[vCache,rphC,FM,PHC,VSC,pick1])for(const i in c)if(i===k||i.startsWith('z:'+k+':')||i==='z:'+k)delete c[i]}
