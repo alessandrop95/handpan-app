@@ -9,16 +9,16 @@ const gruS=(b,k)=>k>1?Array(Math.round(b/k)).fill(k):b>5?GRS[b]||[b]:Array(b).fi
 const METS={'4/4':[4,1],'3/4':[3,1],'2/4':[2,1],'5/4':[5,1],'6/8':[6,3],'9/8':[9,3],'12/8':[12,3],'7/8':[7,1]},nomeM=([b,k])=>Object.keys(METS).find(x=>METS[x][0]===b&&METS[x][1]===k)||(k===2?b/2+'/2':b>5?b+'/8':b+'/4');
 const SUDD={1:[1,2,3,4,6,8,12],2:[1,2,4,6,8,3,12],3:[1,3,6,12,2,4,9]};// in quante parti si può dividere un gruppo di 1, 2 o 3 unità
 // ---- i segni. Ogni strumento ha i suoi: dal segno alla nota dell'app, e ritorno
-const SEH={D:'D',a:'a',b:'b',c:'c',d:'d',e:'e',f:'f',g:'g',A:'A',C:'C',x:'x'},SEF={d:0,e:1,f:2,g:3,a:4,b:5,c:6,D:7,E:8,F:9,G:10,A:11},SEC={G:0,D:1,F:2,A:3,C:4};
-const segni=p=>p==='H'?/^[DabcdefgACx]$/:p==='F'?/^[defgabcDEFGA]$/:p==='C'?/^[GDFACgdfac]$/:/^[DdKk]$/;
+const SEH={D:'D',a:'a',b:'b',c:'c',d:'d',e:'e',f:'f',g:'g',A:'A',C:'C',x:'x'},SEF={d:0,e:1,f:2,g:3,a:4,b:5,c:6,D:7,E:8,F:9,G:10,A:11},SEC={G:0,D:1,F:2,A:3,C:4},SEB={c:0,d:1,e:2,f:3,g:4,a:5,b:6,C:7,D:8,E:9,F:10,G:11,A:12,B:13,X:14,Y:15},fiatoP=p=>p==='F'||p==='B';// SEB, lo shinobue: minuscole le note basse, maiuscole quelle alte, X e Y il Do e il Re acutissimi
+const segni=p=>p==='H'?/^[DabcdefgACx]$/:p==='F'?/^[defgabcDEFGA]$/:p==='B'?/^[c-gabC-GABXY]$/:p==='C'?/^[GDFACgdfac]$/:p==='T'?/^[Dd]$/:/^[DdKk]$/;
 // un gruppo diventa una lista di caselle: '' niente, '.' silenzio (conta per il flauto), {n: segni insieme, s: piano}
-function caselleS(p,g){const o=[],re=/\[([^\]\s]*)\](['’]?)|([A-Za-z])(['’]?)|([-.])/g;let m,u=0,sporco=0;while((m=re.exec(g))){if(m.index>u)sporco+=m.index-u;u=re.lastIndex;if(m[5]){o.push(m[5]==='.'&&p==='F'?'.':'');continue}
-  let n=(m[1]!==undefined?[...m[1]]:[m[3]]).map(c=>p==='H'&&c==='X'?'x':c).filter(c=>segni(p).test(c)),s=!!(m[2]||m[4]);if(!n.length){if(/[rR]/.test(m[3]||m[1]||''))o.push(p==='F'?'.':'');else{o.push('');sporco++}continue}
-  n=[...new Set(n)];if(p==='F')n=n.slice(-1);else if(p==='H'&&n.length>2){n.sort((a,b)=>hz2(a)-hz2(b));n=[n[0],n[n.length-1]]}else if(p==='C'){s=s||n.every(c=>/[a-z]/.test(c));n=[...new Set(n.map(c=>c.toUpperCase()))].slice(0,2)}else if(p!=='H')n=n.slice(0,1);o.push({n:n.join(''),s})}
+function caselleS(p,g){const o=[],re=/\[([^\]\s]*)\](['’]?)|([A-Za-z])(['’]?)|([-.])/g;let m,u=0,sporco=0;while((m=re.exec(g))){if(m.index>u)sporco+=m.index-u;u=re.lastIndex;if(m[5]){o.push(m[5]==='.'&&fiatoP(p)?'.':'');continue}
+  let n=(m[1]!==undefined?[...m[1]]:[m[3]]).map(c=>p==='H'&&c==='X'?'x':c).filter(c=>segni(p).test(c)),s=!!(m[2]||m[4]);if(!n.length){if(/[rR]/.test(m[3]||m[1]||''))o.push(fiatoP(p)?'.':'');else{o.push('');sporco++}continue}
+  n=[...new Set(n)];if(fiatoP(p))n=n.slice(-1);else if(p==='H'&&n.length>2){n.sort((a,b)=>hz2(a)-hz2(b));n=[n[0],n[n.length-1]]}else if(p==='C'){s=s||n.every(c=>/[a-z]/.test(c));n=[...new Set(n.map(c=>c.toUpperCase()))].slice(0,2)}else if(p!=='H')n=n.slice(0,1);o.push({n:n.join(''),s})}
  if(u<g.length)sporco+=g.length-u;return{o,sporco}}
 const hz2=c=>c==='x'?0:hz(TOK[c]);
 // una battuta scritta diventa note con il loro istante. Quello che non torna si aggiusta, contando quante volte (err)
-function battS(p,txt,M){const G=gruS(...M),b=M[0],ev=[];let err=0,t0=String(txt||'').replace(/[–—−_~]/g,'-').replace(/[()|"*]/g,' ').trim();if(!t0||/^[-.]+$/.test(t0)&&t0.length<G.length)return{ev:p==='F'?[{t:0,n:''}]:[],err:0};
+function battS(p,txt,M){const G=gruS(...M),b=M[0],ev=[];let err=0,t0=String(txt||'').replace(/[–—−_~]/g,'-').replace(/[()|"*]/g,' ').trim();if(!t0||/^[-.]+$/.test(t0)&&t0.length<G.length)return{ev:fiatoP(p)?[{t:0,n:''}]:[],err:0};
  let g=t0.split(/\s+/).map(x=>caselleS(p,x));for(const x of g)err+=x.sporco?1:0;g=g.map(x=>x.o).filter(x=>x.length);
  // gruppi in numero sbagliato: se tutti insieme si dividono bene si ridistribuiscono, altrimenti si taglia o si riempie
  if(g.length!==G.length){const c=g.flat(),r=[1,2,4,.5,3].find(r=>Math.abs(c.length*r-b)<1e-9||Math.abs(c.length/r-b)<1e-9),u=r&&(Math.abs(c.length/r-b)<1e-9?1/r:r);if(u&&G.every(n=>Math.abs(n/u-Math.round(n/u))<1e-9)){let i=0;g=G.map(n=>c.slice(i,i+=Math.round(n/u)))}else{err++;while(g.length<G.length)g.push(['']);g.length=G.length}}
@@ -38,8 +38,8 @@ const FINS={rallenta:'c',sfuma:'d',risuona:'a',netto:'n'};
 // ---- dallo spartito all'app. Ogni sezione ha le sue battute; una riga più corta della sezione si ripete
 const lungS=z=>Math.max(1,...Object.values(z[2]).map(s=>barre(s).length));
 const notS=(p,s,n,M)=>{const B=barre(s),o=[];for(let i=0;i<n;i++)for(const e of battS(p,B[i%B.length],M).ev)o.push({...e,t:e.t+i*M[0]});return o};
-const letS=(p,e)=>p==='H'?[...e.n].map(c=>SEH[c]):p==='F'?[FLT[SEF[e.n]]]:p==='C'?[...e.n].map(c=>CAT[SEC[c]]):[DT[p]['DdKk'.indexOf(e.n)]];
-function rigaS(p,ev,T){const a=[...ev].sort((x,y)=>x.t-y.t).filter((e,i,z)=>e.n||p==='F'&&i&&z[i-1].n);if(!a.some(e=>e.n))return'r'+T;let o=a[0].t>0?['r'+a[0].t]:[];a.forEach((e,i)=>{const d=(i<a.length-1?a[i+1].t:T)-e.t;if(d<=1e-9)return;if(!e.n)return o.push('r'+d);const l=letS(p,e);o.push((l.length>1?'['+l.join('')+']':l[0])+(e.s?"'":'')+d)});return o.join(' ')}
+const letS=(p,e)=>p==='H'?[...e.n].map(c=>SEH[c]):p==='F'?[FLT[SEF[e.n]]]:p==='B'?[BLT[SEB[e.n]]]:p==='C'?[...e.n].map(c=>CAT[SEC[c]]):[DT[p]['DdKk'.indexOf(e.n)]];
+function rigaS(p,ev,T){const a=[...ev].sort((x,y)=>x.t-y.t).filter((e,i,z)=>e.n||fiatoP(p)&&i&&z[i-1].n);if(!a.some(e=>e.n))return'r'+T;let o=a[0].t>0?['r'+a[0].t]:[];a.forEach((e,i)=>{const d=(i<a.length-1?a[i+1].t:T)-e.t;if(d<=1e-9)return;if(!e.n)return o.push('r'+d);const l=letS(p,e);o.push((l.length>1?'['+l.join('')+']':l[0])+(e.s?"'":'')+d)});return o.join(' ')}
 // quanti colpi al secondo ha lo strumento più impegnato
 function livS(x){let mx=0;const T=x.f.reduce((s,i)=>s+lungS(x.Z[i]),0)*x.m[0]*60/x.q;for(const p of x.p){const c=x.Z.map(z=>z[2][p]?notS(p,z[2][p],lungS(z),x.m).filter(e=>e.n).length:0);mx=Math.max(mx,x.f.reduce((s,i)=>s+c[i],0)/T)}return mx<1?1:mx<2.1?2:mx<3.6?3:mx<5.4?4:5}
 function montaS(k,x){const[b,kk]=x.m,ps=[...x.p].filter(p=>x.Z.some(z=>z[2][p]&&/[A-Za-z]/.test(z[2][p]))),s=x.Z.map(z=>{const n=lungS(z),T=n*b,d={};for(const p of ps)if(p!=='H')d[p]='='+rigaS(p,z[2][p]?notS(p,z[2][p],n,x.m):[],T);return[z[0],rigaS('H',z[2].H?notS('H',z[2].H,n,x.m):[],T),d,z[1]]});
@@ -54,17 +54,17 @@ function daBrano(L,ver){const z=L.z||(L.tam!==undefined?L.i:''),tk=!z&&L.base&&L
  else if(tk)for(const p of new Set([...L.all].map(dk))){const l=virt(L.base+':'+p);metti(p,expand(l).ev)}else metti('H',arrange(expand(L),L,L.y?ver||1:1).ev);
  // le sezioni nell'ordine in cui si suonano; quelle identiche si scrivono una volta sola
  const B=tk?virt(L.base+':'+L.all):base,sc=sects(B),lun=c=>parse(sc[c.charCodeAt(0)-65][1]).reduce((a,k)=>a+k.d,0);let t=0;for(const c of B.f){const l=lun(c);rit.push([t,t+l,sc[c.charCodeAt(0)-65]]);t+=l}
- const nota=p=>n=>p==='H'?INV[n]:p==='F'?Object.keys(SEF).find(k=>SEF[k]===iV(n)):p==='C'?Object.keys(SEC).find(k=>SEC[k]===iV(n)):n[2],ps=sortP(Object.keys(R).join('')),Z=[],f=[],vis={};
+ const nota=p=>n=>p==='H'?INV[n]:p==='F'?Object.keys(SEF).find(k=>SEF[k]===iV(n)):p==='B'?Object.keys(SEB).find(k=>SEB[k]===iV(n)):p==='C'?Object.keys(SEC).find(k=>SEC[k]===iV(n)):n[2],ps=sortP(Object.keys(R).join('')),Z=[],f=[],vis={};
  // i brani che non cominciano o non finiscono su una battuta intera si allineano alla battuta: conta dove cadono le note
  const nb=Math.max(1,Math.ceil(t/L.b-E)),tagli=[...new Set(rit.map(r=>Math.round(r[0]/L.b)))].filter(b=>b<nb);tagli.forEach((a,i)=>{const b=i<tagli.length-1?tagli[i+1]:nb,r=[...rit].reverse().find(r=>Math.round(r[0]/L.b)===a),T={};
-  for(const p of ps){const o=[];for(let j=a;j<b;j++){const w=j*L.b,ev=[];for(const e of R[p]){if(e.t>=w-E&&e.t<w+L.b-E)ev.push({t:Math.max(0,e.t-w),n:e.n.map(nota(p)).join(''),s:e.v<=.5});else if(p==='F'&&e.t+e.d>w+E&&e.t+e.d<w+L.b-E&&!R[p].some(q=>Math.abs(q.t-e.t-e.d)<E))ev.push({t:e.t+e.d-w,n:''});if(p==='F'&&e.t>=w-E&&e.t+e.d<w+L.b-E&&!R[p].some(q=>Math.abs(q.t-e.t-e.d)<E))ev.push({t:e.t+e.d-w,n:''})}ev.sort((x,y)=>x.t-y.t);o.push(scriviB(p,ev,M))}if(o.some(x=>x!=='-'))T[p]=corto(o).join(' | ')}
+  for(const p of ps){const o=[];for(let j=a;j<b;j++){const w=j*L.b,ev=[];for(const e of R[p]){if(e.t>=w-E&&e.t<w+L.b-E)ev.push({t:Math.max(0,e.t-w),n:e.n.map(nota(p)).join(''),s:e.v<=.5});else if(fiatoP(p)&&e.t+e.d>w+E&&e.t+e.d<w+L.b-E&&!R[p].some(q=>Math.abs(q.t-e.t-e.d)<E))ev.push({t:e.t+e.d-w,n:''});if(fiatoP(p)&&e.t>=w-E&&e.t+e.d<w+L.b-E&&!R[p].some(q=>Math.abs(q.t-e.t-e.d)<E))ev.push({t:e.t+e.d-w,n:''})}ev.sort((x,y)=>x.t-y.t);o.push(scriviB(p,ev,M))}if(o.some(x=>x!=='-'))T[p]=corto(o).join(' | ')}
   const k=JSON.stringify([T,r[2][3]||1,b-a]);if(!(k in vis)){vis[k]=Z.length;if(!Object.keys(T).length)T.H=Array(b-a).fill('-').join(' | ');else if(lungS([0,0,T])<b-a){const p=Object.keys(T)[0],B=barre(T[p]);T[p]=[...Array(b-a)].map((_,i)=>B[i%B.length]).join(' | ')}Z.push([r[2][0],r[2][3]||1,T])}f.push(vis[k])});
  return{v:2,n:B.n,d:'',m:M,q:L.q,p:ps,Z,f,fin:(FIN[pienoDi(L.i)]||{}).t||(tk?'a':'c')}}
 // quattro battute uguali si scrivono una volta: la riga si ripete da sola. Vale solo se il giro sta un numero intero di volte
 const corto=o=>{for(const n of[1,2,4])if(o.length>n&&o.length%n===0&&o.every((x,i)=>x===o[i%n]))return o.slice(0,n);return o};
 
 // ---- quello che arriva da fuori (dalla chat, dalla stanza, da una copia) si controlla prima di usarlo
-const PST=/^[HFCGNOS]{1,7}$/,SMAX=64,BATT=400;
+const PST=/^[HBFCTGNOS]{1,9}$/,SMAX=64,BATT=400;
 function pulisciS(x){if(!x||typeof x!=='object'||x.v!==2||!Array.isArray(x.m)||!Array.isArray(x.Z)||!Array.isArray(x.f)||typeof x.p!=='string'||!PST.test(x.p))return null;const M=[+x.m[0],+x.m[1]];if(!(M[0]>=2&&M[0]<=12&&[1,2,3].includes(M[1])&&M[0]%M[1]===0&&M[0]===Math.round(M[0]))||!x.Z.length||x.Z.length>SMAX||!x.f.length||x.f.length>SMAX*2)return null;const p=sortP(x.p),Z=[];
  for(const z of x.Z){if(!Array.isArray(z)||!z[2]||typeof z[2]!=='object')return null;const T={};for(const i of p){const s=Object.prototype.hasOwnProperty.call(z[2],i)?z[2][i]:0;if(typeof s==='string'&&s.length<9000)T[i]=barre(s).slice(0,SMAX).map(b=>scriviB(i,battS(i,b,M).ev,M)).join(' | ')}if(!Object.keys(T).length)T[p[0]]='-';Z.push([String(z[0]||'').replace(/[<>]/g,'').slice(0,40),vol2(z[1])?z[1]:1,T])}
  const f=x.f.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<Z.length);if(!f.length)return null;while(f.length>1&&f.reduce((s,i)=>s+lungS(Z[i]),0)>BATT)f.pop();
@@ -76,7 +76,7 @@ function righe(txt){const o={h:{},Z:[],mod:[],err:0,n:0};let z=null;
  for(let r of String(txt||'').split('\n')){r=r.trim().replace(/^[*`>#\s]+(?=[A-Za-z[@])/,'').replace(/\*\*/g,'');if(!r)continue;let m;
   if((m=r.match(/^\[\s*([^\]|]*?)\s*(?:\|\s*([^\]]*?)\s*)?\]$/))){const a=m[1].match(/^([A-Z]\d{0,2})\b[\s.:-]*(.*)$/);z={k:a?a[1]:m[1],n:a?a[2]:m[1],v:m[2]||'',T:{}};o.Z.push(z);continue}
   if((m=r.match(/^@\s*(\d+)\s*(?:[-–]\s*(\d+))?\s*:?$/))){z={a:+m[1],b:+(m[2]||m[1]),T:{}};o.mod.push(z);continue}
-  if((m=r.match(/^([HFCGNOS])\s*[:=]\s*(.*)$/))&&z){const s=m[2].replace(/^\|+|\|+$/g,'').trim();z.T[m[1]]=z.T[m[1]]?z.T[m[1]]+' | '+s:s;o.n++;continue}
+  if((m=r.match(/^([HBFCTGNOS])\s*[:=]\s*(.*)$/))&&z){const s=m[2].replace(/^\|+|\|+$/g,'').trim();z.T[m[1]]=z.T[m[1]]?z.T[m[1]]+' | '+s:s;o.n++;continue}
   if((m=r.match(/^([A-Za-zà-ù]+)\s*:\s*(.+)$/))&&CHIAVI[m[1].toLowerCase()]){o.h[CHIAVI[m[1].toLowerCase()]]=m[2].trim();continue}}
  if(o.h.f)o.h.f=o.h.f.replace(/\([\d\s–-]*\)/g,' ').replace(/([A-Z]\d{0,2})\s*[x×*]\s*(\d)\b/g,(_,a,n)=>(a+' ').repeat(Math.max(1,+n)))
  return o}

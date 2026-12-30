@@ -3,8 +3,8 @@
 // Ogni sezione: [nome, battute, {tamburo: ritmo}, mani]. Nel ritmo ogni segno è un passo uguale dentro la battuta:
 // D colpo pieno al centro, d leggero, K bordo, k bordo leggero, - niente; | separa le battute, *3 le ripete.
 const DR={N:{n:'Nagado',a:'il nagado',img:'nagado',d:'Il corpo del ritmo: don e ka.',z:1},S:{n:'Shime',a:'lo shime',img:'shime',d:'Acuto. Tiene il tempo: ten e teke.',z:.66},O:{n:'Okedo',a:'l\'okedo',img:'okedo',d:'Leggero, anche a tracolla: si suona da due lati.',z:.86},G:{n:'Odaiko',a:'l\'odaiko',img:'odaiko',d:'Il più grande. Lo suoni di fronte, a braccia aperte.',z:1.2},Q:{n:'Nagado 2',a:'il secondo nagado',img:'nagado',d:'',z:1},H:{n:'Handpan',a:'l\'handpan',img:'pan-8',d:'',z:1}};
-const ORD='HFCGNQOS',dk=p=>p==='Q'?'N':p,sortP=s=>[...new Set(s)].sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b)).join('');
-const DT={N:'NnMm',S:'SsTt',O:'OoPp',G:'HhJj'};
+const ORD='HBFCTGNQOS',dk=p=>p==='Q'?'N':p,sortP=s=>[...new Set(s)].sort((a,b)=>ORD.indexOf(a)-ORD.indexOf(b)).join('');
+const DT={N:'NnMm',S:'SsTt',O:'OoPp',G:'HhJj',T:'хц'};// T: il gong da solo, forte e piano
 const TK=[
 // ---- esercizi
 {i:'rimbalzo',n:'Rimbalzo',c:'e',p:'N',l:1,q:76,t:'Lascia cadere la bacchetta e lasciala risalire da sola: è la pelle che la spinge.',s:[['Mano destra',2,{N:'D-D-'},'R'],['Mano sinistra',2,{N:'D-D-'},'L'],['Alternate',4,{N:'DDDD'},'RL']],f:'AABBCCC'},
@@ -93,7 +93,7 @@ const vCache={};
 // 'k:brano:tamburi' è un brano per taiko con i tamburi scelti; 'z:brano:parte' un brano per handpan e tamburi
 function virt(id){if(vCache[id])return vCache[id];const[a,k,q]=id.split(':');let L=null;try{L=a==='k'?tkL(k,q):a==='z'?insL(k,q):null}catch(e){L=null}if(L)L.i=id;return vCache[id]=L}
 const tkOf=k=>TK.find(t=>t.i===k)||null,insOf=k=>INS.find(x=>x[0]===k)||(gemello(k)?[k,...insOf(pienoDi(k)).slice(1)]:null)||(typeof altroIns==='undefined'?null:altroIns(k)),songOf=k=>LES.find(l=>l.i===k)||CON.find(l=>l.i===k)||gemello(k)||(typeof altroI==='undefined'?null:altroI(k));
-function tkL(k,q){let t=tkOf(k);if(!t)return null;if(t.c==='e'&&t.p==='N'&&(q==='O'||q==='G'))t={...t,p:q,q:q==='G'?Math.round(t.q*.8):t.q,s:t.s.map(x=>[x[0],x[1],{[q]:x[2].N},x[3]])};const ps=sortP(q||t.p[0]).split('').filter(p=>t.p.includes(p));if(!ps.length)return null;const b=t.b||4;
+function tkL(k,q){let t=tkOf(k);if(!t)return null;if(t.c==='e'&&t.p==='N'&&(q==='O'||q==='G'))t={...t,p:q,q:q==='G'?Math.round(t.q*.8):t.q,s:t.s.map(x=>[x[0],x[1],{[q]:x[2].N},x[3]])};let ps=sortP(q||t.p[0]).split('').filter(p=>t.p.includes(p));if(ps.length>1&&ps.some(soloV))ps=ps.some(p=>!soloV(p))?ps.filter(p=>!soloV(p)):[ps[0]];/* chi suona il gong non può avere anche un tamburo */if(!ps.length)return null;const b=t.b||4;
  const mk=p=>t.s.map(x=>[x[0],weave(x[2],p,x[1]*b,b,x[3])]);
  return{n:t.n,c:t.c||'',l:t.l,b,k:t.k||1,q:t.q,t:t.t,s:mk(ps),f:t.f,dr:ps.join(''),base:'k:'+k,all:t.p,acc:[...t.p].filter(p=>!ps.includes(p)).map(p=>({p,s:mk([p]),f:t.f}))}}
 // un tamburo sotto un brano dell'handpan. Nei concerti la sua parte è scritta sezione per sezione; negli altri la densità cresce quando una sezione torna, l'ultima battuta di ogni sezione fa da ponte
@@ -111,5 +111,5 @@ function insL(k,q){const x=insOf(k),l=songOf(k);if(!x||!l)return null;const zp=l
  return{n:l.n,c:l.lv?l.c:'',l:l.l,b:l.b,k:l.k,q:l.q,t:l.t,s,f,dr:mine.join(''),base:'z:'+k,z:k,zp,fz:l.fz,gr:l.gr,e:l.e,...(l.mio&&{mio:1,bt:l.bt}),...(l.lv&&{lv:l.lv,es:l.es,gd:l.gd,co:l.co,buio:l.buio,P:l.P}),all,mine:mine.join(''),acc:[{p:'H'},...[...x[1]].filter(p=>!mine.includes(p)).map(p=>({p,...under(pn,p)}))]}}
 function merge(a){const at=new Map;let len=0;for(const s of a){let t=0;for(const k of parse(s)){if(k.n[0]!=='r')at.set(t,(at.get(t)||[]).concat(k.n.map(n=>INV[n])));t+=k.d}len=Math.max(len,t)}const T=[...at.keys()].sort((x,y)=>x-y);if(!T.length)return 'r'+len;const o=T[0]>0?['r'+T[0]]:[];T.forEach((t,i)=>{const c=at.get(t),d=(i<T.length-1?T[i+1]:len)-t;o.push((c.length>1?'['+c.join('')+']':c[0])+d)});return o.join(' ')}
 // quanto è impegnativa una parte: colpi al secondo e quanti ritmi diversi contiene
-function partLv(base,p){const l=virt(base+':'+p);if(!l)return 1;if(p==='H')return l.l||2;let n=0,t=0;for(const c of l.f)for(const k of parse(l.s[c.charCodeAt(0)-65][1])){if(k.n[0]!=='r')n++;t+=k.d}const r=n/(t*60/l.q);return r<1?1:r<2.1?2:r<3.8?3:r<6?4:5}
+function partLv(base,p){const l=virt(base+':'+p);if(!l)return 1;if(p==='H')return l.l||2;if(p==='B')return livB(l);let n=0,t=0;for(const c of l.f)for(const k of parse(l.s[c.charCodeAt(0)-65][1])){if(k.n[0]!=='r')n++;t+=k.d}const r=n/(t*60/l.q);return r<1?1:r<2.1?2:r<3.8?3:r<6?4:5}
 const nameP=s=>[...s].map(p=>DR[p].n).join(', ').replace(/, ([^,]*)$/,' e $1');

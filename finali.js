@@ -52,6 +52,10 @@ tell:{t:'n',fine:['Traguardo','%.25 f c f c f.5 c.5|[cf].5 r.5 [cA].5 r.5|[cf]2'
 cuore:{s:6.5,w:.42,g:.42},farfalla:{s:2.4,w:.7,g:.6},agosto:{z:1,g:.4},cavalli:{z:1,g:.35},neve:{g:.45},takinobori:{g:.75},iwato:{g:.7},tanuki:{w:.6,g:.6},kodama:{g:.7},isola:{t:'n'},tarantamburi:{t:'n'},
 // questi sono già scritti in diminuendo: qui si aggiunge solo il rallentando. Kawanaka tace prima dell'ultimo accordo, Usagi finisce con un saltello: il tempo resta quello
 benkei:{g:.9,w:.6},kawanaka:{w:1,g:1},ako:{g:.9,w:.6},atsumori:{g:.9},natsukusa:{g:1},tomoe:{g:1},urashima:{g:.9},tsuru:{g:.8},kaguya:{g:.85},hoichi:{g:.8},usagi:{t:'n'},hanasaka:{g:.7},issun:{g:.7},nezumi:{t:'a',w:.66,g:.8},
+// ---- esercizi per lo shinobue: tempo fermo fino in fondo
+sf1:{t:'n',l:1.6},sf2:{t:'n',l:1.6},sf3:{t:'n',l:1.6},sf4:{t:'n',l:1.6},sf5:{t:'n',l:1.6},sf6:{t:'n',l:1.6},
+// ---- con lo shinobue: quasi tutti si allontanano piano, i canti di lavoro e di marcia restano forti
+tanabata:{g:.4},suzume:{s:3},sakurafue:{g:.4},fuefuki:{t:'d',z:1,g:.12},joruri:{g:.4},hafutatsu:{g:.45},yukionna:{g:.4},momotaro:{t:'a',w:.68},soran:{t:'a',w:.7},yoimiya:{g:.4},hikizurigane:{g:.6},gion:{s:5,g:.45},shishimai:{g:.4},amagoi:{g:.4},kiyohime:{g:.4},
 'k:carri':{t:'n'},'k:rane':{t:'n'},'k:ferro':{t:'n'},'k:drago':{t:'c',w:.6,g:.7},'k:scoppi':{t:'c'},
 // ---- taiko: di solito il gruppo si allarga e chiude con un colpo solo
 'k:goccia':{t:'c'},'k:grilli':{t:'c',g:.4},'k:respirone':{t:'c',w:.76},'k:mareanera':{t:'c'},'k:onde':{t:'c'},'k:barche':{t:'c',z:2,g:.4},'k:lontano':{t:'c',z:2,g:.35},'k:temporale':{t:'c',z:2,g:.35},'k:lanternefila':{t:'c',g:.4},'k:carretto':{t:'d',z:2,g:.12},'k:passeggiata':{t:'c'}};

@@ -72,8 +72,9 @@ Bars are separated by |, beats by spaces. The signs inside a beat split it evenl
 Metre: 4/4 has four beats per bar, 3/4 three, 2/4 two, 5/4 five. 6/8 has two beats of 3 signs each (Daf, D--, or 6 signs), 9/8 three, 12/8 four. 7/8 has three beats of 2, 2 and 3 signs.
 One line per instrument:
 H handpan: ${n}; x a dry tap. No other notes exist.
-F bamboo flute, one sustained voice: d e f g a b c = D4 to C5 (b is B♭), D E F G A = D5 to A5, "." a breath.
-C G gong (g soft) and temple bells D F A C (d f a c soft). They ring for seconds.
+B shinobue, the bright transverse festival flute, one voice, an octave higher: c d e f g a b = C5 to B♭5, C D E F G A B = C6 to B♭6, X Y = C7 D7, "." a breath. Easiest d to a; b and B are awkward, avoid them in easy songs; X Y only at a climax.
+F shakuhachi, the low breathy bamboo flute, one voice: d e f g a b c = D4 to C5 (b is B♭), D E F G A = D5 to A5, "." a breath. If they just say "flauto", use B.
+T the big hanging gong alone: D full, d soft; a few strokes per song. C the gong as G (g soft) with four temple bells D F A C (d f a c soft). They ring for seconds.
 G odaiko, huge and deep. N nagado, the main drum. O okedo, light. S shime, high, keeps time. All four: D centre, d soft centre, K rim, k soft rim.
 The user may name notes in Italian: Do Re Mi Fa Sol La Si♭ = C D E F G A B♭.
 
@@ -101,7 +102,7 @@ Only for a completely different song write it whole again, starting from titolo 
 - Phrases of 4 bars; the last one breathes (a long note or silence). Strong beats land on chord notes; phrases end on D, A or F.
 - One or two chords per bar, bass on beat 1: ${ac_}, then home to Dm. Japanese colour: ${jp}, with much silence.
 - Handpan: two hands, so at most 2 notes together (bass + melody). Average notes per second: "facile" under 2 and one note at a time, "medio" 2 to 3.5 (the default), "difficile" up to 5.5. Never faster than 7.
-- Flute: long singing notes with its own melody above the handpan, silent at least a third of the time. Gong only at important beginnings, one or two bells per phrase.
+- Flutes: their own melody above the handpan, a breath at least every 7 seconds, silent at least a third of the time. F long singing notes; B may dance, repeating a note is fine. Gong only at important beginnings, one or two bells per phrase.
 - Drums: odaiko few deep notes, mostly on beat 1; nagado speaks in the holes of the melody; shime steady and soft; okedo pushes. Bring them in one at a time, leave room when the melody is busy, a short fill before a new section. In pieces for drums alone they converse and have themes too.
 - A whole song: 5-8 sections, 2-3 minutes unless asked otherwise. Check it: seconds = bars x beats x 60 / tempo, so 2-3 minutes are about 50 bars in 4/4 at 80, 75 in 3/4 at 100, 110 in 6/8 at 90; get there with returns in forma. Quiet beginning, theme, growth, contrast, climax, return. Density and volume change from section to section.
 - Keep whatever the user gives: mood, length, level, instruments. A motif they played opens the song recognisably and is then developed; its bar lines are a guess, you may shift them or choose a better metre.
@@ -120,12 +121,12 @@ tempo: 76
 H: Da df A gf | bd fg f d | ce g ec d | ae c a' -
 [B Rondini | mf]
 H: [DA]f gf d-ef -d | [bg]d fd g-fd b | [cg]e ce g-ec -e | [ac]e cb a -
-F: - | D - F E | D - - . | -
+B: - | d - f e | d - - . | -
 G: D - - d | D - - - | D - - d | D - k k
 N: - --dd - -d | - - --dd d | - --dd - -d | - -d Dd DDDd
 [C Prima stella | p]
 H: D - a' f' | - - d' - | b - f' d' | - - a' -
-F: A - G - | F - - . | D - F - | E - - .
+B: a - g - | f - - . | d - f - | e - - .
 C: g - - - | - - - A | - | - - D -
 forma: A B C B A
 finale: rallenta
@@ -144,12 +145,12 @@ const tipoR=(t,x,sel)=>!x||!sel&&NUOVO.test(t)&&!PARTEN.test(t)?'n':sel?'m':'p';
 function richiesta({t,x,sel,mo,dial}){const o=[];if(dial&&dial.length)o.push('<prima>\n'+dial.map(([a,b])=>`utente: ${a}\ntu: ${b}`).join('\n')+'\n</prima>');if(x)o.push('<brano_attuale>\n'+perAI(x,sel)+'\n</brano_attuale>');if(mo)o.push(`<motivo>\n${mo.d}\nmetro: ${mo.m}\ntempo: ${mo.q}\n${mo.p}: ${mo.s}\n</motivo>`);o.push('<richiesta>\n'+t+'\n</richiesta>');return o.join('\n')}
 
 // ---- la risposta: prima le parole, poi la musica
-const RIGA0=/^[*`\s]*(titolo:|metro:|\[[A-Z]\d?[ |\]]|@\s*\d|[HFCGNOS]:\s*[\w[.-]|forma:|tempo:\s*\d|finale:)/im;
+const RIGA0=/^[*`\s]*(titolo:|metro:|\[[A-Z]\d?[ |\]]|@\s*\d|[HBFCTGNOS]:\s*[\w[.-]|forma:|tempo:\s*\d|finale:)/im;
 function spezza(txt){const i=txt.search(/<brano>/i);if(i>=0){const j=txt.search(/<\/brano>/i);return{dice:pulisciT(txt.slice(0,i)+(j>=0?' '+txt.slice(j+8):'')),b:txt.slice(i+7,j>=0?j:undefined),chiuso:j>=0}}
- const m=txt.match(RIGA0);if(m&&m.index!==undefined&&/\n[HFCGNOS]:/.test('\n'+txt.slice(m.index)))return{dice:pulisciT(txt.slice(0,m.index)),b:txt.slice(m.index),chiuso:true};return{dice:pulisciT(txt.replace(/<\/?b?r?a?n?o?>?$/i,'')),b:'',chiuso:false}}
+ const m=txt.match(RIGA0);if(m&&m.index!==undefined&&/\n[HBFCTGNOS]:/.test('\n'+txt.slice(m.index)))return{dice:pulisciT(txt.slice(0,m.index)),b:txt.slice(m.index),chiuso:true};return{dice:pulisciT(txt.replace(/<\/?b?r?a?n?o?>?$/i,'')),b:'',chiuso:false}}
 const pulisciT=s=>s.replace(/```\w*/g,'').replace(/\*\*|__|^#+\s*/gm,'').replace(/<\/?\w+>/g,'').replace(/\s+/g,' ').trim();
 // Troppo veloce per due mani: si rallenta tutto il brano di quel che serve. Solo per i brani nuovi
-function limita(x){let m=0;const l=montaS('_l',x);for(const p of x.p){const e=p==='H'?expand(l).ev:expand({...l,...under(l,p)}).ev,k=p==='H'?.118:p==='F'?.09:.078;for(let i=1;i<e.length;i++){const d=(e[i].t-e[i-1].t)*60/x.q;if(d>1e-6)m=Math.max(m,k/d)}}return m>1.001?{...x,q:Math.max(30,Math.floor(x.q/Math.min(m,1.6)))}:x}
+function limita(x){let m=0;const l=montaS('_l',x);for(const p of x.p){const e=p==='H'?expand(l).ev:expand({...l,...under(l,p)}).ev,k=p==='H'?.118:fiatoP(p)?.09:p==='T'?.4:.078;for(let i=1;i<e.length;i++){const d=(e[i].t-e[i-1].t)*60/x.q;if(d>1e-6)m=Math.max(m,k/d)}}return m>1.001?{...x,q:Math.max(30,Math.floor(x.q/Math.min(m,1.6)))}:x}
 // da quello che ha scritto Claude al brano: {x, toc: battute cambiate, err, tot, nuovo}
 function musica(x0,b){if(!b||!b.trim())return null;const o=righe(b),F=(o.h.f||'').match(/[A-Z]\d{0,2}/g)||[],qui=new Set(o.Z.filter(z=>Object.keys(z.T).length).map(z=>z.k)),tutto=!x0||o.h.m&&o.Z.length||o.h.n&&F.length&&F.every(k=>qui.has(k));
  if(tutto){const r=nuovoS(x0&&!o.h.m?`metro: ${nomeM(x0.m)}\n${b}`:b);return r&&{...r,x:limita(r.x),nuovo:1}}return cambiaS(x0,b)}

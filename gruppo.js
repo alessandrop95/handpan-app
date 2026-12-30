@@ -74,7 +74,7 @@ function eserc(t,lv,P,k){const x=ELENCHI[t][lv];if(!x||t==='j'&&P!=='H')return n
  const u={};s.forEach(z=>{const q=z.slice(1).map(y=>JSON.stringify(y)).join();if(!(q+z[0] in u))u[q+z[0]]=Object.keys(u).length;L.f+=String.fromCharCode(65+u[q+z[0]])});const v=[];s.forEach(z=>{const i=u[z.slice(1).map(y=>JSON.stringify(y)).join()+z[0]];v[i]=z});
  return{...L,s:v,tam:sortP([P,...al].filter(p=>p!=='H').join(''))}}
 // tutto quello che non sta negli elenchi fissi: brani miei, ritmi inventati, brani degli ospiti, esercizi
-function altroI(k){if(typeof k!=='string')return null;const x=datiI(k);if(x)return MB[k]||(MB[k]=x.v===2?montaS(k,x):montaI(k,x));const m=/^e([rej])(\d)([HNSOG])$/.exec(k);return m?EXC[k]||(EXC[k]=eserc(m[1],+m[2],m[3],k)):null}
+function altroI(k){if(typeof k!=='string')return null;const z=SOFFI.find(l=>l.i===k);if(z)return z;const x=datiI(k);if(x)return MB[k]||(MB[k]=x.v===2?montaS(k,x):montaI(k,x));const m=/^e([rej])(\d)([HNSOG])$/.exec(k);return m?EXC[k]||(EXC[k]=eserc(m[1],+m[2],m[3],k)):null}
 const altroIns=k=>{const l=altroI(k);return l?[k,l.tam,l.d,l.noH?1:0]:null};
 const idE=(t,lv,P)=>`z:e${t}${lv}${P}:${P}`;
 
