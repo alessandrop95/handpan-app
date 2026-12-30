@@ -31,7 +31,7 @@ function chain(c){const g=c.createGain();g.gain.value=.5;const k=c.createDynamic
  for(let h=0;h<2;h++){const a=b.getChannelData(h);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n)**3.2}
  v.buffer=b;vg.gain.value=.22;g.connect(k);g.connect(v);v.connect(vg);vg.connect(k);
  // handpan e tamburi si incontrano qui: sotto .85 non cambia niente, sopra si arrotonda invece di gracchiare
- const m=c.createGain(),z=c.createWaveShaper(),q=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i-2048)/1024,y=Math.abs(x);q[i]=y<.85?x:Math.sign(x)*(.85+.13*Math.tanh((y-.85)/.13))}m.gain.value=.5;z.curve=q;m.connect(z);z.connect(c.destination);const y=c.createGain();k.connect(y);y.connect(m);g.dyn=y;g.fin=m;return g}
+ const m=c.createGain(),z=c.createWaveShaper(),q=new Float32Array(4097);for(let i=0;i<4097;i++){const x=(i-2048)/1024,y=Math.abs(x);q[i]=y<.85?x:Math.sign(x)*(.85+.13*Math.tanh((y-.85)/.13))}m.gain.value=.5*ALTO;z.curve=q;m.connect(z);z.connect(c.destination);const y=c.createGain();k.connect(y);y.connect(m);g.dyn=y;g.fin=m;return g}
 // piano e forte delle sezioni: sta dopo il compressore, che altrimenti li spianerebbe. Senza t vale subito
 const dyn=(a,t)=>{if(!out||!out.dyn)return;const g=out.dyn.gain;if(t===undefined){g.cancelScheduledValues(0);g.setTargetAtTime(a,out.context.currentTime,.12)}else g.setTargetAtTime(a,Math.max(0,t-.012),.025)},vol2=x=>typeof x==='number'?[x,x]:/^[\d.]+>[\d.]+$/.test(x||'')?x.split('>').map(Number):0;
 // il volume della sezione: l'handpan lo prende dalla sua via, i tamburi dalla forza di ogni colpo
@@ -209,7 +209,7 @@ function stop(){quick0=0;if(scrub){scrub=null;pos=Math.min(B,Math.max(A,pos));UI
 // posizione lineare: cresce anche oltre B; ogni giro vale B-A
 const durS=(e,u)=>(at(u+e.d)-at(u))*(e.fr?-1:1),/* quanto dura la nota; negativo se dopo c'è silenzio */lin=()=>WI(RI,WF(RI,b0)+(ac.currentTime-t0)*rate()),wrap=u=>u<B?u:S.loop?A+(u-A)%(B-A):B,now=()=>wrap(lin()),at=u=>t0+(WF(RI,u)-WF(RI,b0))/rate(),fineT=()=>RI?Math.max(at(B)+.15,at(RI.b)+RI.coda):at(B)+.4;
 let lt=0,ss=0;
-function tick(){if(free.on)beat();if(!playing)return;const T=performance.now();if(lt)tally((T-lt)/1000);lt=T;const lim=lin()+.14*rate();
+function tick(){if(free.on)beat();if(!playing)return;const T=performance.now();if(lt)tally((T-lt)/1000);lt=T;const lim=lin()+(FIATI?.2:.14)*rate();/* un flauto non può arrivare tardi: il buco tra due note legate si sente */
  for(;;){if(nx>=sq.length||sq[nx].t>=B-1e-6){if(!S.loop)break;const u=B+lap*(B-A);if(u>lim)break;lap++;nx=lbs(A);if(S.up&&S.speed<100&&!room()){const tb=at(u);S.speed=Math.min(100,S.speed+5);b0=u;t0=tb;UI.speed()}UI.lap();continue}
   const e=sq[nx],u=e.t+lap*(B-A);if(u>lim)break;const t=Math.max(ac.currentTime,at(u));if(e.p){nx++;if(accOn(e.p)){const g=e.g*forza(e,e.p!=='H',t)*cala(RI,e.t);const du=durS(e,u);e.o.forEach(q=>hit(q.n,t,(q.v||1)*g,e.p,lunga(RI,e.t),du))}continue}
   if(L.jam)[...CH[L.jam[Math.floor(e.t/L.b)%L.jam.length]].t].forEach(c=>{osc(hz(avail(TOK[c]))/2,t,.07,L.b/rate()*1.1,.6);osc(hz(avail(TOK[c])),t,.03,L.b/rate()*1.1,.9)});

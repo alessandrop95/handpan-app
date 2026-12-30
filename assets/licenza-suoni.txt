@@ -30,7 +30,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ---
 
-Il suono dello shinobue (shinobue.ogg) nasce dalle registrazioni di otowabishinobue, uno shinobue numero 8, in Do: quattordici note accordate, portate alla stessa forza e tagliate perché si possano tenere a lungo (shinobue.py).
+Il suono dello shinobue (shinobue.ogg) nasce dalle registrazioni di otowabishinobue, uno shinobue numero 8, in Do: quattordici note accordate, con il fiato ripulito, portate alla stessa forza e tagliate perché si possano tenere a lungo (shinobue.py).
   https://github.com/fumikomidori/otowabishinobue  Licenza MIT
 
 Copyright (c) 2019 fumikomidori

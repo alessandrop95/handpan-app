@@ -15,31 +15,48 @@ const eF=n=>n[1]==='.'&&(n[0]==='F'||n[0]==='B'),iV=n=>n[0]==='F'||n[0]==='B'?BL
 // Il pezzo tra "giro da" e "giro a" si ripete senza che si senta, così una nota può durare quanto serve. Le altre sei si ricavano spostando le prime di uno o due semitoni
 Object.assign(TS,{F:{f:'flauto',s:[[.03,1.02,2.72871,2.889],[2.9687,1.02,2.7259,2.886],[5.9046,1.02,2.72837,2.888],[8.843,1.02,2.71635,2.876],[11.7693,1.02,2.73029,2.89],[14.7096,1.02,2.72848,2.888]],q:[[0,0],[0,2],[1,0],[1,2],[2,0],[2,1],[3,0],[3,2],[4,0],[4,1],[5,0],[5,2]]},
  // lo shinobue viene da un flauto vero, registrato nota per nota (shinobue.py). BLS: quali note ci sono nel file; le altre nascono dalla più vicina
- B:{f:'shinobue',s:[[.03,1,2.2193,2.379],[2.4593,1,2.31952,2.48],[4.9888,.72,2.00023,2.16],[7.199,.5,1.90023,2.06],[9.3093,.5,2.14032,2.3],[11.6596,.84,2.04,2.2],[13.9096,1,2.50023,2.66],[16.6198,1,2.71964,2.88],[19.5495,.5,1.95998,2.12],[21.7194,.6,1.87995,2.04],[23.8094,.7,2.36009,2.52],[26.3795,.82,2.10011,2.26],[28.6896,.62,1.96018,2.12],[30.8598,.62,1.97998,2.14]]},
+ B:{f:'shinobue',s:[[.03,1,2.20019,2.36],[2.44019,1,2.84054,3.001],[5.49073,.4,2.1004,2.26],[7.80112,.42,1.80019,1.96],[9.81131,.5,2.14033,2.3],[12.16165,.42,1.94046,2.1],[14.3121,1,2.50023,2.66],[17.02233,1,2.71965,2.88],[19.95198,.5,1.95998,2.12],[22.12196,.4,2.12023,2.28],[24.45219,1,2.88013,3.04],[27.54231,.82,2.08023,2.24],[29.83254,.62,1.96019,2.12],[32.00273,.64,1.95996,2.12]]},
  C:{f:'gong',s:[[.03,8.2],[8.29,7.2]]},T:{f:'gong',s:[[.03,8.2],[8.29,7.2]]}});
 const BLS=[72,74,76,77,79,81,84,86,88,89,91,93,96,98];
-Object.assign(LOUD,{F:[2.9,2.7],B:[3.4,3.1],C:[1.8,2.1],T:[1.8,2.1]});Object.assign(SALA,{F:.36,B:.3,C:.12,T:.12});Object.assign(POSTO,{F:-.26,B:-.2,C:.22,T:.24});Object.assign(TAGLIO,{F:[180,1400,1],B:[300,2200,0],C:[110,420,4],T:[110,420,4]});
-let FV={},FA=[];// FV: l'ultima nota di ogni flauto: se la prossima comincia dove finisce questa, si lega nello stesso respiro
+Object.assign(LOUD,{F:[2.9,2.7],B:[3.7,3.4],C:[1.8,2.1],T:[1.8,2.1]});Object.assign(SALA,{F:.28,B:.2,C:.12,T:.12});Object.assign(POSTO,{F:-.26,B:-.2,C:.22,T:.24});Object.assign(TAGLIO,{F:[180,1400,1],B:[300,2200,0],C:[110,420,4],T:[110,420,4]});
+let FV={},FA=[];// FV: l'ultima voce di ogni flauto: se la prossima nota comincia dove finisce questa, si lega nello stesso respiro
 // da quale nota registrata si parte, e di quanti semitoni la si sposta. Lo shinobue si può chiedere anche per altezza (un numero), senza passare dalla scala dell'handpan
 function daCui(n){if(typeof n!=='number'&&n[0]==='F'){const[s,st]=TS.F.q[iV(n)];return[s,st+TRS]}const m=typeof n==='number'?n:BLM[iV(n)]+TRS;let s=0;BLS.forEach((b,i)=>{if(Math.abs(b-m)<Math.abs(BLS[s]-m))s=i});return[s,m-BLS[s]]}
+// Un flauto ha un fiato solo: due note di seguito non si possono accavallare, altrimenti per un attimo le due onde si scontrano e si sente grattare. Quindi si danno il cambio in un centesimo di secondo, nello stesso punto dell'onda.
+// Una voce: s la nota registrata, q da che punto del file legge, ts quando ha cominciato, r a che velocità, A la forza, e come cambia la forza nel tempo [istante, valore], u e k quando e quanto in fretta si spegne, vb l'ondeggiare, ub il nastro guadagnato o perso
+const TF={};
+// per ogni nota registrata: quante onde fa al secondo (f) e a che punto dell'onda comincia il giro che si ripete (c, in giri)
+function onde(P){const b=TB[P];if(TF[P]&&TF[P].b===b)return TF[P];const a=b.getChannelData(0),sr=b.sampleRate,n=Math.round(.04*sr),o=TS[P].s.map(([p,g,e],s)=>{const f=Math.round((e-g)*(P==='B'?440*2**((BLS[s]-69)/12):hz(FLN[s*2])))/(e-g),i0=Math.round((p+g)*sr),w=2*Math.PI*f/sr;let x=0,y=0;for(let i=0;i<n;i++){const v=(a[i0+i]||0)*(1-Math.cos(2*Math.PI*i/n));x+=v*Math.cos(w*i);y-=v*Math.sin(w*i)}return{f,c:Math.atan2(y,x)/2/Math.PI-(i0/sr-p-g)*f}});o.b=b;return TF[P]=o}
+// quanto nastro in più, o in meno, ha fatto scorrere l'ondeggiare fino a quell'istante
+function scorso(v,t){if(!v||t<=v.t)return 0;const w=2*Math.PI*v.f,y=t-v.t,z=Math.min(y,.85);return v.d/.85*(Math.sin(w*z)/w/w-z*Math.cos(w*z)/w)+(y>.85?v.d*(Math.cos(w*.85)-Math.cos(w*y))/w:0)}
+// a che punto dell'onda è una voce, e quanto è forte, in un certo istante
+const punto=(h,t)=>{const o=onde(h.P)[h.s],[p,g]=TS[h.P].s[h.s];return o.c+o.f*(h.q+h.r*(t-h.ts)+h.ub+scorso(h.vb,t)-p-g)},
+ quanto=(h,t)=>{const e=h.e;let v=e[e.length-1][1];if(t<=e[0][0])v=e[0][1];else for(let i=1;i<e.length;i++)if(t<e[i][0]){const[a,x]=e[i-1],[b,y]=e[i];v=x+(y-x)*(t-a)/(b-a||1);break}return t>h.u?v*Math.exp((h.u-t)/h.k):v};
 // il soffio che ondeggia sulle note lunghe: comincia dopo quasi mezzo secondo, e cresce
-function ondeggia(x,w,r,t,f){if(f-t<.8)return[];const o=ac.createOscillator(),k=ac.createGain(),h=ac.createGain();o.frequency.value=4.7+Math.random()*.7;for(const[g,d]of[[k,r*.0056],[h,.05]]){g.gain.setValueAtTime(0,t);g.gain.setValueAtTime(0,t+.4);g.gain.linearRampToValueAtTime(d,t+1.25);o.connect(g)}k.connect(x.playbackRate);h.connect(w.gain);o.start(t+.4);o.stop(f+.5);return[o]}
-// du negativo: la frase finisce qui, e la nota si spegne piano come il fiato. lg: si lega comunque alla nota di prima
-function fiato(n,t,v=1,du=.5,sp,lg){const fine=du<0;du=Math.max(.05,Math.abs(du));const P=typeof n==='number'?'B':n[0],b=TB[P];if(!b)return fiatoS(typeof n==='number'?440*2**((n-69)/12):hz((P==='F'?FLN:BLN)[iV(n)])*2**(TRS/12),t,v,du);const[s,st]=daCui(n),[p,a,e]=TS[P].s[s];
- const z=sp?sp.b:P,x=ac.createBufferSource(),g=ac.createGain(),q=via(z),pv=FV[z]&&FV[z].c===ac?FV[z]:null,lega=pv&&t>pv.t&&(lg||Math.abs(pv.f-t)<.045),A=v*(.96+Math.random()*.08),f=t+du,R=fine?Math.min(.4,.12+du*.25):Math.min(.17,.05+du*.3),r=2**((st+(Math.random()-.5)*.07)/12),m=P==='B'?BLS[s]+st:s*99+st;if(sp&&q.px!==sp.px){q.px=sp.px;q.dove()}
- x.buffer=b;x.loop=true;x.loopStart=p+a;x.loopEnd=p+e;x.playbackRate.value=r;
- // la stessa nota due volte: sullo shinobue non si stacca con la lingua, si batte un dito su un foro, e per un attimo la nota scende
- if(lega&&P==='B'&&pv.m===m&&du>.09){x.playbackRate.setValueAtTime(r*.885,t);x.playbackRate.setValueAtTime(r,t+.042)}
- if(lega){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(A*.86,t+(P==='B'?.028:.05));g.gain.linearRampToValueAtTime(A,t+.2)}else g.gain.setValueAtTime(A,t);
- const u=Math.max(t+(lega?Math.min(.21,du):.03),f-.03);if(fine&&du>.6){g.gain.setValueAtTime(A,Math.max(t+.22,f-Math.min(1,du*.45)));g.gain.linearRampToValueAtTime(A*.6,u)}else if(!lega||du>.21)g.gain.setValueAtTime(A,u);g.gain.setTargetAtTime(0,u,R/3);let o=[];if(P==='B'&&du>.8){const w=ac.createGain();x.connect(w);w.connect(g);o=ondeggia(x,w,r,t,f)}else x.connect(g);g.connect(q.g);x.start(t,p+(lega?.19:0));x.stop(u+R*2.2);
- // se intanto comincia un'altra nota, la prima si spegne subito: chi soffia ha un fiato solo
- if(pv&&pv.f>t+.045&&pv.t<t)spegni(pv,t,.022,.2);
- FA=FA.filter(q=>q.c===ac&&q.f>ac.currentTime);const h={c:ac,t,f,g,x,z,m,o};FA.push(h);return FV[z]=h}
-function spegni(h,t,k,d){h.f=Math.min(h.f,t);try{h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,k);h.x.stop(t+d);h.o.forEach(o=>o.stop(t+d))}catch{}}
+function ondeggia(h,t,f){if(h.P!=='B'||f-t<.8)return;const o=ac.createOscillator(),k=ac.createGain(),g=ac.createGain(),v=h.vb={o,k,g,f:4.7+Math.random()*.7,d:h.r*.0056,t:t+.4};o.frequency.value=v.f;for(const[n,d]of[[k,v.d],[g,.05]]){n.gain.value=0;n.gain.setValueAtTime(0,v.t);n.gain.linearRampToValueAtTime(d,v.t+.85);o.connect(n)}k.connect(h.x.playbackRate);g.connect(h.w.gain);o.start(v.t);o.stop(f+.5)}
+// scrive come cambia la forza, dal punto in cui siamo
+function forma(h,punti){const g=h.g.gain,t=punti[0][0];g.cancelScheduledValues(t);g.setValueAtTime(punti[0][1],t);for(const[x,y]of punti.slice(1))g.linearRampToValueAtTime(y,x);h.e=punti;h.u=1e9;h.k=1}
+// come finisce la nota: se poi si riprende fiato si spegne piano; se ne segue un'altra tiene, perché sarà quella a prendere il suo posto. Se non arriva, si spegne da sola
+function coda(h,da,f,du,fine){const g=h.g.gain;let v=h.A;h.f=f;h.fine=fine;if(fine){const R=Math.min(.4,.12+du*.25);h.u=Math.max(da+.02,f-.03);h.k=R/3;if(du>.6){const i=Math.max(da,f-Math.min(1,du*.45));v*=.6;g.setValueAtTime(h.A,i);g.linearRampToValueAtTime(v,h.u);h.e.push([i,h.A],[h.u,v])}else g.setValueAtTime(v,h.u);h.x.stop(h.u+R*2.2)}else{h.u=f+.05;h.k=.04;g.setValueAtTime(v,h.u);h.x.stop(h.u+.3)}g.setTargetAtTime(0,h.u,h.k)}
+// du negativo: la frase finisce qui. lg: si lega comunque alla nota di prima, anche se quella non era finita (il dito che scivola)
+function fiato(n,t,v=1,du=.5,sp,lg){const fine=du<0;du=Math.max(.05,Math.abs(du));const P=typeof n==='number'?'B':n[0],b=TB[P];if(!b)return fiatoS(typeof n==='number'?440*2**((n-69)/12):hz((P==='F'?FLN:BLN)[iV(n)])*2**(TRS/12),t,v,du);
+ const[s,st]=daCui(n),[p,a,e]=TS[P].s[s],z=sp?sp.b:P,q=via(z),ora=ac.currentTime,A=v*(.96+Math.random()*.08),r=2**(st/12),m=P==='B'?BLS[s]+st:s*99+st;t=Math.max(t,ora);const f=t+du,pv=FV[z]&&FV[z].c===ac?FV[z]:null,lega=pv&&!pv.fine&&t>pv.t&&(lg||t>pv.f-.03&&t<pv.f+.25);/* anche se il telefono è in ritardo, la nota attesa si lega */if(sp&&q.px!==sp.px){q.px=sp.px;q.dove()}FA=FA.filter(q=>q.c===ac&&q.f>ora-.5);
+ if(lega&&pv.m===m){ribatti(pv,t,A,f,du,fine);return pv}
+ const x=ac.createBufferSource(),w=ac.createGain(),g=ac.createGain(),h={c:ac,P,s,m,z,x,w,g,r,A,t,ts:t,q:p,ub:0,vb:null,e:[[t,A]],u:1e9,k:1};x.buffer=b;x.loop=true;x.loopStart=p+a;x.loopEnd=p+e;x.playbackRate.value=r;x.connect(w);w.connect(g);g.connect(q.g);let da=t;
+ if(lega){const X=P==='B'?.012:.022,i=Math.max(ora+.008,t-X*.4),o=onde(P)[s],c=i+X/2,k=punto(pv,c)-o.c-o.f*r*(c-i),L=Math.max(1,(e-a-.1)*o.f|0);h.ts=i;h.q=p+a+(k-Math.floor(k)+(Math.random()*L|0))/o.f;
+  forma(pv,[[i,quanto(pv,i)],[i+X,0]]);pv.x.stop(i+X+.01);if(pv.vb)pv.vb.o.stop(i+X+.01);pv.f=Math.min(pv.f,i);pv.fine=true;
+  g.gain.value=0;if(du>.12){da=i+.075;forma(h,[[i,0],[i+X,A*.88],[da,A]])}else{da=i+X;forma(h,[[i,0],[da,A]])}x.start(i,h.q)}
+ else{if(pv&&pv.u+pv.k*5>t)spegni(pv,t,.012,.1);g.gain.setValueAtTime(A,t);x.start(t,p)}
+ ondeggia(h,t,f);coda(h,da,f,du,fine);FA.push(h);return FV[z]=h}
+// la stessa nota un'altra volta, nello stesso fiato. Sullo shinobue non si stacca con la lingua: un dito batte su un foro e per un attimo la nota scende. Lo shakuhachi dà un colpo di fiato
+function ribatti(h,t,A,f,du,fine){t=Math.max(t,ac.currentTime+.004);const v=quanto(h,t),r=h.x.playbackRate;let da=t+.05;if(h.vb){const b=h.vb,x=Math.max(0,Math.min(1,(t-b.t)/.85));h.ub+=scorso(b,t);for(const[n,d]of[[b.k,b.d],[b.g,.05]]){n.gain.cancelScheduledValues(t);n.gain.setValueAtTime(d*x,t);n.gain.linearRampToValueAtTime(0,t+.02)}b.o.stop(t+.03);h.vb=null}
+ if(h.P==='B'){r.setValueAtTime(h.r,t);r.linearRampToValueAtTime(h.r*.885,t+.008);r.setValueAtTime(h.r*.885,t+.03);r.linearRampToValueAtTime(h.r,t+.042);h.ub-=h.r*.115*.032;forma(h,[[t,v],[t+.012,v*.72],[da,A]])}else{da=t+.085;forma(h,[[t,v],[t+.03,v*.32],[da,A]])}
+ h.A=A;h.t=t;ondeggia(h,t,f);coda(h,da,f,du,fine)}
+function spegni(h,t,k,d){const v=quanto(h,t);h.f=Math.min(h.f,t);h.fine=true;try{if(h.ts>=t)h.x.stop(t);else{forma(h,[[t,v]]);h.g.gain.setTargetAtTime(0,t,k);h.u=t;h.k=k;h.x.stop(t+d)}if(h.vb)h.vb.o.stop(t+d)}catch{}}
 // chi ferma il brano ferma anche il fiato: una nota lunga, altrimenti, andrebbe avanti da sola
-function taci(){for(const h of FA)if(h.c===ac)spegni(h,ac.currentTime,.04,.3);FA=[];FV={}}
+function taci(){for(const h of FA)if(h.c===ac)spegni(h,ac.currentTime,.03,.25);FA=[];FV={}}
 // una nota tenuta col dito: suona finché non la si lascia. lg: il dito è scivolato qui da un'altra nota
-function fiatoTieni(n,v=.95,sp,lg){audio();const h=fiato(n,ac.currentTime+.003,v,30,sp,lg);return()=>{if(!h||h.c!==ac)return;const t=ac.currentTime;h.f=t;spegni(h,t+.01,.05,.4)}}
+function fiatoTieni(n,v=.95,sp,lg){audio();const h=fiato(n,ac.currentTime+.003,v,30,sp,lg);return()=>{if(h&&h.c===ac)spegni(h,ac.currentTime+.01,.05,.4)}}
 // di riserva, se il file non si apre: un flauto semplice
 function fiatoS(f,t,v,du){for(const[m,g]of[[1,.2],[2,.045],[3,.03]])osc(f*m,t,g*v,Math.max(.25,du+.15),.05);noise(t,1800,.25*v,.06)}
 // le campane rin si calcolano: ogni modo di vibrare è una coppia di suoni vicinissimi, e dalla loro differenza nasce il battito lento "uon, uon"

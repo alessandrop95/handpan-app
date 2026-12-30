@@ -10,20 +10,20 @@
   "Adattata alle versioni più recenti di Android"
  ],
  "contenuti": {
-  "code": 30,
-  "name": "4.0",
+  "code": 31,
+  "name": "4.0.1",
   "notes": [
-   "Shinobue: 16 brani nuovi in Insieme, Brani. Otto con l'handpan, otto anche con i tamburi, quasi tutti in versione facile e media",
-   "Il lettore mostra il flauto, le dita da chiudere e come soffiare: rosso per le note basse, blu per quelle alte",
-   "In Allenati, Shinobue: come si soffia, sei primi esercizi e tutte le note da toccare",
-   "Il numero del flauto parte da 8, in Do. Si cambia in Insieme: Profilo, Il mio shinobue",
-   "Gong appeso: ha una parte sua in cinque brani nuovi e in dodici che c'erano già",
-   "Allenamento: ora suoni liberamente anche shinobue, shakuhachi, gong e campane",
-   "Note e segni spiega anche flauto e gong, e la chat sa scrivere per tutti e due"
+   "Shinobue: tolto il grattare tra una nota e l'altra. Prima le due note si accavallavano, adesso si danno il cambio in un centesimo di secondo",
+   "Nei passaggi veloci del flauto una nota restava accesa sotto quella dopo e si spegneva di scatto: corretto",
+   "Il soffio è più leggero e uguale per tutte le note",
+   "Brani con flauto e tamburi: i colpi forti non fanno più gracchiare le note lunghe",
+   "Il gong si sente bene ma non copre il flauto",
+   "Migliorato allo stesso modo anche lo shakuhachi",
+   "Dalla 4.0: 16 brani con lo shinobue, il gong come parte a sé, flauti e gong anche in Allenamento"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?9aa3bb5ae767879a",
-  "sha256": "9aa3bb5ae767879ac151b64a583472357ad807b95c858c88be4c817bbb661617",
-  "firma": "f5zBjZXMoa2L4HsCWVyREhV8Zm3nVENS9ER1BOu7NoC9LdJ7/QB4kGT58Zg5TRUEwKhDM7yD2YjcFxikyMok/gJhk+BxAIjK/IYmpcumvLV0VHrN6h5LsVFvEPwZhfVRJrmSmylSSGxKLQCpHFgpyuZlSJ2os7ePJJ2T28w8CpGqwYqceF2OS5FGm4lJOJsHeKUEsus1Tw0ECoIN9SEhLqRnaltzYYSAYctZwiTLj7VD3mJpyxf0GbA0sJqFcbFVtJBp24n6c9dMCAEAK+RlfUODf0SlxOeJi4hpxoy6/h+nA9y2jffoo8lnxwGgzqPi/g22juoF+oLWZu66T8Ubtw=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?547df97d474d872e",
+  "sha256": "547df97d474d872e345fd95db33637439981c2740beeefba17d199c0a6cacf53",
+  "firma": "GxeuPhOq62MZOwAN3/Qhu9mMOYSuY01EIw0SeykGDpjWqlPAhnpMbg8jVapUqxbEPjKJg5Kh6Y+uU5rfp7MiaW+ffKrg75SOesJoZ4bX5OUEM5mUHnFo35kcrVVQu8v6ZPBfOLH8cA6uPPxerHJAWLcraYbmiNJNNjQ46JKw8ID7jBDIWuj6FC8ZEFJBYO2asZBxJG5KuxEz1qpwGAUInohDgQ489BeexumW1/sHn3oqMBHohhiOxNGEV4u8Xx9UX2w6HX2oKiUqltAI/PH8uG5DawbhiRhBOpl4dGRWNAr4u0BKyajT/9NMvDQbmQGXZYX7rIHmx/Hm/hu/gqcevg=="
  }
 }
