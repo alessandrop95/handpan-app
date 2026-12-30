@@ -2,7 +2,7 @@
  "code": 33,
  "name": "4.2",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "2968af2cd85c3549fe2f41da9934aa91b5eb167e768bf2ad81a6fe8a8918ca95",
+ "sha256": "1e33dc040e9136c038a2a722323c99c00f3ea2f6a060a41ff0c3c6934aeab35b",
  "notes": [
   "I link di brani e stanze si aprono direttamente nell'app",
   "Mandi l'audio MP3 di un brano a chi vuoi, senza salvarlo prima",
@@ -20,8 +20,8 @@
    "In una canzone ogni ritmo tiene la sua velocità, oppure ne scegli una per tutti. Ci vanno handpan, tamburi, flauti e registrazioni"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?9ff8f8371ca4d963",
-  "sha256": "9ff8f8371ca4d963251521de76657f34a82b347b17faeb5cbb831e8036456f83",
-  "firma": "T3VUCWsbiyhS+KBWPKFLTbq6tZdkE3YhkffoJZYcBwLhg/U05Zao8iJrHcR9O+vRZbzWNKB0wvJLvJ6s2pSXQhnDAFOxZDuGx4Zwxps7KXTL/LRjEyvMlBpIruMjC87ZG4v22tLxYFjXX8Fj98gSFBRSWkoWkm9a8Wc1KGdy16bXQ51b/mbnL2hDRrx8hz2USnIHaPXZrJ/B42xwybqD4Rbt7pvOJrl3I7ObOiuYeT7HgCfhOMAb6Uuv6JD/SsE75laN1Jf7v/t26vgRwBInG8j5cmmayit7rxZmLMmHkT+X8CMTEe/8++QYsNhuj2/w1PnQje9I3q1Oa4soU30xeQ=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?1a1d37af0f6fb2ef",
+  "sha256": "1a1d37af0f6fb2efa4d53bdc30c76e1ea91c590627cca2bace1ee534101d6426",
+  "firma": "U41pBteCtYZTsx78SKU2g3pS0BE7QcMOYVJEzdHviNvZIHYva8bnBgfU0URFM0YG2xk6Ime2gjzTVZeq7Kn9v1rX6KHNekfJqymdwCC/uAXbZ4au5eewlUOeseAc/2MLyiLxjPyJeUnE3yjinOhYViYoAmF4ksKvJloyFC8LX3ggtlfPWOcfs6M8/2d9R9oYqp6nSy/9AMfKBKLm7JTnOr9yll8tuW6RKjyzNu83MYDRhuYXfjbEN1FPapc7Z70rO4nhIe1ufYSqNPVBdra2mUP6Ee0S/1fZypFEr0/9S1WOBNANlaCyfkFG3G6nsG2JNxLDWXjQWEywW9Sfnews5g=="
  }
 }
