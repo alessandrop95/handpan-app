@@ -52,10 +52,10 @@ class Stanza{
  // ---- host
  make(song){this.S={song,sp:100,k:0,loop:0,st:'lobby',at:0,pos:0,free:S.rf};this.pick()}
  pick(){this.code='';const c=String(1000+Math.random()*9000|0);this.cand=c;this.busy=false;if(this.gone)return;this.r.sub(BASE+c+'/s');clearTimeout(this.pt);this.pt=setTimeout(()=>{if(!this.r.up||this.busy)return this.pick();this.code=c;this.sub();this.send();UI.room&&UI.room()},this.r.up?900:1800)}
- send(){if(!this.host||!this.code)return;this.rev++;const p=[[this.me,this.name,this.part],...Object.entries(this.ps).map(([u,x])=>[u,x.n,x.p])];const x=datiI(this.S.song.slice(2));/* un brano composto qui viaggia con la stanza */this.st={v:1,pv:2,id:this.id,h:this.me,hn:this.name,t:Math.round(clock()),rev:this.rev,p,...this.S,...(x&&{x:pulisci(x)})};this.r.pub(this.tp('s'),this.st,1);this.last=clock()}
+ send(){if(!this.host||!this.code)return;this.rev++;const p=[[this.me,this.name,this.part],...Object.entries(this.ps).map(([u,x])=>[u,x.n,x.p])];const x=datiI(this.S.song.slice(2));/* un brano composto qui viaggia con la stanza */this.st={v:1,pv:2,id:this.id,h:this.me,hn:this.name,t:Math.round(clock()),rev:this.rev,p,...this.S,...(x&&{x:perRete(x)})};this.r.pub(this.tp('s'),this.st,1);this.last=clock()}
  set(o){Object.assign(this.S,o);this.send();this.apply()}
  // fa partire tutti dalla frase k: prima l'orario, poi i battiti di attesa
- go(k=this.S.k){const L=virt(this.S.song+':'+this.part),f=rph(this.S.song);k=Math.max(0,Math.min(f.length-1,k));this.set({k,st:'run',pos:f[k][0],at:Math.round(clock()+1500),fi:Math.min(FIN_V,...Object.values(this.ps).map(x=>x.f||0))})}
+ go(k=this.S.k){const L=virt(this.S.song+':'+this.part),f=rph(this.S.song);k=Math.max(0,Math.min(f.length-1,k));this.set({k,st:'run',pos:f[k][0],at:Math.round(clock()+1500+(L&&L.cn?(L.cn-unaB(L))/L.q*6e6/this.S.sp:0)),fi:Math.min(FIN_V,...Object.values(this.ps).map(x=>x.f||0))})}
  halt(){this.set({st:'pause',k:this.kNow()})}
  kNow(){const f=rph(this.S.song);const p=playing?Math.max(from,now()):pos;let k=0;while(k<f.length-1&&f[k+1][0]<=p+1e-6)k++;return k}
  // ---- tutti
