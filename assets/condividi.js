@@ -12,4 +12,4 @@ let dev='i';
 R.condividi=()=>`<div class="w">${top1('Condividi Ensō')}<p class="sub">Funziona su iPhone, Android e computer. È gratis e non serve registrarsi.</p>${QR}<p class="link">${LINK.replace('https://','').replace(/\/$/,'')}</p><div class="acts"><button class="btn" data-act="mandalink">Manda il link</button></div><h2>Come si installa</h2>${seg('dev',[['i','iPhone'],['a','Android'],['c','Computer']],dev)}<div id="passi">${passi(PASSI[dev])}</div><p class="sub sm">Ognuno ha i propri progressi, salvati solo sul suo telefono.</p></div>`;
 Object.assign(ACT,{
  dev:(d,e,b)=>{dev=d.v;segSet(b);$('passi').innerHTML=passi(PASSI[dev])},
- mandalink:()=>{const t='Ensō, per imparare a suonare handpan e taiko. Si apre su iPhone, Android e computer: '+LINK;if(N&&N.share)N.share(t);else toast(LINK)}});
+ mandalink:()=>{const t='Ensō, per imparare a suonare handpan, shinobue e taiko. Si apre su iPhone, Android e computer: '+LINK;if(N&&N.share)N.share(t);else toast(LINK)}});

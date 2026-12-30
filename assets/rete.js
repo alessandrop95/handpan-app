@@ -31,11 +31,13 @@ class Rete{// i server insieme; ogni messaggio ha un'impronta e si legge una vol
  close(){this.f.forEach(x=>x.close())}}
 
 // i finali che conosce questa versione: 1 dalla 3.4, 2 dalla 3.9.3 (i ritmi composti nell'app non rallentano). Nella stanza vale il numero più basso tra tutti i telefoni
-const FIN_V=2,BASE='handpan-app/stanza/1/',ONE='HGFC';// handpan, odaiko, flauto e campane sono uno solo; gli altri tamburi si possono suonare anche in due o tre
+const FIN_V=2,BASE='handpan-app/stanza/1/',ONE='HBFCTG';// handpan, flauti, campane, gong e odaiko sono uno solo; gli altri tamburi si possono suonare anche in due o tre
 const rphC={};// le frasi della stanza, uguali per tutti: nascono dalla parte principale e cadono sempre a inizio battuta
 function rph(base){if(rphC[base])return rphC[base];const p=virt(base+':'+partsOf(base)[0]);if(!p)return[];const n=Math.ceil(secs(p)*p.q/60/p.b-1e-6)*p.b,c=[...new Set([0,...phrases(p).o.map(f=>Math.round(f.k/p.b)*p.b)])].filter(x=>x<n).sort((a,b)=>a-b);// in gruppo servono tratti più lunghi: almeno 9 secondi, al massimo sedici in tutto
  const min=Math.max(9*p.q/60,n/16);for(let i=1;i<c.length;)if(c[i]-c[i-1]<min-1e-6)c.splice(i,1);else i++;if(c.length>1&&n-c[c.length-1]<min*.6)c.pop();return rphC[base]=c.map((a,i)=>[a,i<c.length-1?c[i+1]:n])}
 const partsOf=base=>{const[a,k]=base.split(':');if(a==='z'){const x=insOf(k);return x?[...(x[3]?[]:['H']),...sortP(x[1])]:[]}const t=tkOf(k);return t?[...t.p]:[]};
+// le parti che si possono scegliere in una stanza. Un host con la versione 3.9 o prima non conosce shinobue e gong (pv manca): lì non si offrono
+const partiRm=r=>{const p=partsOf((r.host?r.S:r.st).song);return r.host||r.st.pv>=2?p:p.filter(x=>!'BT'.includes(x))};
 const baseN=base=>{const[a,k]=base.split(':');return a==='z'?(songOf(k)||{}).n||'':(tkOf(k)||{}).n||''};
 const okBase=b=>typeof b==='string'&&/^[kz]:\w+$/.test(b)&&partsOf(b).length>1;
 
@@ -50,7 +52,7 @@ class Stanza{
  // ---- host
  make(song){this.S={song,sp:100,k:0,loop:0,st:'lobby',at:0,pos:0,free:S.rf};this.pick()}
  pick(){this.code='';const c=String(1000+Math.random()*9000|0);this.cand=c;this.busy=false;if(this.gone)return;this.r.sub(BASE+c+'/s');clearTimeout(this.pt);this.pt=setTimeout(()=>{if(!this.r.up||this.busy)return this.pick();this.code=c;this.sub();this.send();UI.room&&UI.room()},this.r.up?900:1800)}
- send(){if(!this.host||!this.code)return;this.rev++;const p=[[this.me,this.name,this.part],...Object.entries(this.ps).map(([u,x])=>[u,x.n,x.p])];const x=datiI(this.S.song.slice(2));/* un brano composto qui viaggia con la stanza */this.st={v:1,id:this.id,h:this.me,hn:this.name,t:Math.round(clock()),rev:this.rev,p,...this.S,...(x&&{x:pulisci(x)})};this.r.pub(this.tp('s'),this.st,1);this.last=clock()}
+ send(){if(!this.host||!this.code)return;this.rev++;const p=[[this.me,this.name,this.part],...Object.entries(this.ps).map(([u,x])=>[u,x.n,x.p])];const x=datiI(this.S.song.slice(2));/* un brano composto qui viaggia con la stanza */this.st={v:1,pv:2,id:this.id,h:this.me,hn:this.name,t:Math.round(clock()),rev:this.rev,p,...this.S,...(x&&{x:pulisci(x)})};this.r.pub(this.tp('s'),this.st,1);this.last=clock()}
  set(o){Object.assign(this.S,o);this.send();this.apply()}
  // fa partire tutti dalla frase k: prima l'orario, poi i battiti di attesa
  go(k=this.S.k){const L=virt(this.S.song+':'+this.part),f=rph(this.S.song);k=Math.max(0,Math.min(f.length-1,k));this.set({k,st:'run',pos:f[k][0],at:Math.round(clock()+1500),fi:Math.min(FIN_V,...Object.values(this.ps).map(x=>x.f||0))})}
@@ -65,10 +67,10 @@ class Stanza{
   if(this.host&&!this.code){if(k==='s'&&code===this.cand&&m.st&&m.st!=='end'&&Math.abs(clock()-m.t)<36e5*3&&m.id!==this.id)this.busy=true;return}
   if(code!==this.code)return;
   if(k==='s'&&!this.host){if(m.st==='end'&&this.st&&m.id===this.st.id){this.bye='La stanza è stata chiusa';return UI.room&&UI.room()}if(!Array.isArray(m.p)||!/^[kz]:\w+$/.test(m.song)||typeof m.id!=='string')return;/* un brano che questo telefono non ha ancora: la pagina chiede di aggiornare */if(ret&&m.st!=='end'&&Date.now()-m.t>36e5*3)return;if(this.st&&m.id===this.st.id&&m.rev<=this.st.rev)return;if(m.x)accogliI(m.song,m.x);
-   m.p=m.p.filter(x=>Array.isArray(x)&&typeof x[0]==='string').slice(0,24).map(x=>[x[0],String(x[1]||'').slice(0,16),/^[HNSOGQFC]$/.test(x[2])?x[2]:'']);m.hn=String(m.hn||'').slice(0,16);m.sp=Math.max(30,Math.min(120,+m.sp||100));m.k=Math.max(0,m.k|0);m.at=+m.at||0;m.pos=+m.pos||0;
+   m.p=m.p.filter(x=>Array.isArray(x)&&typeof x[0]==='string').slice(0,24).map(x=>[x[0],String(x[1]||'').slice(0,16),/^[HBFCTNSOGQ]$/.test(x[2])?x[2]:'']);m.hn=String(m.hn||'').slice(0,16);m.sp=Math.max(30,Math.min(120,+m.sp||100));m.k=Math.max(0,m.k|0);m.at=+m.at||0;m.pos=+m.pos||0;
    const first=!this.st||this.st.id!==m.id;this.st=m;this.S=m;this.seen=clock();const mine=m.p.find(x=>x[0]===this.me);if(mine)this.part=mine[2];if(first){this.rtt=1e9;this.pinged=0;this.join()}if(this.ok)this.apply();UI.room&&UI.room();return}
   if(k==='a'&&this.host&&typeof m.u==='string'&&m.u!==this.me&&m.u.length<20){if(m.k==='x'){if(this.ps[m.u]){delete this.ps[m.u];this.send();UI.room&&UI.room()}return}
-   if(!this.ps[m.u]&&Object.keys(this.ps).length>14)return;const x=this.ps[m.u]||(this.ps[m.u]={n:'',p:''}),was=x.n+x.p,had=!!x.t;x.t=clock();x.f=Math.max(0,Math.min(FIN_V,m.f|0));/* quali finali conosce */x.n=String(m.n||'').slice(0,16)||'Senza nome';let p=/^[HNSOGQFC]$/.test(m.p)&&partsOf(this.S.song).includes(m.p)?m.p:'';if(p&&p!==x.p&&ONE.includes(p)&&(this.part===p||Object.entries(this.ps).some(([u,y])=>u!==m.u&&y.p===p)))p=x.p;x.p=p;if(!had||was!==x.n+x.p||m.k==='j'||m.p!==p){this.send();UI.room&&UI.room()}return}
+   if(!this.ps[m.u]&&Object.keys(this.ps).length>14)return;const x=this.ps[m.u]||(this.ps[m.u]={n:'',p:''}),was=x.n+x.p,had=!!x.t;x.t=clock();x.f=Math.max(0,Math.min(FIN_V,m.f|0));/* quali finali conosce */x.n=String(m.n||'').slice(0,16)||'Senza nome';let p=/^[HBFCTNSOGQ]$/.test(m.p)&&partsOf(this.S.song).includes(m.p)?m.p:'';if(p&&p!==x.p&&ONE.includes(p)&&(this.part===p||Object.entries(this.ps).some(([u,y])=>u!==m.u&&y.p===p)))p=x.p;x.p=p;if(!had||was!==x.n+x.p||m.k==='j'||m.p!==p){this.send();UI.room&&UI.room()}return}
   if(k==='c'){if(this.host&&m.q==='p')return void this.r.pub(this.tp('c'),{q:'r',u:m.u,a:m.a,b:clock()});
    if(!this.host&&m.q==='r'&&m.u===this.me){const t=clock(),r=t-m.a;if(!(r>=0&&r<4000))return;this.try.push([r,m.b-(m.a+t)/2]);if(this.try.length>24)this.try.shift();const s=[...this.try].sort((a,b)=>a[0]-b[0]),n=Math.max(1,Math.ceil(s.length/4));this.rtt=s[0][0];const old=this.off;this.off=s.slice(0,n).reduce((a,x)=>a+x[1],0)/n;const was=this.ok;this.ok=this.try.length>=5;if(this.ok&&(!was||Math.abs(this.off-old)>12))this.apply();if(!was&&this.ok)UI.room&&UI.room()}}}
  join(){this.r.pub(this.tp('a'),{u:this.me,n:this.name,p:this.part,k:'j',f:FIN_V});for(let i=0;i<9;i++)setTimeout(()=>this.ping(),i*160)}

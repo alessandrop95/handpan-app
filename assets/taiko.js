@@ -7,7 +7,9 @@ let TB={},TW={},TNO={};
 // l'app usa ogg; nel browser web/ponte.js mette davanti il formato che quel telefono sa aprire
 const FORM=window.SUONI||['ogg'],apri=(f,k=0)=>new Promise((ok,no)=>{const x=new XMLHttpRequest;x.open('GET',f+'.'+FORM[k]);x.responseType='arraybuffer';x.onerror=no;
  x.onload=()=>{if(!x.response||x.status>=400)return no();(ac||new OfflineAudioContext(1,1,48000)).decodeAudioData(x.response,ok,no)};x.send()}).catch(e=>{if(k+1<FORM.length)return apri(f,k+1);throw e});
-function tamLoad(ps){return Promise.all([...new Set([...ps].map(dk))].filter(p=>TS[p]&&!TB[p]&&!TNO[p]).map(p=>TW[p]||(TW[p]=apri(TS[p].f).then(b=>{if(TW[p])TB[p]=b},()=>{if(!Object.keys(TNO).length)toast('I suoni registrati non si aprono: uso quelli di riserva');TNO[p]=1}).then(()=>{delete TW[p]}))))}
+// campane e gong usano lo stesso file: si apre una volta sola
+const gemF=(o,p)=>Object.keys(o).find(q=>q!==p&&o[q]&&TS[q]&&TS[q].f===TS[p].f);
+function tamLoad(ps){return Promise.all([...new Set([...ps].map(dk))].filter(p=>{if(!TS[p]||TB[p]||TNO[p])return false;const g=gemF(TB,p);if(g)TB[p]=TB[g];return !g}).map(p=>TW[p]||(TW[p]=((g=>g?TW[g].then(()=>TB[g]||Promise.reject()):apri(TS[p].f))(gemF(TW,p))).then(b=>{if(TW[p])TB[p]=b},()=>{if(!Object.keys(TNO).length)toast('I suoni registrati non si aprono: uso quelli di riserva');TNO[p]=1}).then(()=>{delete TW[p]}))))}
 // i suoni di un brano: niente se sono già pronti, altrimenti una promessa che si chiude quando arrivano (o dopo un secondo e mezzo)
 const drOf=l=>[...new Set([...(l.dr||''),...(l.acc||[]).map(a=>a.p)].map(dk))].filter(p=>TS[p]);
 const prime=l=>{const p=drOf(l).filter(p=>!TB[p]&&!TNO[p]);return p.length?Promise.race([tamLoad(p),new Promise(r=>setTimeout(r,1500))]):null};
@@ -18,15 +20,17 @@ const LOUD={N:[2.3,2.1],S:[1.9,1.45],O:[2.05,1.65],G:[2.9,3.3]},BORDO=[.72,.62],
 // la sala: primi rimbalzi radi, poi una coda che perde gli acuti, come in una palestra di legno
 function sala(c){const sr=c.sampleRate,n=sr*1.3|0,b=c.createBuffer(2,n,sr);for(let h=0;h<2;h++){const a=b.getChannelData(h);let l=0,s=0;for(let i=0;i<n;i++){const t=i/sr;l+=(1-Math.exp(-2*Math.PI*(800+5200*Math.exp(-t/.16))/sr))*(Math.random()*2-1-l);s+=.02*(l-s);a[i]=t<.02?0:(l-s)*Math.exp(-t/.17)*Math.min(1,(t-.02)/.03)}
   for(const[t,g]of[[.0113,.9],[.0171,-.7],[.0239,.62],[.0317,-.5],[.0431,.42],[.0567,-.34]])a[(t*(h?1.07:1)*sr)|0]+=g}return b}
+// quella dei flauti: solo riverbero, senza i rimbalzi netti che vanno bene per un colpo. Su una nota tenuta, quei rimbalzi ne alzerebbero alcune e ne coprirebbero altre. Il caso qui parte sempre dallo stesso numero, scelto tra migliaia: quello con cui tutte le note suonano forti uguali
+function salaF(c){const sr=c.sampleRate,n=sr*1.7|0,b=c.createBuffer(2,n,sr);let z=sr===48000?28658862:16439845;for(let h=0;h<2;h++){const a=b.getChannelData(h);let l=0,s=0;for(let i=0;i<n;i++){const t=i/sr;z=z*16807%2147483647;l+=(1-Math.exp(-2*Math.PI*(700+4600*Math.exp(-t/.3))/sr))*(z/1073741823.5-1-l);s+=.03*(l-s);a[i]=t<.016?0:(l-s)*Math.exp(-t/.27)*Math.min(1,(t-.016)/.05)}}return b}
 // i tamburi hanno la loro via: il compressore dell'handpan toglierebbe il colpo e allungherebbe la coda
 function tamBus(c,d,sp){const i=c.createGain(),k=c.createDynamicsCompressor(),w=c.createGain(),v=c.createConvolver(),q=(p,x)=>p.value=x;v.buffer=sala(c);i.connect(k);k.connect(d);w.connect(v);v.connect(i);const j=c.createGain();j.connect(d);/* flauto e campane non passano dal compressore dei tamburi: a ogni colpo di odaiko si abbasserebbero */
- const B={i,j,w,s:{},set(x){B.sp=x;q(k.threshold,x?-18:-14);q(k.knee,12);q(k.ratio,x?3:2.5);q(k.attack,.004);q(k.release,.13);for(const y in B.s)B.s[y].eq()}};B.set(sp);return B}
+ const B={i,j,w,wf:null,flauti(){if(!B.wf){const u=c.createConvolver();B.wf=c.createGain();u.buffer=salaF(c);B.wf.connect(u);u.connect(j)}return B.wf},s:{},set(x){B.sp=x;q(k.threshold,x?-18:-14);q(k.knee,12);q(k.ratio,x?3:2.5);q(k.attack,.004);q(k.release,.13);for(const y in B.s)B.s[y].eq()}};B.set(sp);return B}
 // quello che esce dal telefono: INFO.fuori è vero con cuffie, Bluetooth o cavo
 const cassa=()=>!(typeof INFO!=='undefined'&&INFO.fuori);
 function tamMode(){if(out&&out.tam)out.tam.set(cassa())}
 function posti(l){postoOn=drOf(l).length+(l.z?1:0)+((l.dr||'')+(l.acc||[]).map(a=>a.p).join('')).includes('Q')>1?1:0;if(out&&out.tam)for(const k in out.tam.s)out.tam.s[k].dove()}
 function via(y){const m=out.tam||(out.tam=tamBus(ac,out.fin||out,!ac.startRendering&&cassa()));if(m.s[y])return m.s[y];const c=ac,p=dk(y[0]),g=c.createGain(),h=c.createBiquadFilter(),b=c.createBiquadFilter(),w=c.createGain(),n=c.createStereoPanner?c.createStereoPanner():null,e=n||b,T=TAGLIO[p],j=soloV(p)?m.j:m.i;
- h.type='highpass';b.type='peaking';b.Q.value=.6;b.frequency.value=T[1];w.gain.value=SALA[p];g.connect(h);h.connect(b);if(n)b.connect(n);e.connect(j);e.connect(w);w.connect(m.w);
+ h.type='highpass';b.type='peaking';b.Q.value=.6;b.frequency.value=T[1];w.gain.value=SALA[p];g.connect(h);h.connect(b);if(n)b.connect(n);e.connect(j);e.connect(w);w.connect(p==='F'||p==='B'?m.flauti():m.w);
  const o=m.s[y]={g,eq(){h.frequency.value=m.sp?T[0]:24;b.gain.value=m.sp?T[2]:0;g.gain.value=LOUD[p][m.sp?1:0]},px:0,dove(){if(n)n.pan.value=y.length>1?o.px:postoOn?POSTO[y]:0}};o.eq();o.dove();return o}
 const LR={};// ultimo colpo usato per ogni tipo: due uguali di fila non capitano mai
 // sp: una copia sul palco, con il suo nome b, l'intonazione rit e il posto px
@@ -56,7 +60,7 @@ function dhands(ev,L){let u=9;for(let i=1;i<ev.length;i++)u=Math.min(u,ev[i].t-e
  for(const p in by)by[p].forEach(([t,q],i,a)=>{const g=(i<a.length-1?a[i+1][0]:t+4)-t,b=i?t-a[i-1][0]:9,s=g<=sh+1e-6,l=q.h==='L'&&b<=sh+1e-6,k=q.n[2];q.y=k==='D'?p==='S'?l?'ke':s?'te':'ten':l?s?'ko':'kon':s?'do':'don':k==='d'?q.h==='L'?'ku':'tsu':l?'ra':'ka'});return ev}
 const SAY=q=>soloV(q.n[0])?q.y:q.n[2]==='D'?/^(don|ten|kon)$/.test(q.y)?q.y.toUpperCase():q.y:q.n[2]==='K'?q.y.toUpperCase():q.y;
 // le parti che suona l'app
-const mkAcc=L=>(L.acc||[]).flatMap(a=>{let e,g;if(a.p==='H'){const l=songOf(L.zp||L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{const x=expand({...L,s:a.s,f:a.f}).ev;e=soloV(a.p)?maniV(x):dhands(x,L);g=(L.z?{S:.46,N:.72,O:.7,G:L.all==='HG'?1:.88,F:.92,C:.9}:{S:.6,N:.85,O:.85,G:.95,F:.95,C:.95})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
+const mkAcc=L=>(L.acc||[]).flatMap(a=>{let e,g;if(a.p==='H'){const l=songOf(L.zp||L.z);e=hands(arrange(expand(l),l,l.y?3:1).ev,l);g=1}else{const x=expand({...L,s:a.s,f:a.f}).ev;e=soloV(a.p)?maniV(x):dhands(x,L);g=(L.z?{S:.46,N:.72,O:.7,G:L.all==='HG'?1:.88,F:.92,B:.9,C:.9,T:1.25}:{S:.6,N:.85,O:.85,G:.95,F:.95,B:.95,C:.95,T:1.3})[dk(a.p)]}return e.map(x=>({...x,p:a.p,g}))});
 
 // ---- tamburi disegnati. Uno solo riempie la scena; più di uno si dispongono come davanti a chi suona
 const SPOT={1:[[0,0,240]],2:[[52,48,186],[-142,-134,106]],3:[[0,88,162],[152,-136,106],[-156,-138,94]],4:[[0,-126,130],[0,130,128],[178,2,84],[-178,2,78]]};
@@ -103,7 +107,7 @@ class DrumEar{
 // ---- a tempo: ogni colpo atteso aspetta il tuo, dal tocco sullo schermo o dal microfono
 let J=null;const TOL=()=>[.06,.06,.048,.034][S.tl||1];
 const outLat=()=>ac?(ac.outputLatency||ac.baseLatency||0):0;
-const judging=()=>(!!L.dr&&!L.z||!!L.es)&&S.mode==='w'&&!room();
+const judging=()=>(!!L.dr&&!L.z&&!soloV(L.dr)||!!L.es)&&S.mode==='w'&&!room();
 function jStart(){J={q:[],res:[],extra:0,typ:0,lv:[],one:new Set([...(L.dr||'H')].map(dk)).size===1,ph:{},lat:0,tocco:0}}
 function jAdd(t,e){if(!J||guidata(e.t))return;const g=.42*Math.min(e.gp||9,2*L.k)/rate(),w=Math.max(.06,Math.min(.19,g));e.o.forEach(q=>{const y=q.n[1]==='.';J.q.push({t,i:e.ix,p:y?q.n[0]:'H',k:y?q.n[2].toUpperCase():q.n,h:q.h,w})})}
 // t: istante del colpo sull'orologio dell'audio; p e k mancano quando non si possono sapere

@@ -96,4 +96,35 @@ def flauto():
     bocca=(u>.965)&(np.abs(d)<.62);tg=ss(.955,.975,u+.018*(1-d*d));c=c*(1-.72*(tg*(1-ss(.50,.62,np.abs(d))))[...,None])+np.array([.13,.075,.05])*(.72*tg*(1-ss(.50,.62,np.abs(d))))[...,None]
     a=(1-ss(.975,1.0,np.abs(d)))*ss(-.002,.002,u-.012*np.sqrt(np.clip(1-d*d,0,1))+.010)*(1-ss(.992,.996,u+.010*d*d))
     finish(c,a.astype(np.float32),'flauto.webp')
-if __name__=='__main__':gong();rin();flauto()
+# lo shinobue: sottile, l'imboccatura a sinistra e sette fori a destra, come lo vede chi lo suona. Legature di rattan laccato nero e rosso, lacca rossa nei fori.
+# Due figure: distesa (fue.webp, per il lettore) e in diagonale (shinobue.webp, per gli elenchi). BO, FO: dove stanno l'imboccatura e i fori
+BO=-176.;FO=[-58+46*i for i in range(7)]
+def canna(S,T,w,sh,k=1.):
+    u=(S+250)/500;t=T;d=t/w;tondo=np.sqrt(np.clip(1-d*d,0,1));z=w*tondo*.95
+    fasce=[(-250,-214),(-206,-198),(-146,-138),(-132,-118),(236,250)]   # dove il rattan stringe la canna
+    leg=sum((ss(a-.8,a+.8,S)*(1-ss(b-.8,b+.8,S)) for a,b in fasce));giri=np.abs(np.sin((S+.18*t)*math.pi/3.1))
+    z+=leg*tondo*(1.5+1.1*giri)
+    nodo=-108.;z-=2.0*np.exp(-((S-nodo)/1.7)**2)*tondo;z+=1.5*np.exp(-((S-nodo+4)/2.6)**2)*tondo
+    g1=noise(1.2,sh);v=rng.standard_normal(4000).astype(np.float32);v=np.convolve(v,np.hanning(7)/3.5,'same');i=np.clip(((t+90)*18).astype(int),0,3999);fibre=v[i]*(.6+.12*g1);z+=fibre*.035*(1-leg)
+    # i fori svasano appena il bordo
+    fori=[(BO,10.5*k,8.6*k)]+[(x,8.6*k,7.6*k) for x in FO];buio=np.zeros(sh,np.float32);orlo=np.zeros(sh,np.float32);E=np.full(sh,9.,np.float32)
+    for x,a,b in fori:
+        e=np.hypot((S-x)/a,t/b);z-=2.2*np.exp(-((e-1)/.28)**2)*(e<1.9);E=np.minimum(E,e)
+    dif,key,strip,fill,low=luce(z,.55)
+    lu=np.array([.86,.67,.38],np.float32);sc=np.array([.50,.29,.13],np.float32);mac=np.clip(.35*noise(16,sh)+.25*noise(5,sh),-1,1);p=np.clip(.14+.15*mac+.10*fibre*.3+.6*np.exp(-((S-nodo)/2.4)**2)+.2*np.exp(-((S-nodo-7)/6)**2),0,1)
+    b=lu*(1-p[...,None])+sc*p[...,None];b*=(1+.05*fibre)[...,None]
+    filo=sum(np.exp(-((S-x)/1.25)**2) for x in(-232,-125,243));nero=np.array([.055,.042,.045],np.float32)*(1-filo[...,None])+np.array([.62,.085,.055],np.float32)*filo[...,None];b=b*(1-leg[...,None])+nero*leg[...,None]
+    c=b*(.24+1.02*dif)[...,None]+key[...,None]*np.array([.34,.30,.24])*(1+.5*leg[...,None])+strip[...,None]*.13+fill[...,None]*np.array([.07,.08,.11])
+    den=1-ss(.90,1.06,E);ombra=np.clip(.5-t/9,0,1)
+    dentro=np.array([.40,.055,.04],np.float32)*(1-ombra[...,None])*.75+np.array([.05,.02,.018],np.float32)
+    c=c*(1-den[...,None])+dentro*den[...,None];c+=np.exp(-((E-1.13)/.10)**2)[...,None]*np.array([.22,.17,.10])*(.5+.5*np.clip(t/8,-1,1))[...,None]
+    a=(1-ss(.965,1.0,np.abs(d)))*ss(-250.6,-249.4,S-4*d*d)*(1-ss(249.4,250.6,S+4*d*d));return c,a.astype(np.float32)
+def fue():
+    M=int(66/px);sh=(M,N);S,T=np.meshgrid(ax,((np.arange(M)+.5)/M*2-1)*33);S=S.astype(np.float32);T=T.astype(np.float32);c,a=canna(S,T,23.,sh)
+    im=np.dstack([np.clip(c,0,1),a]).astype(np.float32);im[...,:3]*=a[...,None];im=cv2.resize(im,(1400,int(round(1400*M/N))),interpolation=cv2.INTER_AREA);al=im[...,3:];im[...,:3]=np.where(al>1e-4,im[...,:3]/np.maximum(al,1e-4),0)
+    cv2.imwrite(os.path.join(QUI,'fue.webp'),(np.clip(im,0,1)*255+.5).astype(np.uint8)[...,[2,1,0,3]],[cv2.IMWRITE_WEBP_QUALITY,88])
+    # negli elenchi è piccola: canna e fori più grossi del vero, altrimenti non si riconosce
+    c45=math.sqrt(.5);c,a=canna((X+Y)*c45*.78,(Y-X)*c45*.78,36.,(N,N),1.55);finish(c,a,'shinobue.webp',720)
+if __name__=='__main__':
+    import sys
+    for f in(sys.argv[1:] or['gong','rin','flauto','fue']):globals()[f]()
