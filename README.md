@@ -69,7 +69,11 @@ In `assets/racconti.js` ogni concerto ha il titolo in giapponese (`j`), il signi
 
 ### La velocità nel compositore
 
-I tempi sono in `METRI`, in `gruppo.js`. `a` dice su quali caselle cade un battito: sono quelle col numero sopra, quelle che conta la velocità e quelle su cui batte il metronomo. In 4/4 `1 · 2 · 3 · 4 ·`, in 6/8 `1 · · 2 · ·`, in 7/8 `1 · 2 · 3 · ·`, dove il terzo battito è più lungo: il metronomo del lettore lo sa da `bt` (vedi `batte` in `engine.js`). `q` sono le unità al minuto, `f` quante unità fanno un battito: 160 in 6/8 si scrive `q: 480`, che è anche il massimo.
+La velocità si conta in **battute al minuto**, come un metronomo che batte sull'1: a 120 l'1 torna 120 volte al minuto in ogni tempo, e tra 4/4 e 3/4 cambia solo in quante parti si divide la battuta. Va da 10 a 208 (`VMIN`, `VMAX` in `gruppo.js`).
+- I tempi sono in `METRI`: `b` le unità di una battuta, `s` le caselle, `a` quelle che hanno il numero sopra. Un brano salvato tiene sempre `q`, le unità al minuto, quindi suona come il giorno in cui è stato scritto: la velocità mostrata è `q / b` (`velB`). Fino alla 4.0.1 si contavano i numeri e non le battute: 160 di allora in 4/4 si legge 40.
+- Il metronomo del compositore (`S.cmm`) batte solo l'1 oppure tutti i numeri, più piano. Quello del lettore batte solo l'1 se la battuta dura un secondo e mezzo o meno (`battI`): lo sa da `bt`, e da `cn` quante unità contare prima di partire (`conta0` in `engine.js`).
+- Nella stanza `s.at` è sempre l'inizio del conto più corto, quello delle versioni di prima: chi conta di più comincia prima (`viaS` in `aree.js`) e la musica parte insieme. I brani troppo svelti per i telefoni fermi alla 4.0 viaggiano con un segno che quelli non leggono (`perRete`), così chiedono di aggiornare.
+- Un brano svelto portato nella chat diventa uno spartito in cui ogni battuta è un battito (`spartI`).
 
 ## Lo shinobue
 Lettera `B` nelle parti. Le note vanno dal Do (`B.0`) al Re due ottave sopra (`B.F`), solo quelle della scala dell'handpan in Re minore: stanno in uno shinobue numero 8, in Do, a sette fori.
@@ -77,7 +81,7 @@ Lettera `B` nelle parti. Le note vanno dal Do (`B.0`) al Re due ottave sopra (`B
 - **Colori**: nei flauti dicono come si soffia, non la mano. Rosso, in basso, le note gravi; blu, in alto, quelle acute. Il punto sotto o sopra il numero dice l'ottava, il mezzo cerchio il foro a metà.
 - **Suono** (`vento.js`): un fiato solo per volta. Due note di seguito non si accavallano: si danno il cambio in 12 millesimi di secondo e nello stesso punto dell'onda (`onde`, `punto`), altrimenti si sente grattare. La stessa nota ripetuta resta la stessa voce, con un dito che batte (`ribatti`); una nota lunga ondeggia. In `shinobue.py` il fiato si separa dal suono, si toglie quello che scoppietta e si porta uguale per tutte le note.
 - **Volume** (`conFiati` in `taiko.js`): quando c'è un flauto i picchi dei tamburi e del gong si arrotondano per conto loro, e con flauto e tamburi insieme tutto si abbassa un poco. L'ultimo stadio non deve mai distorcere una nota tenuta.
-- **Brani** (`flauti.js`): `CONF` i brani, con `pe` e `ph` le parti in versione facile e media quando cambiano; `SOFFI` i primi esercizi; `GONG` la parte del gong per i brani che c'erano già. Il livello scritto accanto a una parte di flauto si calcola (`livB`).
+- **Brani** (`flauti.js`): `CONF` i brani, in due con l'handpan, in tre con l'odaiko o con più tamburi e il gong, con `pe` e `ph` le parti in versione facile e media quando cambiano (nei brani con l'odaiko anche la sua); `SOFFI` i primi esercizi; `GONG` la parte del gong per i brani che c'erano già. Il livello scritto accanto a una parte di flauto si calcola (`livB`).
 
 Il gong da solo è la lettera `T`: `D` forte al centro, `d` piano sul bordo. `C` resta il gong con le quattro campane rin.
 

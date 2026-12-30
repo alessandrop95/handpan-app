@@ -55,7 +55,9 @@ benkei:{g:.9,w:.6},kawanaka:{w:1,g:1},ako:{g:.9,w:.6},atsumori:{g:.9},natsukusa:
 // ---- esercizi per lo shinobue: tempo fermo fino in fondo
 sf1:{t:'n',l:1.6},sf2:{t:'n',l:1.6},sf3:{t:'n',l:1.6},sf4:{t:'n',l:1.6},sf5:{t:'n',l:1.6},sf6:{t:'n',l:1.6},
 // ---- con lo shinobue: quasi tutti si allontanano piano, i canti di lavoro e di marcia restano forti
-tanabata:{g:.4},suzume:{s:3},sakurafue:{g:.4},fuefuki:{t:'d',z:1,g:.12},joruri:{g:.4},hafutatsu:{g:.45},yukionna:{g:.4},momotaro:{t:'a',w:.68},soran:{t:'a',w:.7},yoimiya:{g:.4},hikizurigane:{g:.6},gion:{s:5,g:.45},shishimai:{g:.4},amagoi:{g:.4},kiyohime:{g:.4},
+tanabata:{g:.4},suzume:{s:3},sakurafue:{g:.4},fuefuki:{t:'d',z:1,g:.12},joruri:{g:.4},hafutatsu:{g:.45},yukionna:{g:.4},
+furin:{g:.4},taue:{g:.42},kitsune:{g:.45},awaodori:{t:'a',w:.68},hagoromo:{s:5,g:.45},shiratori:{s:5,g:.45},kurama:{s:6,w:.6,g:.5},orochi:{s:5,g:.45},
+momotaro:{t:'a',w:.68},soran:{t:'a',w:.7},yoimiya:{g:.4},hikizurigane:{g:.6},gion:{s:5,g:.45},shishimai:{g:.4},amagoi:{g:.4},kiyohime:{g:.4},
 'k:carri':{t:'n'},'k:rane':{t:'n'},'k:ferro':{t:'n'},'k:drago':{t:'c',w:.6,g:.7},'k:scoppi':{t:'c'},
 // ---- taiko: di solito il gruppo si allarga e chiude con un colpo solo
 'k:goccia':{t:'c'},'k:grilli':{t:'c',g:.4},'k:respirone':{t:'c',w:.76},'k:mareanera':{t:'c'},'k:onde':{t:'c'},'k:barche':{t:'c',z:2,g:.4},'k:lontano':{t:'c',z:2,g:.35},'k:temporale':{t:'c',z:2,g:.35},'k:lanternefila':{t:'c',g:.4},'k:carretto':{t:'d',z:2,g:.12},'k:passeggiata':{t:'c'}};

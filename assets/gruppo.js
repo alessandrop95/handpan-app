@@ -4,9 +4,11 @@
 
 // ---- brani composti per handpan e tamburi. Uno: {n, m metro, q unità al minuto, p strumenti, B battute, r quante volte, t quando}.
 // Una battuta ha una riga per strumento: lettere per i tamburi ('D-dd----'), una lista per l'handpan (['D','','af',"d'"]: due lettere sono due note insieme, l'apostrofo vuol dire piano)
-// s: caselle in una battuta. a: le caselle su cui cade un battito, quelle che hanno il numero sopra: 160 vuol dire 160 di queste al minuto, le altre stanno in mezzo. f: quante unità di q fanno un battito
+// b: unità di q in una battuta. s: caselle in una battuta. a: le caselle che hanno il numero sopra, cioè come la battuta si divide. f: quante unità di q fanno un numero
+// La velocità si conta in battute, come un metronomo che batte sull'1: a 120 l'1 torna 120 volte al minuto in ogni tempo, e quello che cambia è in quante parti si divide la battuta
 const METRI={4:{n:'4/4',b:4,k:1,s:8,f:1,g:[4,4],a:[0,2,4,6]},3:{n:'3/4',b:3,k:1,s:6,f:1,g:[2,2,2],a:[0,2,4]},6:{n:'6/8',b:6,k:3,s:6,f:3,g:[3,3],a:[0,3]},7:{n:'7/8',b:7,k:1,s:7,f:2,g:[2,2,3],a:[0,2,4]}};
-const BMAX=16,MB={},OSP={};// OSP: brani arrivati da un altro telefono nella stanza
+const VMIN=10,VMAX=208,velB=x=>x.q/METRI[x.m].b;
+const BMAX=32,MB={},OSP={};// OSP: brani arrivati da un altro telefono nella stanza
 // quello che non si riesce a leggere si salta: un brano rovinato non deve fermare gli altri
 let MIEI={},GEN={};{const a=read_('hp-g'),g=read_('hp-ge'),ok=k=>typeof k==='string'&&/^\w{2,20}$/.test(k);for(const k in a){const x=ok(k)&&pulisci(a[k]);if(x)MIEI[k]={...x,t:+a[k].t||0}}const x=ok(g.i)&&pulisci(g);if(x)GEN={...x,i:g.i}}
 function read_(k){try{const x=JSON.parse(localStorage.getItem(k));return x&&typeof x==='object'?x:{}}catch{return{}}}
@@ -15,17 +17,25 @@ const datiI=k=>MIEI[k]||(GEN&&GEN.i===k?GEN:null)||OSP[k]||null;
 const vuota=(m,p)=>p==='H'?Array(METRI[m].s).fill(''):'-'.repeat(METRI[m].s),piena=x=>Array.isArray(x)?x.some(Boolean):/[^-]/.test(x||'');
 // quanti colpi al secondo ha lo strumento più impegnato: da qui viene il livello
 function livI(x){const T=x.B.length*METRI[x.m].b*60/x.q;let mx=0;for(const p of x.p){let n=0;for(const b of x.B)n+=p==='H'?(b.H||[]).filter(Boolean).length:(b[p]||'').replace(/-/g,'').length;mx=Math.max(mx,n/T)}return mx<1?1:mx<2.1?2:mx<3.6?3:mx<5.4?4:5}
+// il metronomo del lettore: se la battuta è breve batte solo l'1, e si parte dopo due o più battute contate (cn); se è lunga batte anche gli altri numeri
+const battI=x=>{const M=METRI[x.m],s=60/velB(x),u=M.b/M.s;return s<1.501?{bt:[0],cn:M.b*(s<.48?8:Math.max(2,Math.min(4,Math.ceil(1.9/s))))}:M.g.every(z=>z===M.g[0])?{}:{bt:M.a.map(c=>c*u)}};
 function montaI(k,x){const M=METRI[x.m],u=M.b/M.s,ps=[...x.p].filter(p=>x.B.some(b=>piena(b[p]))),s=[];
  for(let a=0;a<x.B.length;a+=4){const B=x.B.slice(a,a+4),T=B.length*M.s,ev=[],d={};B.forEach((b,i)=>(b.H||[]).forEach((c,j)=>c&&ev.push([i*M.s+j,c])));
   const h=ev.length?(ev[0][0]?'r'+ev[0][0]*u+' ':'')+ev.map(([t,c],i)=>{const n=c.replace("'",''),z=(i<ev.length-1?ev[i+1][0]:T)-t;return(n.length>1?'['+n+']':n)+(c.includes("'")?"'":'')+z*u}).join(' '):'r'+T*u;
   for(const p of ps)if(p!=='H')d[p]=B.map(b=>b[p]||vuota(x.m,p)).join('|');s.push([x.B.length>4?`Battute ${a+1}-${a+B.length}`:'Brano',h,d])}
- const n=x.B.length,r=x.r||1;return{i:k,n:x.n||'Senza titolo',c:'',l:livI(x),b:M.b,k:M.k,q:x.q,...(M.g.every(z=>z===M.g[0])?{}:{bt:M.a.map(c=>c*u)}),t:'',s,f:s.map((_,i)=>String.fromCharCode(65+i)).join('').repeat(r),mio:1,tam:ps.filter(p=>p!=='H').join(''),noH:!ps.includes('H'),
+ const n=x.B.length,r=x.r||1;return{i:k,n:x.n||'Senza titolo',c:'',l:livI(x),b:M.b,k:M.k,q:x.q,...battI(x),t:'',s,f:s.map((_,i)=>String.fromCharCode(65+i)).join('').repeat(r),mio:1,tam:ps.filter(p=>p!=='H').join(''),noH:!ps.includes('H'),
   d:`${n===1?'Una battuta':n+' battute'} in ${M.n}${r>1?`, ripetut${n===1?'a':'e'} ${['','','due','tre','quattro','','','','otto'][r]} volte`:''}`}}
 // quello che i brani già pronti tengono in memoria si butta quando un brano cambia
 function dimentica(k){delete MB[k];for(const c of[vCache,rphC,FM,PHC,VSC,pick1])for(const i in c)if(i===k||i.startsWith('z:'+k+':')||i==='z:'+k)delete c[i]}
+// un brano della griglia per la chat. Quando le battute sono brevi, sullo spartito ognuna diventa un battito: a 120 si legge 120, e chi lo cambia lo vede scritto come si sente
+function spartI(x){const M=METRI[x.m],v=velB(x);if(v<48||M.s===7)return null;const n=x.B.length,r=x.r||1,g=[4,3,2].find(g=>n%g===0)||[4,3,2].find(g=>n*r%g===0)||4,intero=n%g===0,B=intero?x.B:Array(r).fill(x.B).flat(),Z=[],nb=Math.ceil(B.length/g);
+ for(let a=0;a<nb;a+=4){const T={};for(const p of x.p)T[p]=[...Array(Math.min(4,nb-a))].map((_,i)=>[...Array(g)].map((_,j)=>{const b=(B[(a+i)*g+j]||{})[p];return p==='H'?(b||[]).map(c=>!c?'-':c.replace("'",'').length>1?'['+c.replace("'",'')+']'+(c.includes("'")?"'":''):c).join('')||'-':b||'-'}).join(' ')).join(' | ');Z.push([nb>4?`Parte ${a/4+1}`:'Brano',1,T])}
+ return{g,x:{v:2,n:x.n||'Senza titolo',d:'',m:[g,1],q:v,p:x.p,Z,f:Array(intero?r:1).fill(Z.map((_,i)=>i)).flat(),fin:'c'}}}
 // un brano che arriva dalla rete si controlla lettera per lettera prima di usarlo
-function pulisci(x){if(x&&x.v===2)return pulisciS(x);/* i brani scritti con lo spartito, dalla chat */if(!x||typeof x!=='object'||![4,3,6,7].includes(+x.m)||!Array.isArray(x.B)||!x.B.length||x.B.length>BMAX||typeof x.p!=='string'||!/^[HGNOS]{1,5}$/.test(x.p))return null;const s=METRI[x.m].s,p=sortP(x.p);
- return{n:String(x.n||'').slice(0,40),m:+x.m,q:Math.max(30,Math.min(480,+x.q||90)),p,r:[1,2,4,8].includes(x.r)?x.r:1,B:x.B.map(b=>{const o={};for(const i of p){const v=b&&b[i];if(i==='H'){if(Array.isArray(v))o.H=Array.from({length:s},(_,j)=>typeof v[j]==='string'&&/^[DabcdefgACx]{1,2}'?$/.test(v[j])?v[j]:'')}else if(typeof v==='string'&&v.length===s&&/^[DdKk-]+$/.test(v))o[i]=v}return o})}}
+function pulisci(x){if(x&&(x.v===2||x.v===3))return pulisciS({...x,v:2});/* i brani scritti con lo spartito, dalla chat */if(x&&+x.m>10)x={...x,m:x.m-10};if(!x||typeof x!=='object'||![4,3,6,7].includes(+x.m)||!Array.isArray(x.B)||!x.B.length||x.B.length>BMAX||typeof x.p!=='string'||!/^[HGNOS]{1,5}$/.test(x.p))return null;const s=METRI[x.m].s,p=sortP(x.p);
+ return{n:String(x.n||'').slice(0,40),m:+x.m,q:Math.max(30,Math.min(VMAX*METRI[x.m].b,+x.q||90)),p,r:[1,2,4,8].includes(x.r)?x.r:1,B:x.B.map(b=>{const o={};for(const i of p){const v=b&&b[i];if(i==='H'){if(Array.isArray(v))o.H=Array.from({length:s},(_,j)=>typeof v[j]==='string'&&/^[DabcdefgACx]{1,2}'?$/.test(v[j])?v[j]:'')}else if(typeof v==='string'&&v.length===s&&/^[DdKk-]+$/.test(v))o[i]=v}return o})}}
+// come un brano viaggia nella stanza. Fino alla 4.0 i telefoni non andavano oltre una certa velocità: i brani più svelti partono con un segno che loro non leggono, così chiedono di aggiornare invece di suonare fuori tempo
+const perRete=x=>{const y=pulisci(x);return!y?y:y.v===2?y.q>600?{...y,v:3}:y:y.q>480?{...y,m:y.m+10}:y};
 function accogliI(song,x){const k=String(song).slice(2);if(MIEI[k]||GEN&&GEN.i===k)return;const y=pulisci(x);if(!y)return;const s=JSON.stringify(y);if(OSP[k]&&JSON.stringify(OSP[k])===s)return;OSP[k]=y;dimentica(k)}
 
 // ---- esercizi. Il nome dice tutto: 'er2N' è il secondo livello di «Tieni il ritmo» per il nagado, 'ee' le Entrate, 'ej' le basi per improvvisare

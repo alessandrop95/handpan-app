@@ -68,7 +68,7 @@ const PST=/^[HBFCTGNOS]{1,9}$/,SMAX=64,BATT=400;
 function pulisciS(x){if(!x||typeof x!=='object'||x.v!==2||!Array.isArray(x.m)||!Array.isArray(x.Z)||!Array.isArray(x.f)||typeof x.p!=='string'||!PST.test(x.p))return null;const M=[+x.m[0],+x.m[1]];if(!(M[0]>=2&&M[0]<=12&&[1,2,3].includes(M[1])&&M[0]%M[1]===0&&M[0]===Math.round(M[0]))||!x.Z.length||x.Z.length>SMAX||!x.f.length||x.f.length>SMAX*2)return null;const p=sortP(x.p),Z=[];
  for(const z of x.Z){if(!Array.isArray(z)||!z[2]||typeof z[2]!=='object')return null;const T={};for(const i of p){const s=Object.prototype.hasOwnProperty.call(z[2],i)?z[2][i]:0;if(typeof s==='string'&&s.length<9000)T[i]=barre(s).slice(0,SMAX).map(b=>scriviB(i,battS(i,b,M).ev,M)).join(' | ')}if(!Object.keys(T).length)T[p[0]]='-';Z.push([String(z[0]||'').replace(/[<>]/g,'').slice(0,40),vol2(z[1])?z[1]:1,T])}
  const f=x.f.map(Number).filter(i=>Number.isInteger(i)&&i>=0&&i<Z.length);if(!f.length)return null;while(f.length>1&&f.reduce((s,i)=>s+lungS(Z[i]),0)>BATT)f.pop();
- return{v:2,n:String(x.n||'').replace(/[<>]/g,'').slice(0,60),d:String(x.d||'').replace(/[<>]/g,'').slice(0,160),m:M,q:Math.max(30,Math.min(600,+x.q||90)),p,Z,f,...(['a','c','d','n'].includes(x.fin)&&{fin:x.fin})}}
+ return{v:2,n:String(x.n||'').replace(/[<>]/g,'').slice(0,60),d:String(x.d||'').replace(/[<>]/g,'').slice(0,160),m:M,q:Math.max(30,Math.min(1500,+x.q||90)),p,Z,f,...(['a','c','d','n'].includes(x.fin)&&{fin:x.fin})}}
 
 // ---- leggere un brano scritto a parole. Una riga per cosa: titolo, metro, tempo, [A Nome | p>f], H: ..., forma: A A B, finale: rallenta
 const CHIAVI={titolo:'n',title:'n',significato:'d',meaning:'d',nota:'d',metro:'m',meter:'m',tempo:'q',bpm:'q',forma:'f',form:'f',finale:'fin',ending:'fin'};

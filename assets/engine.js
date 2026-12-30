@@ -46,7 +46,7 @@ function osc(f,t,g,d,a=.006){const o=ac.createOscillator(),k=ac.createGain();o.f
 // TRS: di quanti semitoni si sposta tutto quello che ha un'intonazione, quando l'app si accorda al flauto di chi suona (fue.js)
 let TRS=0;
 function hit(n,t,v=1,who,lu=1,du){if(n[1]==='.')return soloV(n[0])?suonaV(n,t,v,du,null,lu):drumHit(n,t,v,who);if(n==='x'){noise(t,1700,.8*v,.06);noise(t,3800,.3*v,.03);osc(330,t,.2*v,.07,.002);osc(212,t,.14*v,.09,.002);return}const f=hz(n)*2**(TRS/12),low=n==='D3'?1.35:1;for(const[m,g,d]of[[1,.42,2.6],[1.003,.1,2.2],[2,.2,1.7],[3,.09,1],[4.02,.025,.4]])osc(f*m,t,g*v*(m>1.5&&v<1?Math.sqrt(v):1)*low,d*low*lu);noise(t,900,.12*v,.03)}
-function click(t,hi){const o=ac.createOscillator(),k=ac.createGain();o.type='square';o.frequency.value=hi?1760:1175;k.gain.setValueAtTime(.09,t);k.gain.exponentialRampToValueAtTime(.0004,t+.05);o.connect(k);k.connect(out);o.start(t);o.stop(t+.06)}
+function click(t,hi,v=1){const o=ac.createOscillator(),k=ac.createGain();o.type='square';o.frequency.value=hi?1760:1175;k.gain.setValueAtTime(.09*v,t);k.gain.exponentialRampToValueAtTime(.0004,t+.05);o.connect(k);k.connect(out);o.start(t);o.stop(t+.06)}
 const sound=(n,v)=>{audio();if(dz&&!playing)pienoVol();hit(n,ac.currentTime+.004,v)};
 
 // ---- note, accordi, disposizione
@@ -182,7 +182,7 @@ function phrases(L){const x=expand(L),bar=L.b,cut={},E=1e-6;
 function build(id,k){stop();L=byId(id)||LES.find(l=>l.i==='ode');S.id=L.i;TRS=accB(L);const x=arrange(expand(L),L,L.y?S.ver:1);all=ev=hands(x.ev,L);acc0=mkAcc(L);FI=finale(L);prime(L);posti(L);parts=x.parts.map(p=>({n:p[0],a:p[1],b:p[2],x:1}));sPi=0;
  {const c=sects(L);let t=0;SG[0]=[...L.f].map(k=>{const q=c[k.charCodeAt(0)-65],r=[t,q[0]];t+=parse(q[1]).reduce((a,z)=>a+z.d,0);return r})}
  if(L.jam){phr=[];SG[1]=[]}else{const f=phrases(L);phr=f.o;SG[1]=f.st;if(!L.dr)stesse()}
- let m=9;for(let i=1;i<ev.length;i++)m=Math.min(m,ev[i].t-ev[i-1].t||9);px=Math.min(200,Math.max(46/Math.max(m,.2),L.b>5?46:62));setPick(k?sel.u:'f',k?sel.on:[])}
+ let m=9;for(let i=1;i<ev.length;i++)m=Math.min(m,ev[i].t-ev[i-1].t||9);px=Math.min(200,Math.max(46/Math.max(m,.2),Math.min(L.b>5?46:62,L.mio?15000/L.q:99)));setPick(k?sel.u:'f',k?sel.on:[])}
 const missing=()=>[...new Set(all.map(e=>e.sub).filter(Boolean))];
 // Cosa si studia: tutto il brano, oppure una o più unità ('p' parti, 'f' frasi) messe in fila su una linea del tempo nuova.
 // Ogni pezzo mantiene il suo posto nella battuta, così metronomo e ripetizione restano a tempo.
@@ -199,10 +199,12 @@ const waitOn=()=>S.mode==='w'&&!L.jam&&!L.dr&&!L.z;
 // batte: il primo battito da u in poi. dopoB: quello dopo. restano: quanti ne mancano all'attacco, compreso quello che sta suonando
 const batte=u=>{if(!L.bt)return Math.ceil(u/L.k-1e-6)*L.k;const a=Math.floor(u/L.b+1e-6)*L.b;for(const x of L.bt)if(a+x>=u-1e-6)return a+x;return a+L.b},dopoB=u=>L.bt?batte(u+.01):u+L.k,
  restano=u=>{let x=batte(b0),n=0;while(dopoB(x)<=u+1e-6)x=dopoB(x);for(;x<from-1e-6;x=dopoB(x))n++;return n};
+// quante unità si contano prima di partire. unaB: quelle che conta ogni versione dell'app
+const unaB=(l=L)=>l.k===3||l.b/l.k>=3?l.b:l.b*2,conta0=()=>L.cn||unaB();
 // quick: riparte subito, senza i battiti di attesa. Se i suoni del brano stanno ancora arrivando, parte appena ci sono
 let quick0=0;
 function start(quick){scrub=null;UI.seek(null);audio();const pr=prime(L);if(pr&&!quick0){quick0=1;pr.then(()=>{if(quick0&&!playing&&!waiting)start(quick)});return}quick0=0;clearTimeout(wt);wipe();UI.say('');pronto();if(pos>=B-1e-6)pos=A;good=bad=0;if(waitOn()){waiting=true;wi=lb(pos);UI.state();ask();return}
- playing=true;lap=0;cur=-1;J=null;if(judging())jStart();const n=L.b/L.k,cnt=L.k===3?L.b:n<3?L.b*2:L.b;b0=quick?pos:pos-cnt;t0=ac.currentTime+.12;nx=lbs(pos);ck=batte(quick?pos:b0);from=pos;UI.state();tick()}
+ playing=true;lap=0;cur=-1;J=null;if(judging())jStart();b0=quick?pos:pos-conta0();t0=ac.currentTime+.12;nx=lbs(pos);ck=batte(quick?pos:b0);from=pos;UI.state();tick()}
 // parte a un istante preciso dell'orologio audio, anche già passato: serve alla stanza
 function startAt(p0,at,cnt){scrub=null;UI.seek(null);audio();wipe();UI.say('');pronto();J=null;playing=true;waiting=false;cur=-1;b0=p0-cnt;t0=at;from=p0;const l=lin();lap=0;if(l<=p0)nx=lbs(p0);else{if(l>=B&&S.loop)lap=Math.floor((l-A)/(B-A));nx=lbs(wrap(l))}ck=batte(Math.max(l,b0));UI.state();tick()}
 function stop(){quick0=0;if(scrub){scrub=null;pos=Math.min(B,Math.max(A,pos));UI.seek(null);UI.state()}const was=playing||waiting;if(playing){playing=false;pos=Math.min(B,Math.max(A,now()));if(pos>=B-1e-6)pos=A}if(waiting){waiting=false;wipe()}if(was){clearTimeout(dz);dz=setTimeout(pienoVol,3600)}clearTimeout(wt);if(was){if(typeof taci!=='undefined')taci();flush();UI.state()}}
