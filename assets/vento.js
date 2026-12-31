@@ -87,14 +87,15 @@ class Vento{// quello che flauto e campane hanno in comune
  base(){const s=this.svg;s.setAttribute('viewBox','-262 -262 524 532');s.innerHTML='';s.classList.add('pan');s.style.transform='';this.F={};this.rip=[];return s}
  onde(s){const rg=el('g',{'pointer-events':'none'},s);for(let i=0;i<10;i++)this.rip.push({c:el('circle',{r:1,fill:'none',opacity:0},rg),t0:-9e9,on:0});this.ri=0;PANS.add(this)}
  ripple(x,y,r,c,big=1){Pan.prototype.ripple.call(this,x,y,r,c,big)}
- hold(id,h){const f=this.F[id];if(f){f.hold=h?1:0;if(h)this.tinta(f,h)}}
- tinta(f,h){const k=glo(h);f.fl.setAttribute('fill',`url(#h${k})`);if(f.bl)f.bl.setAttribute('fill',`url(#b${k})`)}
+ hold(id,h){const f=this.F[id];if(f){f.hold=h?1:0;f.hh=h;if(h)this.tinta(f,h)}}
+ tinta(f,h){const k=glo(h);f.fl.setAttribute('fill',lampoG(this,h));if(f.bl)f.bl.setAttribute('fill',`url(#b${k})`)}
  lit(){}chiudi(){PANS.delete(this);if(this.leva)for(const k of['pointerup','pointercancel'])window.removeEventListener(k,this.leva);this.leva=null}
  clear(){for(const k in this.F){const f=this.F[k];f.hold=0;f.t0=-9e9;f.fino=0}}
- frame(T,nxt){for(const k in this.F){const f=this.F[k],d=T-f.t0,tiene=f.fino>T,u=tiene?0:d-Math.max(0,f.fino-f.t0),a=f.hold?.94:tiene?.9:u<620?.92*(1-Math.max(0,u)/620)**1.5:0;if(a!==f.a){f.fl.setAttribute('opacity',a.toFixed(2));f.a=a;if(f.accende)f.accende(a)}
-   if(f.bl){const b=f.hold?.7:tiene?.62:u<900?.7*(1-Math.max(0,u)/900)**2:0;if(b!==f.b){f.bl.setAttribute('opacity',b.toFixed(2));f.b=b}}
-   const n=nxt&&nxt[k];if(n){this.anello(f,n[0]);f.rg.setAttribute('opacity',(1-n[0]*.8).toFixed(2));f.rg.setAttribute('stroke',col(n[1]));f.on=1}else if(f.on){f.rg.setAttribute('opacity',0);f.on=0}}
-  for(const q of this.rip)if(q.on){const k=(T-q.t0)/900;if(k<0)continue;if(k>=1){q.on=0;q.c.setAttribute('opacity',0);continue}const e=1-(1-k)**2.2;q.c.setAttribute('r',(q.r+e*140*q.big).toFixed(1));q.c.setAttribute('stroke-width',(5*(1-k)+.5).toFixed(1));q.c.setAttribute('opacity',((1-k)*.5).toFixed(2))}
+ frame(T,nxt){const l=forzaG(this),fl=FLG[l],al=ALG[l];for(const k in this.F){const f=this.F[k],d=T-f.t0,tiene=f.fino>T,u=tiene?0:d-Math.max(0,f.fino-f.t0),a=f.hold?.94:tiene?.9*Math.min(1,fl):u<620?.92*fl*(1-Math.max(0,u)/620)**1.5:0;if(a!==f.a){f.fl.setAttribute('opacity',a.toFixed(2));f.a=a;if(f.accende)f.accende(a)}
+   if(f.bl){const b=(f.hold?.7:tiene?.62:u<900?.7*(1-Math.max(0,u)/900)**2:0)*al;if(b!==f.b){f.bl.setAttribute('opacity',b.toFixed(2));f.b=b}}
+   guida(this,f,nxt&&nxt[k],T)}
+  guidaFine(this,nxt,T);
+  for(const q of this.rip)if(q.on){const k=(T-q.t0)/900;if(k<0)continue;if(k>=1){q.on=0;q.c.setAttribute('opacity',0);continue}const e=1-(1-k)**2.2;q.c.setAttribute('r',(q.r+e*140*q.big).toFixed(1));q.c.setAttribute('stroke-width',((5*(1-k)+.5)*OSG[l]).toFixed(1));q.c.setAttribute('opacity',((1-k)*.5*OOG[l]).toFixed(2))}
   if(this.dopo)this.dopo(T,nxt)}
 }
 class Flauto extends Vento{
@@ -102,7 +103,7 @@ class Flauto extends Vento{
   FLN.forEach((n,i)=>{const R=i%2,y=226-(i>>1)*84-(R?30:0),g=el('g',{class:'pad fog',transform:`translate(0 ${y})`,tabindex:0,role:'button','aria-label':`Nota ${i+1}, ${lab(n)}`},s),m=el('g',{transform:R?'':'scale(-1 1)'},g);
    el('rect',{x:28,y:-44,width:234,height:86,fill:'#0000'},m);el('path',{d:FOGLIA,class:'fo'},m);el('path',{d:'M40 9C96 2 176-2 246 7',class:'ner'},m);
    const bl=el('path',{d:FOGLIA,transform:'translate(-18 -.5) scale(1.12 1.35)',opacity:0,'pointer-events':'none'},m),fl=el('path',{d:FOGLIA,opacity:0,'pointer-events':'none'},m),rg=el('path',{d:FOGLIA,fill:'none','stroke-width':4,'vector-effect':'non-scaling-stroke',opacity:0,'pointer-events':'none'},m),q=el('g',{transform:`translate(${R?146:-146} 0)`},g);
-   scritta(q,lab(n),7,30);scritta(q,String(i+1),27,16,.8);const id='F'+FLC[i];this.F[id]={i,id,x:R?146:-146,y,rx:60,ry:36,bl,fl,rg,m,R,t0:-9e9,fino:0,hold:0,a:0,b:0};
+   scritta(q,lab(n),7,30);scritta(q,String(i+1),27,16,.8);const id='F'+FLC[i];this.F[id]={i,id,x:R?146:-146,y,rx:60,ry:36,cg:146,bl,fl,rg,m,R,t0:-9e9,fino:0,hold:0,a:0,b:0};
    g.addEventListener('pointerdown',e=>{e.preventDefault();this.giu(i,e)});g.addEventListener('keydown',e=>{if(e.key==='Enter'){this.suona(i,.5);if(this.o.tap)this.o.tap('F.'+FLC[i],this,e)}})});
   FORIY.forEach((y,j)=>{const g=el('g',{'pointer-events':'none'},s);this.D.push({c:el('circle',{cx:FORIX[j],cy:y,r:14,class:'dito'},g),m:el('path',{d:`M${FORIX[j]-14} ${y}a14 14 0 0 0 28 0Z`,class:'dito'},g),v:-1})});this.dita(0);this.onde(s);this.vivi=new Map;
   if(!this.leva){this.leva=e=>{const v=this.vivi&&this.vivi.get(e.pointerId);if(v){this.vivi.delete(e.pointerId);v()}};for(const k of['pointerup','pointercancel'])window.addEventListener(k,this.leva)}}
@@ -111,7 +112,6 @@ class Flauto extends Vento{
  suona(i,du){audio();fiato('F.'+FLC[i],ac.currentTime+.003,.95,du);this.hit('F'+FLC[i],i%2?'R':'L',0,'',du)}
  dita(i){this.di=i;DITA[i].forEach((v,j)=>{const d=this.D[j];if(d.v===v)return;d.v=v;d.c.style.opacity=v===1?1:0;d.m.style.opacity=v===.5?1:0})}
  hit(id,h,soft,y,du=0){const f=this.F[id];if(!f)return;const T=performance.now();for(const k in this.F)if(this.F[k].fino>T)this.F[k].fino=T;this.tinta(f,h);f.t0=T;f.fino=du>.25?T+du*1000-60:0;this.dita(f.i);if(this===PP&&!still())E=Math.min(1,E+(soft?.14:.3));if(!soft)this.ripple(f.x,f.y,34,col(h),.7)}
- anello(f,k){const z=still()?1.08:1.04+k*k*.42;f.rg.setAttribute('transform',`translate(${(146-146*z).toFixed(1)} 0) scale(${z.toFixed(3)})`)}
  // prima di una nota le dita si preparano
  dopo(T,nxt){if(!nxt)return;let b=null,m=.55;for(const k in nxt){const f=this.F[k];if(f&&nxt[k][0]<m){m=nxt[k][0];b=f}}if(b&&b.i!==this.di&&!Object.values(this.F).some(f=>f.fino>T||T-f.t0<120))this.dita(b.i)}}
 // il gong in alto, le quattro campane davanti, dalla più grande alla più piccola
@@ -125,7 +125,7 @@ class Campane extends Vento{
    p.addEventListener('pointerdown',tap);p.addEventListener('keydown',e=>{if(e.key==='Enter')tap(e)})});this.onde(s)}
  hit(id,h,soft){const f=this.F[id];if(!f)return;this.tinta(f,h);f.t0=performance.now();if(this===PP&&!still())E=Math.min(1,E+(f.i?.24:.7));this.ripple(f.x,f.y,f.rx,col(h),f.i?.55:1.3);if(!soft&&!f.i)setTimeout(()=>this.F[id]===f&&this.ripple(f.x,f.y,f.rx,col(h),1.7),420);
   if(!still()&&f.im.animate)f.im.animate(f.i?[{transform:'scale(.97)'},{transform:'none'}]:[{transform:'none'},{transform:`scale(${soft?.992:.978}) rotate(.5deg)`,offset:.08},{transform:'rotate(-.4deg)',offset:.35},{transform:'rotate(.2deg)',offset:.65},{transform:'none'}],{duration:f.i?320:1900,easing:'ease-out'})}
- anello(f,k){const g=still()?5:3+k*k*44;f.rg.setAttribute('stroke-width',(3+3*(1-k)).toFixed(1));f.rg.setAttribute('r',(f.rx+g).toFixed(1))}}
+}
 // il gong appeso, da solo: al centro forte, sul bordo piano
 class Gong extends Campane{P='T';dove=[[0,2,238]];nota(i,z){return z<1?'T.d':'T.D'}}
 // lo strumento da disegnare per una parte che non è l'handpan (Strisce, lo shinobue, è in fue.js)

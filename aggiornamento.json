@@ -10,21 +10,18 @@
   "Brani, canzoni e progressi restano"
  ],
  "contenuti": {
-  "code": 36,
-  "name": "5.0.2",
+  "code": 37,
+  "name": "5.1",
   "notes": [
-   "Il gruppo: un'area nuova, con i brani in comune, chi suona che cosa, le prove con i compiti e le scalette per le esibizioni. Decide chi guida, gli altri vedono tutto e segnano a che punto sono",
-   "Tutte le parti sullo schermo: metti un tablet davanti al gruppo e ognuno legge la sua riga. Funziona anche nella stanza",
-   "La pagella: suoni un brano dall'inizio alla fine e vedi i voti, la frase da rifare e i miglioramenti nel tempo",
-   "Venti lezioni di tecnica animate: posizione, bachi, colpi, imboccatura e respiro, per handpan, taiko, shinobue e gong",
-   "Lo spartito in PDF e il video verticale di ogni brano, da Condividi",
-   "Account, se lo vuoi: brani e progressi salvati online e uguali su ogni telefono",
-   "In «Componi un ritmo» ora ci sono anche flauti e gong",
-   "Da computer la barra spaziatrice fa partire e fermare il brano"
+   "Sei modi di vedere la nota da suonare: cerchio, si riempie, si accende, giro, pallina e faro",
+   "Quattro intensità, da leggera a massima, con l'anteprima su handpan, tamburo e shinobue",
+   "Si scelgono in Profilo, Aspetto e animazioni, oppure mentre suoni, da Strumenti",
+   "Sulla pelle chiara dei tamburi le luci nuove si staccano meglio",
+   "Con l'account la scelta si ritrova sugli altri telefoni"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?e42c45daabe094a8",
-  "sha256": "e42c45daabe094a85e406e8ee2b2098153775ec5b8926197a86a47f2d657b2b0",
-  "firma": "QVFRZDwMGIvduPDeaWrEl2nkJb37dm0pWpZq2iyHt5r1wcbwIpmifz7dH9DwAGyeYn1lTKEpfBqpZFXf6qrpf48taXTnycNEmkZkojUvCd39XCWCOZwtz56fG/tfJzcjJHYCCdsi/LndO8+NW2pzsz6gkGg2WS9BPSXIJxStzPR7b2t/KO5EBJMu3i9WDPkR4lcnT5OFug3xI8ewi0SUARLtULgKzDxRVdv9lFTuuuapmLRWiZBVdnVqsjzdPksPksidZ4j2JUlmEf7rU36pJ40aZZXKX8D/3u61r+dwUBeH/RVMCTuwfZUbAeTSrHoO/EZIdUrwZUcF0jKseunknA=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?a1a5b54e37c0eaea",
+  "sha256": "a1a5b54e37c0eaead5214fcfc6e0b7fe58bfcae3f948b494033eecb178587bbd",
+  "firma": "iajr84PR49DLJq2k0Kf4P9GE1AWbDyjGiylBs7GgXrKsp0oLsW2omXJ9T3pXP0DkAV7umm0QCO5Cd3XHKXAmfKokMsP2RhAbxT/ZVeg62eC97xqFvK/Tf0Uc6oHtCtl4E4cRDvV/2gqNnsdzitc1+an+1YaLNdGd9xQQyw4fatp+2IgKfQCizcxcR3c8yylCltegorvD2QDu6AWlJtojGKifTdWR0D58lcLR7CkgGLmivjOVXbXNix3gHZWwtYgEb+UbZ2SYsWCjawdDIDyGd82gbi0KagU/jA3Psm/NQny87R4TIYsB+hQ3HXcTsE0Ek3lLIvferuBmFxMgoCOtjw=="
  }
 }

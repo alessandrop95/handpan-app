@@ -66,7 +66,6 @@ class Strisce extends Vento{
  // la stessa nota un'altra volta: il dito batte sul primo foro aperto
  batti(f){const j=f.k.findIndex(v=>!v),d=this.D[j];if(!d||still())return;d.c.animate([{opacity:1,transform:'none'},{opacity:1,transform:'none',offset:.55},{opacity:0,transform:'scale(1.5)'}],{duration:150})}
  hit(id,h,soft,y,du=0){const f=this.F[id];if(!f)return;const T=performance.now(),pv=this.ult;if(pv===f&&T-(f.fino>T-60?T-60:f.fino)<90&&f.t0>0)this.batti(f);for(const k in this.F)if(this.F[k].fino>T)this.F[k].fino=T;this.tinta(f,h);f.t0=T;f.fino=du>.2?T+du*1000-60:0;this.dita(f);this.spA=f.fino||T+140;this.ar.setAttribute('opacity',.95);if(this===PP&&!still())E=Math.min(1,E+(soft?.14:.3));if(!soft)this.ripple(f.x,f.y,f.cw*.42,col(h),.6)}
- anello(f,k){const z=still()?1.07:1.03+k*k*.5;f.rg.setAttribute('transform',`scale(${z.toFixed(3)})`)}
  // prima di una nota le dita si preparano; quando la nota finisce il soffio si spegne
  dopo(T,nxt){if(this.spA&&T>this.spA+40&&!this.att){this.spA=0;this.ar.setAttribute('opacity',0)}if(!nxt)return;let b=null,m=.45;for(const k in nxt){const f=this.F[k];if(f&&nxt[k][0]<m){m=nxt[k][0];b=f}}if(b&&b!==this.ult&&!Object.values(this.F).some(f=>f.fino>T||T-f.t0<110))this.dita(b)}
  clear(){super.clear();this.spA=0;if(this.ar)this.ar.setAttribute('opacity',0)}}

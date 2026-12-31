@@ -22,7 +22,7 @@ async function rpcA(f,args,o={}){let t=await gettone();try{return await arcF('/r
 // ---- i cassetti
 const canon=v=>v===null||typeof v!=='object'?JSON.stringify(v):Array.isArray(v)?'['+v.map(x=>x===undefined?'null':canon(x)).join(',')+']':'{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+canon(v[k])).join(',')+'}';
 const improA=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^a>>>16,2246822507)^Math.imul(b^b>>>13,3266489909);b=Math.imul(b^b>>>16,2246822507)^Math.imul(a^a>>>13,3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
-const SAPE={f:'fav',d:'done',p:'path',v:'sp',i:'imp',t:'st',q:'pg',z:'lz',s:'songs'},IMPO={name:'',tl:0,goal:15,scale:'k9',mirror:'r',names:'it',shn:8,sha:0,shk:0};// le impostazioni che dicono chi suona e con che cosa; tema, microfono e volumi restano di ogni telefono
+const SAPE={f:'fav',d:'done',p:'path',v:'sp',i:'imp',t:'st',q:'pg',z:'lz',s:'songs'},IMPO={name:'',tl:0,goal:15,scale:'k9',mirror:'r',names:'it',shn:8,sha:0,shk:0,gd:'',gi:1};// le impostazioni che dicono chi suona, con che cosa e come vede meglio le note; tema, microfono e volumi restano di ogni telefono
 const altriL=d=>{const o=OM&&OM.l&&OM.l[d];let n=0;for(const k in o)n+=o[k];return n};
 function cassetti(){const m=new Map,q=(k,v)=>{if(v!==undefined&&v!==null&&k.length>2&&k.length<=120)m.set(k,v)};
  for(const c in SAPE){const o=P[SAPE[c]];for(const i in o)if(c!=='f'||o[i])q(c+'/'+i,o[i])}

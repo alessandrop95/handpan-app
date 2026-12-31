@@ -29,7 +29,7 @@ h(){const P=sgLati(),l=P.filter(q=>q.h==='L'&&q.n!=='D3'),r=P.filter(q=>q.h==='R
  <div class="half sgp"><svg id="sgpan"></svg></div>
  <div class="strp scala" style="--n:${P.length}"><div class="trk">${P.map((q,i)=>`<button class="c ${segnoC(q)}" style="--i:${i}" data-act="sgn" data-n="${q.n}" data-h="${q.h}" aria-label="${q.n==='D3'?'Ding, ':''}${lab(q.n)}${num(q.n)?' '+num(q.n):''}, mano ${q.h==='L'?'sinistra':'destra'}">${segnoT(q)}</button>`).join('')}</div></div>
  <p class="sub sm sgn">In alto quelle della mano sinistra, in basso quelle della destra. Nei passaggi veloci può capitarti di incrociarle.</p>
- <h2>Sullo strumento</h2><div class="lama">${sgAnello('Il cerchio si stringe','Quando tocca la nota è il momento di suonarla. Il colore è quello della mano.','a')}${sgAnello('Resta accesa','In «Tocca a me» l\'app si ferma e aspetta che la suoni tu.','b')}</div>`},
+ <h2>Sullo strumento</h2><div class="lama">${sgAnello(GUIDE[stileG()].t,`Quando ${GUIDE[stileG()].q} è il momento di suonarla. Il colore è quello della mano.`,'a')}${sgAnello('Resta accesa','In «Tocca a me» l\'app si ferma e aspetta che la suoni tu.','b')}</div>${sgVia()}`},
 t(){const riga=p=>{const T=p==='S';return `<span class="pic">${img(p,34)}</span>${[[T?'ten':'don','R'],[T?'te':'do','R'],[T?'ke':'ko','L'],['tsu','R'],['ku','L'],['ka','R']].map(([y,h])=>{const q=sgT(y,h,p);return `<button class="c ${segnoC(q)}" data-act="sgd" data-y="${y}" data-h="${h}" data-p="${p}" aria-label="${DR[p].n}, ${y}">${segnoT(q)}</button>`}).join('')}`};
  return `${sgMani([[sgT('don','L')],[sgT('ka','L')]],[[sgT('don')],[sgT('ka')]])}
  <h2>La forma dice come colpire</h2><div class="lama">${sgRiga([[sgT('don')]],'Piena','Al centro della pelle, forte. Si dice don; per lo shime, più acuto, ten.')}${sgRiga([[sgT('ka')]],'Vuota, solo il bordo','Sul bordo di legno: un colpo secco. Si dice ka.')}${sgRiga([[sgT('tsu')],[sgT('ku','L')]],'Piccola','Piano: la bacchetta sfiora la pelle. Si dice tsu ku.')}${sgRiga([[sgT('do')],[sgT('ko','L')]],'Due vicine','Colpi veloci, uno per mano. Si dice do ko; per lo shime te ke.',.16)}${sgRiga([[sgT('kon','L')],[sgT('ra','L')]],'Kon e ra','Don e ka fatti dalla sinistra, subito dopo un altro colpo.',.5)}${sgRiga([[sgT('don','L'),sgT('don')]],'Una sopra l\'altra','Nello stesso momento.')}${sgRiga([[sgT('don')]],'Sbiadita','L\'hai già suonata.',.2,' p')}</div>
@@ -37,7 +37,7 @@ t(){const riga=p=>{const T=p==='S';return `<span class="pic">${img(p,34)}</span>
  ${sgPassi()}
  <h2>Tutti i colpi</h2><p class="sub">Toccali per sentirli. Quando suoni più tamburi, le note scorrono così: una riga per ognuno.</p>
  <div class="strp colpi"><div class="trk dr"><span></span><em>Centro</em><em class="d">Veloci</em><em class="d">Piano</em><em>Bordo</em>${[...'SONG'].map(riga).join('')}</div></div><p class="sub sm sgn">Dall'alto: shime, okedo, nagado e odaiko.</p>
- <h2>Sul tamburo</h2><div class="lama">${sgAnello('Il cerchio si stringe','Quando si chiude è il momento di colpire. Al centro è don, sul bordo è ka.','a')}</div>
+ <h2>Sul tamburo</h2><div class="lama">${sgAnello(GUIDE[stileG()].t,`Quando ${GUIDE[stileG()].q} è il momento di colpire. Al centro è don, sul bordo è ka.`,'a')}</div>${sgVia()}
  <h2>Quando l'app ti ascolta</h2><p class="sub">In «Tocca a me» ogni pallino è un tuo colpo. Nella zona chiara sei a tempo.</p>
  <div class="lbar sgl" style="--w:30px" aria-hidden="true"><i class="zone"></i><div class="ldt"><i style="left:31%"></i><i style="left:50%"></i><i class="no" style="left:66%"></i><i class="R" style="left:47%"></i><i class="R" style="left:78%"></i></div><i class="mid"></i></div><p class="ltre sub"><span>Presto</span><span>A tempo</span><span>Tardi</span></p>
  <p class="sub sm sgn">Pallino vuoto: hai colpito il centro invece del bordo, o il contrario.</p>`}};
@@ -56,16 +56,18 @@ g(){return `<h2>La forma dice quanto forte</h2><div class="lama">${sgRiga([[sgG(
  <h2>Provalo</h2><p class="sub">Al centro forte, sul bordo piano.</p><div class="half sgp"><svg id="sgpan"></svg></div>
  <h2>Le campane</h2><p class="sub">Nella parte Campane il gong ha accanto quattro campane rin. Sul segno c'è il nome della nota; anche lì, vuota vuol dire piano.</p>`}});
 // il segno che compare sullo strumento: un cerchio che si stringe, o una nota che resta accesa
-function sgAnello(t,d,k){const h=SK==='t'?'R':'L',q=SK==='t'?sgT('don'):sgLati().filter(x=>x.h===h&&x.n!=='D3')[1];return `<button class="sr" data-act="sga" data-k="${k}" data-n="${q.n}" data-h="${h}"><svg class="sgo" viewBox="-60 -44 120 88" aria-hidden="true"><ellipse rx="${SK==='t'?26:23}" ry="26" class="cp"/><ellipse rx="${SK==='t'?26:23}" ry="26" class="lu" fill="url(#h${h})"${k==='b'?' style="opacity:.94"':''}/>${k==='a'?`<ellipse rx="${SK==='t'?26:23}" ry="26" class="an" stroke="${col(h)}"/>`:''}</svg><span><b>${t}</b><small>${d}</small></span></button>`}
+function sgAnello(t,d,k){const h=SK==='t'?'R':'L',q=SK==='t'?sgT('don'):sgLati().filter(x=>x.h===h&&x.n!=='D3')[1];return `<button class="sr" data-act="sga" data-k="${k}" data-n="${q.n}" data-h="${h}">${k==='a'?'<svg class="sgo sgv" aria-hidden="true"></svg>':`<svg class="sgo" viewBox="-60 -44 120 88" aria-hidden="true"><ellipse rx="${SK==='t'?26:23}" ry="26" class="cp"/><ellipse rx="${SK==='t'?26:23}" ry="26" class="lu" fill="url(#h${h})" style="opacity:.94"/></svg>`}<span><b>${t}</b><small>${d}</small></span></button>`}
+// l'animazione è quella scelta nelle impostazioni, e da qui si cambia
+let SGC=null;const sgCampo=()=>{SGC=null;const s=view.querySelector('.sgv');if(s){SGC=new Campione(s,stileG(),{pelle:SK==='t'});SGC.posa(SK==='t'?'R':'L')}},sgVia=()=>`<p class="sub sm sgn">Puoi vederlo anche in altri modi. <button class="lnk" data-act="goto" data-n="aspetto">Scegli l'animazione</button></p>`,fraseG=(a,z)=>`${a}: ${GUIDE[stileG()].t[0].toLowerCase()+GUIDE[stileG()].t.slice(1)} e, quando ${GUIDE[stileG()].q}, ${z}.`;
 R.segni=()=>{if(!SK)SK=S.area==='t'?'t':'h';SGS=[];return `<div class="w sgw">${top1('Note e segni')}${seg('sgk',[['h','Handpan'],['t','Taiko'],['f','Flauto'],['g','Gong']],SK)}<div id="sgb">${SGP[SK]()}</div></div>`};
-AFTER.segni=()=>{if(SK==='t')return void tamLoad('NSOG');if(SK==='f'||SK==='g'){tamLoad(SK==='f'?'B':'T');VP=disegna($('sgpan'),SK==='f'?'B':'T',{});return}const c=n=>view.querySelector(`.scala [data-n="${n}"]`);VP=new Pan($('sgpan'),{tap:n=>sgSalta(c(n))})};
+AFTER.segni=()=>{sgCampo();if(SK==='t')return void tamLoad('NSOG');if(SK==='f'||SK==='g'){tamLoad(SK==='f'?'B':'T');VP=disegna($('sgpan'),SK==='f'?'B':'T',{});return}const c=n=>view.querySelector(`.scala [data-n="${n}"]`);VP=new Pan($('sgpan'),{tap:n=>sgSalta(c(n))})};
 tSegni=()=>{const t=S.area==='t';return `<button class="tile wide sgt" data-act="goto" data-n="segni"><span class="sgart" aria-hidden="true">${sgArt(t?[sgT('don'),sgT('ka','L'),sgT('do'),sgT('ko','L'),sgT('tsu'),sgT('ku','L')]:(p=>[p[1],p[2],sgH('x',p[1].h),{...p[4],v:.5},p[5],p[6]])(sgLati()))}</span><b>Note e segni</b><small>Che cosa vogliono dire colori, forme e ${t?'parole':'numeri'}</small></button>`};
 Object.assign(ACT,{
  sgk:(d,e,b)=>{if(d.v===SK)return;const era='htfg'.indexOf(SK),ora='htfg'.indexOf(d.v);SK=d.v;segSet(b);if(VP){if(VP.chiudi)VP.chiudi();else PANS.delete(VP);VP=null}SGS=[];const x=$('sgb');x.innerHTML=SGP[SK]();AFTER.segni();if(!still())x.animate([{opacity:0,transform:`translate3d(${ora>era?26:-26}px,0,0)`},{opacity:1,transform:'none'}],{duration:300,easing:'cubic-bezier(.2,.8,.2,1)'})},
  sgs:(d,e,b)=>{const[g,s]=SGS[d.k];sgSuona(g,s,b.querySelector('.trk').children)},
  sgn:(d,e,b)=>{sound(d.n);sgSalta(b);VP&&VP.hit(d.n,d.h)},
  sgd:(d,e,b)=>sgSuona([[sgT(d.y,d.h,d.p)]],0,[b]),
- sga:(d,e,b)=>{const a=b.querySelector('.an'),l=b.querySelector('.lu'),q=sgT('don'),T=still()||!a?0:750;audio();if(a&&T)a.animate([{transform:'scale(2)',opacity:.2},{transform:'scale(1)',opacity:1}],{duration:T,easing:'linear'});const f=()=>{sgSuona([[d.n==='N.D'?q:sgH(d.n,d.h)]],0,[]);if(a&&!still())l.animate([{opacity:.95},{opacity:0}],{duration:700,easing:'ease-out'});else if(!still())l.animate([{opacity:0},{opacity:.94}],{duration:500,delay:500,fill:'backwards'})};T?setTimeout(f,T):f()}});
+ sga:(d,e,b)=>{const l=b.querySelector('.lu'),suona=()=>sgSuona([[d.n==='N.D'?sgT('don'):sgH(d.n,d.h)]],0,[]);audio();if(!l&&SGC){if(!SGC.corsa||SGC.corsa.via)SGC.una(d.h,suona);return}suona();if(l&&!still())l.animate([{opacity:0},{opacity:.94}],{duration:500,delay:500,fill:'backwards'})}});
 
 // ---- Come si legge: le note scorrono come nel lettore e si fermano prima di ogni idea nuova
 // dr: 'B' è lo shinobue. Le lettere delle note sono quelle dell'app: vedi vento.js
@@ -80,7 +82,7 @@ h:()=>({z:[{L:{i:'es',b:4,k:1,q:76,s:[['Esempio','d e f g|A g f e|D d a d|[Dd]2 
  [0,20,24,'Il tak','È il segno più trasparente: un colpetto secco sul metallo, con la punta delle dita.'],
  [0,24,28,'Lo spazio è tempo','Note vicine: svelte. Note lontane: aspetta, e lascia risuonare.'],
  [0,28,32,'Le linee','Quella dorata comincia una frase nuova, quella sottile una battuta.','linee'],
- [0,0,32,'Adesso tutto di fila','Guarda anche lo strumento: il cerchio si stringe e, quando tocca la nota, suoni.','']]}),
+ [0,0,32,'Adesso tutto di fila',fraseG('Guarda anche lo strumento','suoni'),'']]}),
 t:()=>({z:[{L:{i:'es',b:4,k:1,q:88,s:[['Esempio',weave({N:'D-D-D-D-|DDDDD-DD|D-K-DDK-|D-ddD-dd|DDDDD---|D-K-D---'},['N'],24,4)]],f:'A',dr:'N'},f:[0,20],w:24},
  {L:{i:'es',b:4,k:1,q:88,s:[['Insieme',weave({N:'D---D---|D---D---',S:'D-ddD-dd|D-ddD---'},['N','S'],8,4)]],f:'A',dr:'NS'},f:[0],w:8,x:86}],
  p:[[0,0,4,'La riga bianca è adesso','Le note arrivano da destra. Quando una tocca la riga, colpisci.','riga'],
@@ -89,7 +91,7 @@ t:()=>({z:[{L:{i:'es',b:4,k:1,q:88,s:[['Esempio',weave({N:'D-D-D-D-|DDDDD-DD|D-K
  [0,12,16,'Grande o piccola','Grande: forte. Piccola: piano, la bacchetta sfiora la pelle.'],
  [0,16,20,'La parola è il suono','Dilla mentre suoni: do ko sono colpi veloci, don è un colpo largo.'],
  [0,20,24,'Le linee','Quella dorata comincia una frase nuova, quella sottile una battuta.','linee'],
- [0,0,24,'Adesso tutto di fila','Guarda anche il tamburo: quando il cerchio si chiude, colpisci.',''],
+ [0,0,24,'Adesso tutto di fila',fraseG('Guarda anche il tamburo','colpisci'),''],
  [1,0,8,'Più tamburi','Ogni tamburo ha la sua riga, con la figura a sinistra. Il colore resta quello della mano.']]}),
 f:()=>({z:[{L:{i:'es',b:4,k:1,q:66,s:[['Esempio','й2 к1.5 r.5|и й к1.5 r.5|й2 р1.5 r.5|к1.5 r.5 й1.5 r.5|к к к1.5 r.5|к л1.5 к1 r.5|н м к й|ж3.5 r.5']],f:'A',dr:'B'},f:[0,24],w:32,x:70}],
  p:[[0,0,4,'La riga bianca è adesso','Quando il segno arriva alla riga, soffia. Tieni la nota finché il segno ci passa sotto.','riga'],
