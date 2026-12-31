@@ -1,0 +1,19 @@
+'use strict';
+// Un codice QR disegnato qui, senza chiedere a nessuno: serve per i link che cambiano (l'invito a un gruppo). Solo quello che basta: testo fino a 106 byte, correzione M.
+const QRV=[0,[16,10,1],[28,16,1],[44,26,1],[32,18,2],[43,24,2],[27,16,4]];// per ogni misura: byte di dati e di correzione in un blocco, quanti blocchi
+function qrM(t){const D=[...new TextEncoder().encode(t)];let v=1;while(v<7&&QRV[v][0]*QRV[v][2]-2<D.length)v++;if(v>6)return null;const[nd,ne,nb]=QRV[v],n=17+4*v,tot=nd*nb;
+ // i bit: modo byte, quanti sono, il testo, e il riempitivo
+ const b=[],mt=(x,l)=>{for(let i=l-1;i>=0;i--)b.push(x>>i&1)};mt(4,4);mt(D.length,8);for(const c of D)mt(c,8);mt(0,Math.min(4,tot*8-b.length));while(b.length%8)b.push(0);const W=[];for(let i=0;i<b.length;i+=8)W.push(parseInt(b.slice(i,i+8).join(''),2));for(let i=0;W.length<tot;i++)W.push(i%2?17:236);
+ // la correzione, Reed-Solomon sul campo di 256 elementi
+ const E=[],L_=[];for(let i=0,x=1;i<255;i++){E[i]=x;L_[x]=i;x<<=1;if(x>255)x^=285}const mu=(a,c)=>a&&c?E[(L_[a]+L_[c])%255]:0;let g=[1];for(let i=0;i<ne;i++){const h=Array(g.length+1).fill(0);g.forEach((c,j)=>{h[j]^=c;h[j+1]^=mu(c,E[i])});g=h}
+ const B=[...Array(nb)].map((_,k)=>{const d=W.slice(k*nd,k*nd+nd),r=[...d,...Array(ne).fill(0)];for(let i=0;i<nd;i++){const f=r[i];if(f)g.forEach((c,j)=>r[i+j]^=mu(c,f))}return[d,r.slice(nd)]}),Q=[];for(let i=0;i<nd;i++)for(const x of B)Q.push(x[0][i]);for(let i=0;i<ne;i++)for(const x of B)Q.push(x[1][i]);
+ // il disegno: i tre quadrati, le linee di misura, il quadratino, e i posti riservati
+ const M=[...Array(n)].map(()=>Array(n).fill(null)),q=(x,y)=>{for(let i=-1;i<8;i++)for(let j=-1;j<8;j++)if(M[y+i]&&x+j>=0&&x+j<n)M[y+i][x+j]=+(i>=0&&i<7&&j>=0&&j<7&&(i%6===0||j%6===0||i>1&&i<5&&j>1&&j<5))};q(0,0);q(n-7,0);q(0,n-7);if(v>1){const c=n-7;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)M[c+i][c+j]=+(Math.max(Math.abs(i),Math.abs(j))!==1)}for(let i=8;i<n-8;i++)M[6][i]=M[i][6]=+(i%2===0);
+ const F=[];for(let i=0;i<9;i++){F.push([8,i],[i,8]);if(i<8)F.push([8,n-1-i],[n-1-i,8])}for(const[y,x]of F)if(M[y][x]===null)M[y][x]=0;M[n-8][8]=1;const fisso=M.map(r=>r.map(x=>x!==null));
+ let i=0;for(let x=n-1,su=1;x>0;x-=2,su^=1){if(x===6)x--;for(let k=0;k<n;k++){const y=su?n-1-k:k;for(const c of[x,x-1])if(M[y][c]===null){M[y][c]=i<Q.length*8?Q[i>>3]>>7-i%8&1:0;i++}}}
+ const MA=[(x,y)=>(x+y)%2,(x,y)=>y%2,(x,y)=>x%3,(x,y)=>(x+y)%3,(x,y)=>((y>>1)+(x/3|0))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];let meglio=null,mn=1e9;
+ for(let m=0;m<8;m++){const A=M.map((r,y)=>r.map((c,x)=>fisso[y][x]?c:c^+(MA[m](x,y)===0)));let f=m,r=m<<10;for(let i=4;i>=0;i--)if(r>>i+10&1)r^=1335<<i;f=(m<<10|r)^21522;for(let i=0;i<15;i++){const c=f>>i&1;/* attorno al primo quadrato */if(i<6)A[i][8]=c;else if(i<8)A[i+1][8]=c;else if(i===8)A[8][7]=c;else A[8][14-i]=c;/* e la copia, divisa tra gli altri due */if(i<8)A[8][n-1-i]=c;else A[n-15+i][8]=c}
+  // si sceglie la maschera che confonde meno chi legge: poche file lunghe, pochi quadrati pieni, chiaro e scuro in parti uguali
+  let p=0,neri=0;const riga=g=>{for(let a=0;a<n;a++){let s=1;for(let b=1;b<=n;b++){if(b<n&&g(a,b)===g(a,b-1))s++;else{if(s>4)p+=s-2;s=1}}let w='';for(let b=0;b<n;b++)w+=g(a,b);for(const z of['10111010000','00001011101'])for(let k=w.indexOf(z);k>=0;k=w.indexOf(z,k+1))p+=40}};riga((a,b)=>A[a][b]);riga((a,b)=>A[b][a]);for(let y=0;y<n;y++)for(let x=0;x<n;x++){neri+=A[y][x];if(x&&y&&A[y][x]===A[y-1][x]&&A[y][x]===A[y][x-1]&&A[y][x]===A[y-1][x-1])p+=3}p+=Math.floor(Math.abs(neri/n/n*20-10))*10;if(p<mn){mn=p;meglio=A}}
+ return meglio}
+const qrG=t=>{const M=qrM(t);if(!M)return'';const n=M.length;let d='';M.forEach((r,y)=>{for(let x=0;x<n;x++)if(r[x]){let k=1;while(r[x+k])k++;d+=`M${x} ${y}h${k}v1H${x}z`;x+=k}});return`<svg viewBox="-3 -3 ${n+6} ${n+6}" role="img" aria-label="Codice QR"><path fill="#14191c" shape-rendering="crispEdges" d="${d}"/></svg>`};

@@ -12,7 +12,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 
 /**
- * Fa leggere il file che si sta mandando (l'audio di un brano) all'app scelta nel pannello di condivisione, e nient'altro:
+ * Fa leggere il file che si sta mandando (audio, spartito o video di un brano) all'app scelta nel pannello di condivisione, e nient'altro:
  * solo la cartella "mandati", solo in lettura, solo a chi riceve il permesso da Android per quel file.
  */
 public final class Porta extends ContentProvider {
@@ -45,8 +45,8 @@ public final class Porta extends ContentProvider {
     }
 
     @Override public String getType(Uri u) {
-        String n = u.getLastPathSegment();
-        return n != null && n.endsWith(".mp3") ? "audio/mpeg" : "application/octet-stream";
+        String n = String.valueOf(u.getLastPathSegment());
+        return n.endsWith(".mp3") ? "audio/mpeg" : n.endsWith(".pdf") ? "application/pdf" : n.endsWith(".mp4") ? "video/mp4" : "application/octet-stream";
     }
 
     /** Nome e peso: li chiedono le app di messaggi prima di aprire il file. */

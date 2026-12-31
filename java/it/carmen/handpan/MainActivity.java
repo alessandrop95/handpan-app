@@ -443,21 +443,39 @@ public class MainActivity extends Activity {
             open(new Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name), REQ_SAVE);
         }
 
-        /** Manda a qualcuno il file appena preparato (l'audio di un brano) con il pannello di condivisione. */
-        @JavascriptInterface public void fileShare(String name, final String mime) {
+        /** Il file appena preparato, con il suo nome, al posto di quello mandato prima. Null se non ci si riesce. */
+        private File pronto(String name) {
             File d = Porta.cartella(MainActivity.this);
             File[] prima = d.listFiles();
             if (prima != null) for (File f : prima) f.delete();
-            final File f = new File(d, Porta.nome(name));
-            if (!d.isDirectory() && !d.mkdirs() || !temp().renameTo(f)) { send("saved", "{\"ok\":false}"); return; }
+            File f = new File(d, Porta.nome(name));
+            if (!d.isDirectory() && !d.mkdirs() || !temp().renameTo(f)) { send("saved", "{\"ok\":false}"); return null; }
+            return f;
+        }
+
+        /** Manda a qualcuno il file appena preparato (audio, spartito o video di un brano) con il pannello di condivisione. */
+        @JavascriptInterface public void fileShare(String name, final String mime) {
+            final File f = pronto(name);
+            if (f == null) return;
             runOnUiThread(new Runnable() {
                 @Override public void run() {
                     try {
                         Uri u = Porta.indirizzo(f);
                         Intent i = new Intent(Intent.ACTION_SEND).setType(mime).putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         i.setClipData(ClipData.newRawUri(f.getName(), u)); // con questo il permesso di leggere arriva anche all'anteprima
-                        startActivity(Intent.createChooser(i, "Manda l'audio"));
+                        startActivity(Intent.createChooser(i, mime.startsWith("video/") ? "Pubblica il video" : mime.endsWith("pdf") ? "Manda lo spartito" : "Manda l'audio"));
                     } catch (Exception e) { send("saved", "{\"ok\":false}"); }
+                }
+            });
+        }
+
+        /** Stampa lo spartito appena preparato in PDF. */
+        @JavascriptInterface public void stampa(final String name) {
+            final File f = pronto(name + ".pdf");
+            if (f == null) return;
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    try { Stampa.apri(MainActivity.this, f, name); } catch (Exception e) { send("saved", "{\"ok\":false}"); }
                 }
             });
         }

@@ -12,10 +12,11 @@ const LV=['','Molto facile','Facile','Medio','Difficile','Molto difficile'],LVT=
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
-const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:100,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,rfz:1,vg:1,set:'',bv:1,va:0,pal:0,paf:0,pat:0,ti:'H',ip:'H',gp:'HNS',cmm:0,nl:0,zt:0,shn:8,sha:0,shk:0};// shn: il numero dello shinobue di chi suona (8: quello in Do), sha: l'app si accorda a quel flauto, shk: numeri bassi in giapponese
-const P={fav:{},done:{},path:{},log:{},songs:{},sp:{},imp:{},st:{}};
+const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:100,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,rfz:1,vg:1,set:'',bv:1,va:0,pal:0,paf:0,pat:0,ti:'H',ip:'H',gp:'HNS',cmm:0,nl:0,zt:0,shn:8,sha:0,shk:0,gv:0,nov:''};// shn: il numero dello shinobue di chi suona (8: quello in Do), sha: l'app si accorda a quel flauto, shk: numeri bassi in giapponese
+const P={fav:{},done:{},path:{},log:{},songs:{},sp:{},imp:{},st:{},pg:{},lz:{}};
 let draft={n:[],bar:4,id:'',name:''};
-const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let mosso=null;// account.js: avvisa che qualcosa è cambiato e va salvato anche online
+const read=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch{return d}},put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}if(mosso)mosso(k)};
 function restore(s,p){for(const k in S)if(s&&s[k]!==undefined&&typeof s[k]===typeof S[k])S[k]=s[k];for(const k in P)if(p&&p[k]&&typeof p[k]==='object')P[k]=p[k];if(!SC[S.scale])S.scale='k9';if(S.mute)S.mute=S.met=0;if(!S.tc)S.tc={}}
 restore(read('hp-s',{}),read('hp-p',{}));{const d=read('hp-d',null);if(d&&Array.isArray(d.n))draft=d}
 // "Silenzia le note" vale solo per il brano aperto: non si salva, né si salva il metronomo che accende da sola
@@ -140,7 +141,7 @@ const key=q=>q.n==='x'?'x'+q.h:q.n[1]==='.'?soloV(q.n[0])?q.n[0]==='T'?'T0':q.n[
 const secs=L=>{const n=L.i==='scala'?24:[...L.f].reduce((a,c)=>a+parse(L.s[c.charCodeAt(0)-65][1]).reduce((x,k)=>x+k.d,0),0);return n*60/L.q};
 const mmss=s=>Math.floor(s/60)+':'+String(Math.round(s)%60).padStart(2,'0');
 let tmp=null;
-const own=()=>Object.entries(P.songs).map(([i,s])=>({i,...s,own:1})),every=()=>[...LES,...own()],byId=i=>tmp&&tmp.i===i?tmp:i&&i[1]===':'?virt(i):every().find(l=>l.i===i)||gemello(i);
+const own=()=>Object.entries(P.songs).map(([i,s])=>({i,...s,own:1})),every=()=>[...LES,...own()],byId=i=>tmp&&tmp.i===i?tmp:i&&i[1]===':'?virt(i):every().find(l=>l.i===i)||gemello(i)||(typeof grSolo!=='undefined'?grSolo(i):undefined);
 
 // ---- lettore
 let sq=[],ax=[],acc0=[],ev=[],all=[],parts=[],phr=[],sel={u:'f',on:[]},TL=1,FS=[],SG=[[],[]],L=LES[0],px=60,A=0,B=1,pos=0,playing=false,waiting=false,t0=0,b0=0,nx=0,ck=0,lap=0,cur=-1,from=0,queue=[],wi=0,need=new Set,good=0,bad=0,wt=0;
@@ -164,7 +165,9 @@ const songLen=()=>secs(L)*L.q/60,total=()=>TL,whole=()=>!sel.on.length,rate=()=>
 // sq: le mie note più quelle che suona l'app (ax), in ordine di tempo
 function seqq(){ev.forEach((e,i)=>{e.ix=i;e.gp=i+1<ev.length?ev[i+1].t-e.t:4});sq=ax.length?[...ev,...ax].sort((a,b)=>a.t-b.t):ev}
 // in una stanza, o quando la parte è tua, le tue note non suonano dal telefono
-const room=()=>typeof RM!=='undefined'&&RM&&RM.play?RM:null,tacit=()=>S.mute||!!room()||S.mode==='w'&&!!(L.dr||L.z),guidata=t=>!!L.gd&&t<L.gd-1e-6&&!S.mute&&whole(),/* negli esercizi di gruppo le prime battute le fa sentire l'app */muto=()=>!!mic&&!S.cuffie,accOn=p=>{const r=room();return r?r.host&&S.rf&&!r.taken(p):!muto()};
+// il tabellone può far tacere tutto (2) o lasciare solo il battito (1)
+let TBZ=0;
+const room=()=>typeof RM!=='undefined'&&RM&&RM.play?RM:null,libS=()=>{const r=room();return!!r&&r.host&&r.tv&&S.rf&&!r.taken(L.dr||'H')},/* chi comanda fa da schermo: anche la parte aperta sotto, se è libera, la suona lui */tacit=()=>S.mute||TBZ>0||!!room()&&!libS()||S.mode==='v'||S.mode==='w'&&!!(L.dr||L.z),guidata=t=>!!L.gd&&t<L.gd-1e-6&&!S.mute&&whole(),/* negli esercizi di gruppo le prime battute le fa sentire l'app */muto=()=>!!mic&&!S.cuffie,accOn=p=>{const r=room();return r?r.host&&S.rf&&!r.taken(p):!muto()&&!TBZ},metro=()=>TBZ?TBZ===1:S.met;
 // ---- frasi. Ogni sezione si taglia in gruppi di battute da circa 5 secondi, preferendo i punti in cui la melodia si ferma;
 // se il brano comincia in levare, le note di slancio passano alla frase che introducono. Messe in fila formano il brano completo; same: la prima frase uguale, se c'è.
 // in una canzone ogni sezione ha la sua battuta (s[4]). s[5]: 'l' se è stata suonata a tempo libero, e allora si taglia dove c'è più respiro; 's' se è stata suonata su una base, e i colpi possono cadere un filo prima dell'1
@@ -228,9 +231,9 @@ function tick(){if(free.on)beat();if(!playing)return;const T=performance.now();i
  for(;;){if(nx>=sq.length||sq[nx].t>=B-1e-6){if(!S.loop)break;const u=B+lap*(B-A);if(u>lim)break;lap++;nx=lbs(A);if(S.up&&S.speed<100&&!room()){const tb=at(u);S.speed=Math.min(100,S.speed+5);b0=u;t0=tb;UI.speed()}UI.lap();continue}
   const e=sq[nx],u=e.t+lap*(B-A);if(u>lim)break;const t=Math.max(ac.currentTime,at(u));if(e.p){nx++;if(accOn(e.p)){const g=e.g*forza(e,e.p!=='H',t)*cala(RI,e.t);const du=durS(e,u);e.o.forEach(q=>hit(q.n,t,(q.v||1)*g,e.p,lunga(RI,e.t),du))}continue}
   if(L.jam)[...CH[L.jam[Math.floor(e.t/L.b)%L.jam.length]].t].forEach(c=>{osc(hz(avail(TOK[c]))/2,t,.07,L.b/rate()*1.1,.6);osc(hz(avail(TOK[c])),t,.03,L.b/rate()*1.1,.9)});
-  if(!tacit()||guidata(e.t)){const um=forza(e,!!L.dr,t)*cala(RI,e.t)*(L.r&&!L.dr?1+(e.t%L.b<1e-6?.05:0)+(Math.random()-.5)*.13:1);const du=durS(e,u);e.o.forEach(q=>hit(q.n,t,um*(q.v||1)*(q.n==='D3'&&e.o.length>1?.8:1),L.dr,lunga(RI,e.t),du))}if(J)jAdd(t,e);queue.push({t,e});nx++}
+  if(!tacit()||guidata(e.t)){const um=forza(e,!!L.dr,t)*cala(RI,e.t)*(L.r&&!L.dr?1+(e.t%L.b<1e-6?.05:0)+(Math.random()-.5)*.13:1);const du=durS(e,u);e.o.forEach(q=>hit(q.n,t,um*(q.v||1)*(q.n==='D3'&&e.o.length>1?.8:1),L.dr,lunga(RI,e.t),du))}else if(J&&!mic&&voto())/* sullo schermo i tak li suona l'app */e.o.forEach(q=>q.n==='x'&&hit('x',t,.8*(q.v||1)));if(J)jAdd(t,e,Math.abs(durS(e,u)));queue.push({t,e});nx++}
  jTick();
- while(ck<=lim){const u=ck,pre=u<from-1e-6;if((room()?S.met||pre&&room().host:!muto()&&(pre||S.met||J&&!L.es))&&(S.loop||u<B-1e-6))click(Math.max(ac.currentTime,at(u)),!pre&&uno(wrap(u)));ck=dopoB(ck)}
+ while(ck<=lim){const u=ck,pre=u<from-1e-6;if((room()?S.met||pre&&room().host:!muto()&&(pre||metro()||J&&!L.es&&!L.z)||pre&&voto()/* con il microfono si sentono almeno i battiti di attesa: misurano anche il ritardo */)&&(S.loop||u<B-1e-6)){const t=Math.max(ac.currentTime,at(u));click(t,!pre&&uno(wrap(u)),pre&&muto()?1.6:1);if(J&&pre)J.tic.push({t,v:0})}ck=dopoB(ck)}
  if(!S.loop&&ac.currentTime>=fineT()){const g=good,b=bad;stop();pos=A;wipe();UI.end(whole(),g,b)}}
 let tk=setInterval(tick,25);
 // in secondo piano tutto si ferma; al ritorno riparte
@@ -266,6 +269,7 @@ function strip(p){const box=$('strip'),W=box.clientWidth;if(!W)return;const w=W/
  $('track').style.transform=`translate3d(${(W*.25-(p-sLo)*px).toFixed(1)}px,0,0)`}
 let onFrame=null,E0=-1;
 function frame(){const T=performance.now();scrubFrame(T);UI.tick&&UI.tick();
+ if(typeof TAB!=='undefined'&&TAB){queue.length=0;tabFrame(T);onFrame&&onFrame(T);requestAnimationFrame(frame);return}// con il tabellone aperto il lettore sotto non si disegna
  if(PP){const p=playing?(lin()<from?lin():now()):pos;
   if(document.body.classList.contains('open')){strip(p);UI.progress&&UI.progress(Math.max(0,Math.min(1,(p-A)/(B-A))),playing&&lin()<from?restano(lin()):0)}
   const lat=ac?ac.currentTime-(ac.outputLatency||0):0;while(queue.length&&queue[0].t<=lat){const{e}=queue.shift();if(playing&&!(J&&S.nofx))e.o.forEach(q=>PP.hit(key(q),q.h,(q.v||1)<=.5||q.n[2]==='d'||q.n[2]==='k',q.y&&SAY(q),e.d/rate()))}
@@ -304,13 +308,13 @@ const calOf=()=>S.cal&&S.cal.scale===S.scale?S.cal:S.scale==='k9'?CAL0:{f:Object
 let mic=null,onEar=null,okAt=0;
 const PUMP='registerProcessor("pump",class extends AudioWorkletProcessor{constructor(){super();this.b=new Float32Array(1024);this.n=0}process(i){const x=i[0][0];if(x){this.b.set(x,this.n);this.n+=x.length;if(this.n>=1024){this.port.postMessage([this.b.slice(),currentTime+(x.length-1024)/sampleRate]);this.n=0}}return true}})';
 async function micOn(dr){if(mic&&mic.dr===(dr||''))return true;micOff();try{const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});audio();
-  const src=ac.createMediaStreamSource(st),c=calOf(),m={st,src,lv:0,dr:dr||'',ear:dr?new DrumEar(ac.sampleRate,S.tc[dr],dr==='V'):new Ear(ac.sampleRate,c.f,c.T)};
+  const src=ac.createMediaStreamSource(st),m={st,src,lv:0,dr:dr||'',ear:orecchio(dr||'')};
   try{const u=URL.createObjectURL(new Blob([PUMP],{type:'text/javascript'}));await ac.audioWorklet.addModule(u);URL.revokeObjectURL(u);m.node=new AudioWorkletNode(ac,'pump',{numberOfOutputs:0});m.node.port.onmessage=e=>feed(e.data[0],e.data[1]);src.connect(m.node)}
   catch{m.node=ac.createScriptProcessor(1024,1,1);m.node.onaudioprocess=e=>feed(new Float32Array(e.inputBuffer.getChannelData(0)),ac.currentTime-1024/ac.sampleRate);src.connect(m.node);m.node.connect(ac.destination)}
   mic=m;if(N)N.keepOn(true);return true}catch{return false}}
 function micOff(){if(!mic)return;mic.st.getTracks().forEach(t=>t.stop());try{mic.src.disconnect();mic.node.disconnect()}catch{}mic=null;if(N&&!playing&&!waiting)N.keepOn(false)}
-function feed(x,at){const m=mic;if(!m)return;let r=0;for(const v of x)r+=v*v;r=Math.sqrt(r/x.length);m.lv=Math.max(r,m.lv*.86);if(m.dr){for(const o of m.ear.push(x,at))drumHeard(o);return}
- for(const e of m.ear.push(x)){m.tune=e;if(onEar){onEar(e);continue}heard(e)}
+function feed(x,at){const m=mic;if(!m)return;let r=0;for(const v of x)r+=v*v;r=Math.sqrt(r/x.length);m.lv=Math.max(r,m.lv*.86);if(J&&J.mi&&J.tic.some(c=>!c.v))ticchi(x,at);if(m.dr){const sa=eFp(m.dr)?fiatoSentito:drumHeard;for(const o of m.ear.push(x,at))sa(o);return}
+ const z0=at-m.ear.N/m.ear.sr;for(const e of m.ear.push(x)){e.at=z0+e.t;m.tune=e;if(onEar){onEar(e);continue}heard(e)}
  // l'intonazione si misura con calma, quando la nota ha suonato per quasi mezzo secondo
  const e=m.tune;if(e&&m.ear.nl/m.ear.ds>=e.lt+.46){m.tune=null;const n=e.notes[0],[f]=m.ear.freq(m.ear.f0[n],e.lt+.03,e.lt+.45);UI.tuned(n,Math.round(1200*Math.log2(f/hz(n))))}}
-function heard(e){const n=e.notes[0];UI.heard(n);if(!waiting)return;const good=e.notes.filter(k=>need.has(k));if(good.length){okAt=performance.now();good.forEach(k=>{PP.hit(k,'');input(k)})}else if(performance.now()-okAt>240){PP.hit(n,'');input(n,1)}}
+function heard(e){if(voto())return cordeSentite(e);const n=e.notes[0];UI.heard(n);if(!waiting)return;const good=e.notes.filter(k=>need.has(k));if(good.length){okAt=performance.now();good.forEach(k=>{PP.hit(k,'');input(k)})}else if(performance.now()-okAt>240){PP.hit(n,'');input(n,1)}}

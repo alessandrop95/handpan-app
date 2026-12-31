@@ -11,6 +11,6 @@ self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await 
 self.addEventListener('message',e=>{if(e.data==='subito')self.skipWaiting();else if(e.data&&e.data.suoni)e.waitUntil(tieni(Object.fromEntries(Object.entries(SUONI).filter(([p])=>p.endsWith('.'+e.data.suoni)))).catch(()=>{}))});
 self.addEventListener('fetch',e=>{const u=new URL(e.request.url);if(e.request.method!=='GET'||!u.href.startsWith(base))return;const p=u.href.slice(base.length).split(/[?#]/)[0]||'index.html';if(p==='versione.json')return;
  // i link dei brani (b/...): senza internet si va dritti all'app, che li apre da sola. Quello che sta dopo il # lo rimette il browser
- if(/^b(\/|$)/.test(p)&&e.request.mode==='navigate'){const k=p.slice(2).replace(/\.html$/,'');e.respondWith(fetch(e.request).catch(()=>Response.redirect(base+(k&&k!=='stanza'&&k!=='index'?'#b='+k:''),302)));return}
+ if(/^b(\/|$)/.test(p)&&e.request.mode==='navigate'){const k=p.slice(2).replace(/\.html$/,'');e.respondWith(fetch(e.request).catch(()=>Response.redirect(base+(k&&k!=='stanza'&&k!=='gruppo'&&k!=='index'?'#b='+k:''),302)));return}
  const h=FILE[p]||SUONI[p];if(!h)return;
  e.respondWith((async()=>{const g=await caches.match(chiave(p,h));if(g)return g;try{const r=await prendi(p,h);const c=await caches.open(C);await c.put(chiave(p,h),r.clone());return r}catch{return fetch(e.request)}})())});

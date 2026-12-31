@@ -33,7 +33,7 @@
                 <data android:scheme="https" android:host="alessandrop95.github.io" android:pathPrefix="/handpan-app/b/" />
             </intent-filter>
         </activity>
-        <!-- Porge all'app scelta l'audio che si sta mandando: chiusa a tutti, si apre un file alla volta -->
+        <!-- Porge all'app scelta l'audio, lo spartito o il video che si sta mandando: chiusa a tutti, si apre un file alla volta -->
         <provider
             android:name=".Porta"
             android:authorities="it.carmen.handpan.mandati"

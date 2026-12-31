@@ -112,7 +112,7 @@ function tBatti(){if(!inMoto()||!ac)return;const lim=ac.currentTime+.15,ora=ac.c
 // ---- registrazioni: si salvano i colpi, non l'audio. e: [ms, strumento, zona, x, y], e per i flauti anche quanto dura la nota e se si lega alla prossima; tr: di quanti semitoni l'app era accordata al flauto; c: ogni cambio della base [ms, base, battiti, posizione, inizio]
 let PRESE=read('hp-a',[]);if(!Array.isArray(PRESE))PRESE=[];
 let RG=null,SU=null,PL=null,pTk=0;// RG: registrazione in corso; SU: riascolto; PL: il palco aperto
-const DURMAX=600,tieniPrese=()=>{try{localStorage.setItem('hp-a',JSON.stringify(PRESE));return true}catch{return false}};
+const DURMAX=600,tieniPrese=()=>{try{localStorage.setItem('hp-a',JSON.stringify(PRESE));if(mosso)mosso('hp-a');return true}catch{return false}};
 function annota(){if(!RG)return;const t=Math.max(TM.lim,ac.currentTime);RG.c.push([Math.max(0,Math.round((t-RG.t0)*1000)),TM.base?TM.base.i:'',S.bpm,+tU(t).toFixed(4),TM.bu])}
 // con il solo metronomo si segna dove cade un 1: così la registrazione, messa in una canzone, sta sulle sue battute
 function regParti(){audio();if(SU)riFerma();RG={t0:ac.currentTime,e:[],c:[],set:PL.set,scale:S.scale,tr:TRS};if(TM.base)annota();else if(TM.met)RG.mt=[S.bpm,Math.round((tT(TM.bu)-RG.t0)*1000)];barra()}
@@ -179,4 +179,3 @@ Object.assign(ACT,{
  presavia:d=>{const p=presaDi(d.i);if(p)sheet(`<h2>Eliminare "${esc(p.n)}"?</h2><p class="sub">Non si può recuperare.</p><div class="acts"><button class="btn" data-act="presavia2" data-i="${p.i}">Elimina</button><button class="btn alt" data-act="closesheet">Tienila</button></div>`)},
  presavia2:d=>{PRESE=PRESE.filter(p=>p.i!==d.i);tieniPrese();closeSheet();presaAgg();toast('Eliminata')}});
 
-boot();setTimeout(tamArea,200);
