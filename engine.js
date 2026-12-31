@@ -12,7 +12,7 @@ const LV=['','Molto facile','Facile','Medio','Difficile','Molto difficile'],LVT=
 const VN=['Melodia','Con i bassi','Arpeggi','Completa'],VD=['Una nota alla volta','La seconda mano tiene il basso','Le note lunghe si riempiono di accordi','Bassi, arpeggi e tak insieme'];
 
 // ---- stato
-const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:100,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,rfz:1,vg:1,set:'',bv:1,va:0,pal:0,paf:0,pat:0,ti:'H',ip:'H',gp:'HNS',cmm:0,nl:0,zt:0,shn:8,sha:0,shk:0,gv:0,nov:''};// shn: il numero dello shinobue di chi suona (8: quello in Do), sha: l'app si accorda a quel flauto, shk: numeri bassi in giapponese
+const S={scale:'k9',mirror:'r',names:'it',theme:'auto',motion:1,hap:1,goal:15,id:'ode',speed:100,ver:1,loop:0,met:0,up:0,blind:0,mute:0,mode:'a',usemic:0,seq:0,auto:1,seen:0,scr:0,bk:0,bpm:80,cal:null,area:'',tl:0,td:'N',name:'',tc:{},rt:0,cuffie:0,rf:1,rfz:1,vg:1,set:'',bv:1,va:0,pal:0,paf:0,pat:0,ti:'H',ip:'H',gp:'HNS',cmm:0,nl:0,zt:0,shn:8,sha:0,shk:0,gv:0,nov:'',gd:'',gi:1};// shn: il numero dello shinobue di chi suona (8: quello in Do), sha: l'app si accorda a quel flauto, shk: numeri bassi in giapponese. gd e gi: come si vede la nota da suonare (luci.js); gd vuoto finché non si sceglie
 const P={fav:{},done:{},path:{},log:{},songs:{},sp:{},imp:{},st:{},pg:{},lz:{}};
 let draft={n:[],bar:4,id:'',name:''};
 let mosso=null;// account.js: avvisa che qualcosa è cambiato e va salvato anche online
@@ -86,15 +86,16 @@ class Pan{
    g.addEventListener('pointerdown',tap);g.addEventListener('keydown',e=>{if(e.key==='Enter')tap(e)})}
   for(const h of['L','R']){const x=h==='L'?-91:91,g=el('g',{transform:`translate(${x} 0)`,'pointer-events':'none'},s);this.F['x'+h]={id:'x'+h,x,y:0,rx:15,ry:15,fl:el('circle',{r:15,opacity:0},g),rg:el('circle',{r:15,fill:'none','stroke-width':4,opacity:0},g),t0:-9e9,hold:0,a:0}}
   const rg=el('g',{'pointer-events':'none'},s);for(let i=0;i<10;i++)this.rip.push({c:el('circle',{r:1,fill:'none',opacity:0},rg),t0:-9e9,on:0});this.ri=0}
- ripple(x,y,r,c,big=1){if(still())return;for(let k=0;k<2;k++){const q=this.rip[this.ri++%this.rip.length];q.t0=performance.now()+k*130;q.r=r;q.big=big;q.on=1;q.c.setAttribute('cx',x);q.c.setAttribute('cy',y);q.c.setAttribute('stroke',c)}}
- hit(id,h,soft){const f=this.F[id];if(!f)return;const T=f.t0=performance.now(),k=glo(h);if(f.bl){f.fl.setAttribute('fill',`url(#h${k})`);f.bl.setAttribute('fill',`url(#b${k})`)}else f.fl.setAttribute('fill',col(h));if(this===PP&&!still())E=Math.min(1,E+(id==='D3'?.6:id[0]==='x'?.14:soft?.18:.38));if(soft)return;if(f.bl&&!still())for(const n in this.F){const o=this.F[n];if(o.bl&&n!==id&&kin(id,n)&&T-o.t0>700){o.s0=T+90;o.sv=hz(n)>f.hz?.34:.2;o.bl.setAttribute('fill','url(#bN)')}}this.ripple(f.x,f.y,Math.max(f.rx,18),col(h),id[0]==='x'?.4:1);if(!still()){this.tx=-f.y/262*5;this.ty=f.x/262*5}}
- hold(id,h){const f=this.F[id];if(f){f.hold=h?1:0;if(h){f.fl.setAttribute('fill',f.bl?`url(#h${glo(h)})`:col(h));if(f.bl)f.bl.setAttribute('fill',`url(#b${glo(h)})`)}}}
+ ripple(x,y,r,c,big=1){if(still())return;for(let k=0;k<(forzaG(this)?2:1);k++){const q=this.rip[this.ri++%this.rip.length];q.t0=performance.now()+k*130;q.r=r;q.big=big;q.on=1;q.c.setAttribute('cx',x);q.c.setAttribute('cy',y);q.c.setAttribute('stroke',c)}}
+ hit(id,h,soft){const f=this.F[id];if(!f)return;const T=f.t0=performance.now(),k=glo(h);if(f.bl){f.fl.setAttribute('fill',lampoG(this,h));f.bl.setAttribute('fill',`url(#b${k})`)}else f.fl.setAttribute('fill',col(h));if(this===PP&&!still())E=Math.min(1,E+(id==='D3'?.6:id[0]==='x'?.14:soft?.18:.38));if(soft)return;if(f.bl&&!still())for(const n in this.F){const o=this.F[n];if(o.bl&&n!==id&&kin(id,n)&&T-o.t0>700){o.s0=T+90;o.sv=hz(n)>f.hz?.34:.2;o.bl.setAttribute('fill','url(#bN)')}}this.ripple(f.x,f.y,Math.max(f.rx,18),col(h),id[0]==='x'?.4:1);if(!still()){this.tx=-f.y/262*5;this.ty=f.x/262*5}}
+ hold(id,h){const f=this.F[id];if(f){f.hold=h?1:0;f.hh=h;if(h){f.fl.setAttribute('fill',f.bl?lampoG(this,h):col(h));if(f.bl)f.bl.setAttribute('fill',`url(#b${glo(h)})`)}}}
  lit(ids){for(const k in this.F){const f=this.F[k];if(!f.ol)continue;const on=ids&&ids.includes(k)?1:0;if(on===f.lit)continue;f.lit=on;f.ol.setAttribute('opacity',on);f.t.style.fill=f.u.style.fill=on?'#1d1606':''}}
  clear(){for(const k in this.F){this.F[k].hold=0;this.F[k].t0=this.F[k].s0=-9e9}this.lit()}
- frame(T,nxt){for(const k in this.F){const f=this.F[k],d=T-f.t0,a=f.hold?.94:d<620?.96*(1-d/620)**1.5:0;if(a!==f.a){f.fl.setAttribute('opacity',a.toFixed(2));f.a=a}
-   if(f.bl){const z=T-f.s0,b=Math.max(f.hold?.8:d<900?.95*(1-d/900)**2:0,z>0&&z<1500?f.sv*Math.min(1,z/180)*(1-z/1500):0);if(b!==f.b){f.bl.setAttribute('opacity',b.toFixed(2));f.b=b}}
-   const n=nxt&&nxt[k];if(n){const g=still()?5:3+n[0]*n[0]*46;f.rg.setAttribute('opacity',(1-n[0]*.8).toFixed(2));f.rg.setAttribute('stroke',col(n[1]));f.rg.setAttribute('stroke-width',(3+3*(1-n[0])).toFixed(1));if(k[0]==='x')f.rg.setAttribute('r',f.rx+g*.5);else{f.rg.setAttribute('rx',f.rx+g);f.rg.setAttribute('ry',f.ry+g)}f.on=1}else if(f.on){f.rg.setAttribute('opacity',0);f.on=0}}
-  for(const q of this.rip)if(q.on){const k=(T-q.t0)/900;if(k<0)continue;if(k>=1){q.on=0;q.c.setAttribute('opacity',0);continue}const e=1-(1-k)**2.2;q.c.setAttribute('r',(q.r+e*150*q.big).toFixed(1));q.c.setAttribute('stroke-width',(5*(1-k)+.5).toFixed(1));q.c.setAttribute('opacity',((1-k)*.55).toFixed(2))}
+ frame(T,nxt){const l=forzaG(this),fl=FLG[l],al=ALG[l];for(const k in this.F){const f=this.F[k],d=T-f.t0,a=f.hold?.94:d<620?.96*fl*(1-d/620)**1.5:0;if(a!==f.a){f.fl.setAttribute('opacity',a.toFixed(2));f.a=a}
+   if(f.bl){const z=T-f.s0,b=Math.max(f.hold?.8:d<900?.95*(1-d/900)**2:0,z>0&&z<1500?f.sv*Math.min(1,z/180)*(1-z/1500):0)*al;if(b!==f.b){f.bl.setAttribute('opacity',b.toFixed(2));f.b=b}}
+   guida(this,f,nxt&&nxt[k],T)}/* come si vede la nota che arriva: luci.js */
+  guidaFine(this,nxt,T);
+  for(const q of this.rip)if(q.on){const k=(T-q.t0)/900;if(k<0)continue;if(k>=1){q.on=0;q.c.setAttribute('opacity',0);continue}const e=1-(1-k)**2.2;q.c.setAttribute('r',(q.r+e*150*q.big).toFixed(1));q.c.setAttribute('stroke-width',((5*(1-k)+.5)*OSG[l]).toFixed(1));q.c.setAttribute('opacity',((1-k)*.55*OOG[l]).toFixed(2))}
   if(Math.abs(this.tx)+Math.abs(this.ty)>.04){this.svg.style.transform=`perspective(900px) rotateX(${this.tx.toFixed(2)}deg) rotateY(${this.ty.toFixed(2)}deg)`;this.tx*=.9;this.ty*=.9;this.tl=1}else if(this.tl){this.svg.style.transform='';this.tl=0}}}
 function miniPan(ids,o={}){const L=layout(o.scale,o.mirror);return `<svg viewBox="-245 -245 490 490" class="mini" aria-hidden="true">${steel(o.scale,o.mirror,490)}${[DING,...L].map(p=>{const on=ids.includes(p.id);return `<g transform="translate(${p.x} ${p.y})"><ellipse rx="${p.rx}" ry="${p.ry}" transform="rotate(${p.rot})" fill="${on?'#f3cf73':'#0000'}"/>${on&&o.n!==0?`<text y="14" font-size="42" style="fill:#1d1606">${p.num||'D'}</text>`:''}</g>`}).join('')}</svg>`}
 
@@ -256,7 +257,7 @@ function step(d){stop();const lo=lb(A),hi=lb(B);if(hi<=lo)return;let k=cur;if(k<
 // ---- striscia e fotogrammi
 let DL={};// riga della striscia per ogni tamburo, quando se ne suona più di uno
 let sLo=1,sHi=0,sPi=0;
-function struck(i,pop){$('track').querySelectorAll(`[data-e="${i}"]`).forEach(b=>{b.classList.add('p');if(pop)b.animate([{transform:'scale(1.32)',opacity:1},{transform:'scale(1)',opacity:.34}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})})}
+function struck(i,pop){$('track').querySelectorAll(`[data-e="${i}"]`).forEach(b=>{b.classList.add('p');if(pop)b.animate([{transform:`scale(${[1.2,1.32,1.45,1.6][forzaG()]})`,opacity:1},{transform:'scale(1)',opacity:.34}],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'})})}
 // il segno di una nota: le classi (mano e forma) e quello che c'è scritto. Li usano la striscia e la pagina Note e segni, così sono sempre uguali
 const segnoC=q=>q.h+(soloV(q.n[0])&&q.n[1]==='.'?(eF(q.n)?' fl':' cm')+((q.v||1)<=.5?' q':''):q.y?` d${DL[q.n[0]]||0}${/[Kk]/.test(q.n[2])?' ka':''}${/[dk]/.test(q.n[2])?' sf':''}`:q.n==='x'?' x':(q.v||1)<=.5?' q':''),segnoT=q=>q.y?q.n[0]==='B'&&q.n[1]==='.'?numS(q.n):eF(q.n)?`${q.y}<small>${iV(q.n)+1}</small>`:SAY(q):lab(q.n)+(q.n==='x'?'':`<small>${q.n==='D3'?'ding':num(q.n)}</small>`);
 function strip(p){const box=$('strip'),W=box.clientWidth;if(!W)return;const w=W/px;if(p-w*.3<sLo&&sLo>0||p+w>sHi&&sHi<total()+1||sHi<=sLo){sLo=Math.max(0,p-w);sHi=p+w*2.5;let h='';
@@ -267,7 +268,7 @@ function strip(p){const box=$('strip'),W=box.clientWidth;if(!W)return;const w=W/
  while(sPi>0&&ev[sPi-1].t>=p-.02)$('track').querySelectorAll(`[data-e="${--sPi}"]`).forEach(b=>b.classList.remove('p'));
  for(let n=0;sPi<ev.length&&ev[sPi].t<p-.02;n++)struck(sPi++,n<2&&(playing||scrub)&&!still());
  $('track').style.transform=`translate3d(${(W*.25-(p-sLo)*px).toFixed(1)}px,0,0)`}
-let onFrame=null,E0=-1;
+let onFrame=null,LUV=null,E0=-1;// LUV: l'anteprima delle animazioni sullo strumento del lettore (aspetto.js)
 function frame(){const T=performance.now();scrubFrame(T);UI.tick&&UI.tick();
  if(typeof TAB!=='undefined'&&TAB){queue.length=0;tabFrame(T);onFrame&&onFrame(T);requestAnimationFrame(frame);return}// con il tabellone aperto il lettore sotto non si disegna
  if(PP){const p=playing?(lin()<from?lin():now()):pos;
@@ -277,6 +278,7 @@ function frame(){const T=performance.now();scrubFrame(T);UI.tick&&UI.tick();
   PP.nxt={};if(playing&&!S.blind&&!(L.buio&&S.mode==='w'&&!guidata(p))){const lead=Math.max(.75*rate(),.01),add=(i,o,mx)=>{for(;i<ev.length&&ev[i].t<mx;i++){const d=ev[i].t+o-p;if(d<0)continue;for(const q of ev[i].o){const k=key(q);if(!PP.nxt[k])PP.nxt[k]=[d/lead,q.h]}}};
    add(lb(Math.max(p,A)),0,Math.min(B-1e-6,p+lead));if(S.loop&&p+lead>B)add(lb(A),B-A,A+p+lead-B)}
   if(L.jam){const c=playing&&p>=A?L.jam[Math.floor(p/L.b)%L.jam.length]:'';PP.lit(c?[...CH[c].t].map(x=>avail(TOK[x])).concat(c==='Dm'?['D3']:[]):null);UI.jam(c,p%L.b/L.b)}}
+ if(LUV)LUV(T);
  for(const q of PANS){if(!q.svg.isConnected){PANS.delete(q);continue}q.frame(T,q.nxt)}
  if(mic&&UI.level)UI.level();onFrame&&onFrame(T);requestAnimationFrame(frame)}
 
