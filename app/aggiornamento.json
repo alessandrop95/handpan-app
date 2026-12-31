@@ -1,27 +1,29 @@
 {
- "code": 33,
- "name": "4.2",
+ "code": 34,
+ "name": "5.0",
  "url": "https://raw.githubusercontent.com/alessandrop95/handpan-app/main/handpan.apk",
- "sha256": "1e33dc040e9136c038a2a722323c99c00f3ea2f6a060a41ff0c3c6934aeab35b",
+ "sha256": "e81f299d44f953aceecaca9c8755eba0435f470c9da256c5ab2c3d4bb26e222f",
  "notes": [
-  "I link di brani e stanze si aprono direttamente nell'app",
-  "Mandi l'audio MP3 di un brano a chi vuoi, senza salvarlo prima",
-  "Dentro ci sono già tutte le novità fino alla 4.2",
+  "Stampi gli spartiti direttamente dal telefono",
+  "Mandi PDF e video a chi vuoi, dal pannello di condivisione",
+  "Dentro ci sono già tutte le novità della 5.0",
   "Brani, canzoni e progressi restano"
  ],
  "contenuti": {
-  "code": 33,
-  "name": "4.2",
+  "code": 34,
+  "name": "5.0",
   "notes": [
-   "Condividi qualunque brano con l'icona accanto al titolo: chi tocca il link lo apre subito, anche su iPhone e senza avere l'app",
-   "I ritmi, i brani e le registrazioni che hai creato viaggiano dentro il link: chi li riceve li ascolta, li salva tra i suoi e li cambia come vuole",
-   "Audio MP3 di ogni brano: scegli quali strumenti si sentono e a che velocità, poi lo mandi o lo salvi. Se togli il tuo strumento hai la base per suonarci sopra",
-   "Canzoni: in Crea, «Fai una canzone» unisce i tuoi ritmi. Li metti in fila, li ripeti e ne fai suonare più di uno insieme",
-   "In una canzone ogni ritmo tiene la sua velocità, oppure ne scegli una per tutti. Ci vanno handpan, tamburi, flauti e registrazioni"
+   "Il gruppo: un'area nuova, con i brani in comune, chi suona che cosa, le prove con i compiti e le scalette per le esibizioni. Decide chi guida, gli altri vedono tutto e segnano a che punto sono",
+   "Tutte le parti sullo schermo: metti un tablet davanti al gruppo e ognuno legge la sua riga. Funziona anche nella stanza",
+   "La pagella: suoni un brano dall'inizio alla fine e vedi i voti, la frase da rifare e i miglioramenti nel tempo",
+   "Venti lezioni di tecnica animate: posizione, bachi, colpi, imboccatura e respiro, per handpan, taiko, shinobue e gong",
+   "Lo spartito in PDF e il video verticale di ogni brano, da Condividi",
+   "Account, se lo vuoi: brani e progressi salvati online e uguali su ogni telefono",
+   "In «Componi un ritmo» ora ci sono anche flauti e gong"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?1a1d37af0f6fb2ef",
-  "sha256": "1a1d37af0f6fb2efa4d53bdc30c76e1ea91c590627cca2bace1ee534101d6426",
-  "firma": "U41pBteCtYZTsx78SKU2g3pS0BE7QcMOYVJEzdHviNvZIHYva8bnBgfU0URFM0YG2xk6Ime2gjzTVZeq7Kn9v1rX6KHNekfJqymdwCC/uAXbZ4au5eewlUOeseAc/2MLyiLxjPyJeUnE3yjinOhYViYoAmF4ksKvJloyFC8LX3ggtlfPWOcfs6M8/2d9R9oYqp6nSy/9AMfKBKLm7JTnOr9yll8tuW6RKjyzNu83MYDRhuYXfjbEN1FPapc7Z70rO4nhIe1ufYSqNPVBdra2mUP6Ee0S/1fZypFEr0/9S1WOBNANlaCyfkFG3G6nsG2JNxLDWXjQWEywW9Sfnews5g=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?0fa7a58936c71b65",
+  "sha256": "0fa7a58936c71b65f66fe07c6f3161902a3452e73e1739b20f57b1a593306a6d",
+  "firma": "VOhTMcr0EowvnxRF5USQvFFv9M4NSONsZZ2dk4G2Ejg1aby7YQDYOXAYlaDJQJMxDiFzHzMBaE2Lvonzicnuxe+PB+LFw2VhXzqQ3jGQNdLwz1rlu3xS/y9xwmu/7azyHzvUVPVSXF/Zy8RxU92y2hODt5jbMr9kkhDag0v7gwPdOMNplvJ0XwetaEka/bZBAtxmYeQu5UlfAq3E3oMrJr3ytjmwaptx4h0qkMeich9MHp49DcZQ7BJXgMka9KElz06fufIFi5aVTQ5ueuQSYs8h66WmH1P1rUPqHjumtSpF8TFXXLa9vKdIqhkgtdLQASFW9Rqiij33x9qQ86QzXQ=="
  }
 }

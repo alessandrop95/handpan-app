@@ -101,11 +101,11 @@ class Drum{
 // Un tamburo grande risuona a lungo nei bassi: per non perdere i colpi fitti si guarda anche l'attacco sopra i 350 Hz,
 // e dai bassi di ogni colpo si toglie quello che stava ancora suonando prima
 class DrumEar{
- constructor(sr,cal,voce){this.sr=sr;this.cal=cal||null;this.gap=voce?.13:.07;const lp=f=>1-Math.exp(-2*Math.PI*f/sr),tc=t=>1-Math.exp(-1/(sr*t));this.al=lp(420);this.ah=Math.exp(-2*Math.PI*1100/sr);this.am=lp(350);this.kf=tc(.0016);this.kr=tc(.006);this.ks=tc(.05);this.k2=tc(.03);this.n=0;this.lo=this.l2=this.hp=this.px=this.m1=this.m2=0;this.fast=this.slow=this.f2=this.s2=1e-7;this.le=0;this.last=-1e9;this.cap=null;this.floor=6e-6}
+ constructor(sr,cal,voce){this.sr=sr;this.cal=cal||null;this.gap=voce||.07;const lp=f=>1-Math.exp(-2*Math.PI*f/sr),tc=t=>1-Math.exp(-1/(sr*t));this.al=lp(420);this.ah=Math.exp(-2*Math.PI*1100/sr);this.am=lp(350);this.kf=tc(.0016);this.kr=tc(.006);this.ks=tc(.05);this.k2=tc(.03);this.n=0;this.lo=this.l2=this.hp=this.px=this.m1=this.m2=0;this.fast=this.slow=this.f2=this.s2=1e-7;this.le=0;this.last=-1e9;this.cap=null;this.floor=6e-6}
  // campioni e istante del primo campione; restituisce [{t, k:'D'|'K', r, lv}]
  push(x,t0){const o=[],sr=this.sr,W=sr*.032|0;for(let i=0;i<x.length;i++){const v=x[i];this.lo+=this.al*(v-this.lo);this.l2+=this.al*(this.lo-this.l2);this.hp=this.ah*(this.hp+v-this.px);this.px=v;const e=v*v,q=this.l2*this.l2;
    this.m1+=this.am*(v-this.m1);const a=v-this.m1;this.m2+=this.am*(a-this.m2);const b=a-this.m2,z=b*b;this.fast+=(e>this.fast?this.kf:this.kr)*(e-this.fast);this.f2+=(z>this.f2?this.kf:this.kr)*(z-this.f2);
-   const c=this.cap;if(c){c.l+=q;c.h+=this.hp*this.hp;c.p=Math.max(c.p,Math.abs(v));if(++c.n>=W){const r=Math.log10((Math.max(c.l*.04,c.l-c.e*W*.9)+1e-9)/(c.h+1e-9));o.push({t:c.t,k:this.is(r),r,lv:c.p});this.cap=null}}
+   const c=this.cap;if(c){c.l+=q;c.h+=this.hp*this.hp;c.p=Math.max(c.p,Math.abs(v));if(++c.n>=W){const r=Math.log10((Math.max(c.l*.04,c.l-c.e*W*.9)+1e-9)/(c.h+1e-9));o.push({t:c.t,k:this.is(r),r,lv:c.p,h:c.h/W});this.cap=null}}
    else if(this.n>sr*.15&&this.n-this.last>sr*this.gap&&(this.fast>this.slow*5.5&&this.fast>this.floor||this.f2>this.s2*9&&this.f2>this.floor*.5&&this.f2>this.slow*.004)){this.last=this.n;this.cap={t:t0+i/sr-.0012,l:0,h:0,p:0,n:0,e:this.le}}
    this.slow+=this.ks*(Math.min(e,this.fast)-this.slow);this.s2+=this.k2*(Math.min(z,this.f2)-this.s2);if(!this.cap)this.le+=this.k2*(q-this.le);this.n++}return o}
  is(r){const c=this.cal;return c&&c.d!=null?Math.abs(r-c.d)<=Math.abs(r-c.k)?'D':'K':r>=.15?'D':'K'}}
@@ -113,17 +113,17 @@ class DrumEar{
 // ---- a tempo: ogni colpo atteso aspetta il tuo, dal tocco sullo schermo o dal microfono
 let J=null;const TOL=()=>[.06,.06,.048,.034][S.tl||1];
 const outLat=()=>ac?(ac.outputLatency||ac.baseLatency||0):0;
-const judging=()=>(!!L.dr&&!L.z&&!soloV(L.dr)||!!L.es)&&S.mode==='w'&&!room();
-function jStart(){J={q:[],res:[],extra:0,typ:0,lv:[],one:new Set([...(L.dr||'H')].map(dk)).size===1,ph:{},lat:0,tocco:0}}
-function jAdd(t,e){if(!J||guidata(e.t))return;const g=.42*Math.min(e.gp||9,2*L.k)/rate(),w=Math.max(.06,Math.min(.19,g));e.o.forEach(q=>{const y=q.n[1]==='.';J.q.push({t,i:e.ix,p:y?q.n[0]:'H',k:y?q.n[2].toUpperCase():q.n,h:q.h,w})})}
+const judging=()=>((!!L.dr&&!L.z&&!soloV(L.dr)||!!L.es)&&S.mode==='w'||voto())&&!room();
+function jStart(era){J={q:[],res:[],extra:0,typ:0,lv:[],one:new Set([...(L.dr||'H')].map(dk)).size===1,ph:{},lat:0,tocco:0,tic:[],vo:[],vr:null};giroJ(era)}
+function jAdd(t,e,dn){if(!J||guidata(e.t))return;const g=.42*Math.min(e.gp||9,2*L.k)/rate(),w=Math.max(.06,Math.min(.19,g));e.o.forEach(q=>{if(!giudica(q))return;const y=q.n[1]==='.',f=y&&eF(q.n);J.q.push({t,i:e.ix,p:y?q.n[0]:'H',k:y?f?q.n[2]:q.n[2].toUpperCase():q.n,h:q.h,w:f?Math.max(w,Math.min(.24,g*1.1)):w,dn,pi:pianoV(q)?1:0})})}
 // t: istante del colpo sull'orologio dell'audio; p e k mancano quando non si possono sapere
 function jHit(t,p,k,lv,h){if(!J||!playing)return;if(L.es&&!J.tocco){J.tocco=1;J.res=[];J.ph={};J.typ=J.extra=0}let b=null,bd=9;for(const x of J.q){const d=t-x.t;if(Math.abs(d)>x.w||p&&x.p!==p)continue;const c=Math.abs(d)+(k&&x.k!==k?.03:0)+(h&&x.h!==h?.012:0);if(c<bd){bd=c;b=x}}
- if(!b){if(lin()>from-.3*rate()){J.extra++;UI.jx&&UI.jx()}return}J.q.splice(J.q.indexOf(b),1);const d=t-b.t,ok=!k||b.k===k;jRes({...b,d,ok,hit:1,lv:lv||0})}
-function jRes(r){J.res.push(r);if(r.hit&&!r.ok)J.typ++;const i=r.i,k=UI.kOf?UI.kOf(i):0,z=J.ph[k]||(J.ph[k]={n:0,g:0});z.n++;if(r.hit&&r.ok&&Math.abs(r.d)<=TOL())z.g++;UI.judge&&UI.judge(r)}
-function jTick(){if(!J)return;const n=ac.currentTime-J.lat;while(J.q.length&&J.q[0].t+J.q[0].w<n-.05)jRes({...J.q.shift(),hit:0,ok:0,d:0})}
+ if(!b){if(lin()>from-.3*rate()&&!(J.mi&&/[TG]/.test(L.dr||''))){J.extra++;UI.jx&&UI.jx()}return null}J.q.splice(J.q.indexOf(b),1);const d=t-b.t,ok=!k||b.k===k,r={...b,d,ok,hit:1,lv:lv||0,got:k};jRes(r);return r}
+function jRes(r){J.res.push(r);if(!r.hit&&r.pi&&J.mi)return;if(r.hit&&!r.ok)J.typ++;const i=r.i,k=UI.kOf?UI.kOf(i):0,z=J.ph[k]||(J.ph[k]={n:0,g:0});z.n++;if(r.hit&&r.ok&&Math.abs(r.d)<=TOL())z.g++;UI.judge&&UI.judge(r)}
+function jTick(){if(!J)return;const n=ac.currentTime-J.lat;const m=margine();while(J.q.length&&J.q[0].t+J.q[0].w<n-m)jRes({...J.q.shift(),hit:0,ok:0,d:0})}
 // quanto ritardo c'è tra quando un suono parte dal telefono e quando il microfono lo sente: misurato nella taratura, altrimenti stimato
 const micLat=()=>S.rt||outLat()+.035;
-function drumHeard(o){J&&(J.lat=micLat());if(onEar)return onEar(o);if(UI.dheard)UI.dheard(o);if(J)jHit(o.t-micLat(),J.one?dk(L.dr[0]):null,J.one&&S.tc[dk(L.dr[0])]?o.k:null,o.lv)}
+function drumHeard(o){if(onEar)return onEar(o);if(UI.dheard)UI.dheard(o);if(J)sentito(o.t,J.one?dk(L.dr[0]):null,J.one&&S.tc[dk(L.dr[0])]&&L.dr!=='T'?o.k:null,o.lv)}
 // il tocco sullo schermo: si usa l'istante vero del dito
 const touchT=e=>ac.currentTime-Math.max(0,Math.min(.2,(performance.now()-(e&&e.timeStamp||performance.now()))/1000))-outLat();
 
