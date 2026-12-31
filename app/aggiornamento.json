@@ -10,8 +10,8 @@
   "Brani, canzoni e progressi restano"
  ],
  "contenuti": {
-  "code": 35,
-  "name": "5.0.1",
+  "code": 36,
+  "name": "5.0.2",
   "notes": [
    "Il gruppo: un'area nuova, con i brani in comune, chi suona che cosa, le prove con i compiti e le scalette per le esibizioni. Decide chi guida, gli altri vedono tutto e segnano a che punto sono",
    "Tutte le parti sullo schermo: metti un tablet davanti al gruppo e ognuno legge la sua riga. Funziona anche nella stanza",
@@ -23,8 +23,8 @@
    "Da computer la barra spaziatrice fa partire e fermare il brano"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?ff4c68bd6d4f5fcb",
-  "sha256": "ff4c68bd6d4f5fcb5adf84420c516d9f00ecd3554c2b3627e93863022a3d417b",
-  "firma": "My/0TRx+DWNAvdjiuJu10s77V0ISI0atmKLtWJ9gNNZrRQYCcjsgpwLvpBctXxbEGx4LYccJYxYaBWyZ1RgBiMtV5USS7j8oFiOydgFlPVp0JENlipd1v8YzpBh6RGjMTFBT7ZipFVUHucP78GxgjWlwMMpfrVositscmsDcZ/1Gzaq3lz5hwYRXo8j+6FnEvrOedGbqpQz7AMGmJdYjl7HcPG24Ul1ZtJ/Uh1iDb5EGFcMyKtlszVW41lbyb2BrDc73j9J/Eyjv5J9v/WeVbNyotO6etakTKNg2fTRkvUqhtEnhuQIvR2rNCuQt0t9TEb/wZ7SOJVqQYK8rzkCJlg=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?e42c45daabe094a8",
+  "sha256": "e42c45daabe094a85e406e8ee2b2098153775ec5b8926197a86a47f2d657b2b0",
+  "firma": "QVFRZDwMGIvduPDeaWrEl2nkJb37dm0pWpZq2iyHt5r1wcbwIpmifz7dH9DwAGyeYn1lTKEpfBqpZFXf6qrpf48taXTnycNEmkZkojUvCd39XCWCOZwtz56fG/tfJzcjJHYCCdsi/LndO8+NW2pzsz6gkGg2WS9BPSXIJxStzPR7b2t/KO5EBJMu3i9WDPkR4lcnT5OFug3xI8ewi0SUARLtULgKzDxRVdv9lFTuuuapmLRWiZBVdnVqsjzdPksPksidZ4j2JUlmEf7rU36pJ40aZZXKX8D/3u61r+dwUBeH/RVMCTuwfZUbAeTSrHoO/EZIdUrwZUcF0jKseunknA=="
  }
 }
