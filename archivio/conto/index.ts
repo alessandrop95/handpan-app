@@ -8,7 +8,7 @@ const CHIAVE = (() => {
   } catch { /* si usa quella di prima */ }
   return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 })();
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS', 'Access-Control-Max-Age': '86400' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Max-Age': '86400' };
 const di = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 // le chiavi nuove (sb_secret_…) vanno solo in apikey; quelle di prima sono JWT e servono anche in Authorization
 const capo = { apikey: CHIAVE, 'Content-Type': 'application/json', ...(CHIAVE.startsWith('sb_') ? {} : { Authorization: 'Bearer ' + CHIAVE }) };
@@ -23,10 +23,24 @@ async function impronta(s: string) {
   const b = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(CHIAVE.slice(-16) + s)));
   return [...b.slice(0, 12)].map((x) => x.toString(16).padStart(2, '0')).join('');
 }
+const chi = (req: Request) => impronta((req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'ignoto');
 const EMAIL = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 
 Deno.serve(async (req: Request) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  // aperta da un browser dice solo se è collegata bene all'archivio e agli account: sì o no, nient'altro
+  if (req.method === 'GET') {
+    try {
+      if (!(await rpc('srv_ancora', { p_chiave: 'stato:' + await chi(req), p_quanti: 30, p_secondi: 3600 }))) return di({ no: 'aspetta' }, 429);
+      const r = await fetch(URL_ + '/auth/v1/admin/users?page=1&per_page=1', { headers: capo });
+      await r.body?.cancel();
+      if (!r.ok) throw new Error('account ' + r.status);
+      return di({ ok: true });
+    } catch (e) {
+      console.error('stato: ' + String(e));
+      return di({ ok: false }, 500);
+    }
+  }
   if (req.method !== 'POST') return di({ no: 'metodo' }, 405);
   let c: Record<string, unknown>;
   try {
@@ -40,7 +54,7 @@ Deno.serve(async (req: Request) => {
   const email = String(c.email || '').trim().toLowerCase(), password = String(c.password || ''), nome = String(c.nome || '').trim().slice(0, 24);
   if (email.length > 200 || !EMAIL.test(email)) return di({ no: 'email' }, 400);
   if (password.length < 8 || new TextEncoder().encode(password).length > 72) return di({ no: 'password' }, 400);
-  const ip = await impronta((req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'ignoto');
+  const ip = await chi(req);
   try {
     if (c.a === 'nuovo') {
       if (!nome) return di({ no: 'nome' }, 400);
