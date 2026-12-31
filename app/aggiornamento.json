@@ -10,8 +10,8 @@
   "Brani, canzoni e progressi restano"
  ],
  "contenuti": {
-  "code": 34,
-  "name": "5.0",
+  "code": 35,
+  "name": "5.0.1",
   "notes": [
    "Il gruppo: un'area nuova, con i brani in comune, chi suona che cosa, le prove con i compiti e le scalette per le esibizioni. Decide chi guida, gli altri vedono tutto e segnano a che punto sono",
    "Tutte le parti sullo schermo: metti un tablet davanti al gruppo e ognuno legge la sua riga. Funziona anche nella stanza",
@@ -19,11 +19,12 @@
    "Venti lezioni di tecnica animate: posizione, bachi, colpi, imboccatura e respiro, per handpan, taiko, shinobue e gong",
    "Lo spartito in PDF e il video verticale di ogni brano, da Condividi",
    "Account, se lo vuoi: brani e progressi salvati online e uguali su ogni telefono",
-   "In «Componi un ritmo» ora ci sono anche flauti e gong"
+   "In «Componi un ritmo» ora ci sono anche flauti e gong",
+   "Da computer la barra spaziatrice fa partire e fermare il brano"
   ],
   "guscio": 22,
-  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?0fa7a58936c71b65",
-  "sha256": "0fa7a58936c71b65f66fe07c6f3161902a3452e73e1739b20f57b1a593306a6d",
-  "firma": "VOhTMcr0EowvnxRF5USQvFFv9M4NSONsZZ2dk4G2Ejg1aby7YQDYOXAYlaDJQJMxDiFzHzMBaE2Lvonzicnuxe+PB+LFw2VhXzqQ3jGQNdLwz1rlu3xS/y9xwmu/7azyHzvUVPVSXF/Zy8RxU92y2hODt5jbMr9kkhDag0v7gwPdOMNplvJ0XwetaEka/bZBAtxmYeQu5UlfAq3E3oMrJr3ytjmwaptx4h0qkMeich9MHp49DcZQ7BJXgMka9KElz06fufIFi5aVTQ5ueuQSYs8h66WmH1P1rUPqHjumtSpF8TFXXLa9vKdIqhkgtdLQASFW9Rqiij33x9qQ86QzXQ=="
+  "url": "https://alessandrop95.github.io/handpan-app/app/contenuti.zip?ff4c68bd6d4f5fcb",
+  "sha256": "ff4c68bd6d4f5fcb5adf84420c516d9f00ecd3554c2b3627e93863022a3d417b",
+  "firma": "My/0TRx+DWNAvdjiuJu10s77V0ISI0atmKLtWJ9gNNZrRQYCcjsgpwLvpBctXxbEGx4LYccJYxYaBWyZ1RgBiMtV5USS7j8oFiOydgFlPVp0JENlipd1v8YzpBh6RGjMTFBT7ZipFVUHucP78GxgjWlwMMpfrVositscmsDcZ/1Gzaq3lz5hwYRXo8j+6FnEvrOedGbqpQz7AMGmJdYjl7HcPG24Ul1ZtJ/Uh1iDb5EGFcMyKtlszVW41lbyb2BrDc73j9J/Eyjv5J9v/WeVbNyotO6etakTKNg2fTRkvUqhtEnhuQIvR2rNCuQt0t9TEb/wZ7SOJVqQYK8rzkCJlg=="
  }
 }

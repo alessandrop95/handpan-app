@@ -89,7 +89,9 @@ function apriLink(t){const c=leggiLink(t);if(!c)return false;if(RM&&!c.stanza){t
  let m=c.b.match(/^(insieme|taiko)-(\w+)$/);if(m){const z=m[1]==='insieme',b=(z?'z:':'k:')+m[2];if(!(z?insOf(m[2])&&!datiI(m[2]):tkOf(m[2])))return manca();if(z&&/[fm]/.test(c.v))VSC[b]=c.v==='f'?1:2;const ps=partsOf(b);if(ps.length>1||z)porta(z?'i':'t',[[z?'ioggi':'toggi'],[z?'brani':'tbrani'],['parti',[b]]]);else{porta('t',[['toggi'],['tbrani']]);openPlayer(b+':'+ps[0],{flat:1})}return true}
  const l=LES.find(l=>l.i===c.b);if(!l)return manca();if(l.r)porta('h',[['oggi'],['brani'],['racconto',[l.i]]]);else{porta('h',[['oggi'],['brani']]);openPlayer(l.i,{flat:1,...(+c.v>1&&l.y?{v:+c.v}:{})})}return true}
 // il link con cui si è aperta l'app, se c'è. Nel browser è l'indirizzo della pagina, nell'app lo passa Android
-function prendiL(){if(!WEB)return N&&N.link?N.link():'';if(!/^#(x\d|b=|stanza=|gruppo=)/.test(location.hash))return'';const t=location.href;history.replaceState(null,'',location.pathname);return t}
+function prendiL(){if(!WEB)return N&&N.link?N.link():'';
+ // senza internet un invito arriva come ?gruppo#CODICE: lo prepara sw.js, che quello che sta dopo il cancelletto non lo vede
+ const h=location.hash,q=/^\?(stanza|gruppo)$/.exec(location.search),t=q&&h.length>1?LINK+'b/'+q[1]+h:/^#(x\d|b=|stanza=|gruppo=)/.test(h)?location.href:'';if(t||q)history.replaceState(null,'',location.pathname);return t}
 function daLink(t){t=t||prendiL();return!!t&&apriLink(t)}
 
 // gli strumenti in fila: solo il primo con la maiuscola
